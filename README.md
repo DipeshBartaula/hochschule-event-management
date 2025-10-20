@@ -5,7 +5,7 @@ This is the main repo for the GDSD project developed by group 3 in WiSe 2025 at 
 | Name         | Email               | GitHub Username |
 |--------------|---------------------|-----------------|
 | Mahesh Sharma  | mahesh.sharma@informatik.hs-fulda.de   | ms-fulda      |
-| ...  | ...     | ...      |
+| Venkat Bhavan  | venkat-bhavan.tati@informatik.hs-fulda.de| venkatbhavan
 | ...  | ...     | ...      |
 | ...  | ...     | ...      |
 | ...  | ...     | ...      |
