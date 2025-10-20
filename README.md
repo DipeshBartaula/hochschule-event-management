@@ -1,0 +1,12 @@
+# gdsd-group-3
+This is the main repo for the GDSD project developed by group 3 in WiSe 2025 at HS Fulda.
+
+# Team Info
+| Name         | Email               | GitHub Username |
+|--------------|---------------------|-----------------|
+| Mahesh Sharma  | mahesh.sharma@informatik.hs-fulda.de   | ms-fulda      |
+| ...  | ...     | ...      |
+| ...  | ...     | ...      |
+| ...  | ...     | ...      |
+| ...  | ...     | ...      |
+| ...  | ...     | ...      |
