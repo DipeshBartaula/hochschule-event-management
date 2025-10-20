@@ -7,6 +7,6 @@ This is the main repo for the GDSD project developed by group 3 in WiSe 2025 at 
 | Mahesh Sharma  | mahesh.sharma@informatik.hs-fulda.de   | ms-fulda      |
 | Venkat Bhavan  | venkat-bhavan.tati@informatik.hs-fulda.de| venkatbhavan
 | Long Tran  | phan-phuc-long.tran@informatik.hs-fulda.de     |   LongTran112   |
-| ...  | ...     | ...      |
+| Zia Rasheed Ahmed | zia-rasheed.ahmed@informatik.hs-fulda.de | ZiaRasheedAhmed573 |
 | ...  | ...     | ...      |
 | ...  | ...     | ...      |
