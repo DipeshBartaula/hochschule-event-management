@@ -40,20 +40,20 @@ const AboutLong = () => {
                         </p>
                         <div className="flex justify-center gap-6 mt-4 text-gray-400">
                             <a
-                                href="mailto:zia.rasheed.ahmed573@gmail.com"
+                                href="mailto:phuclongtranphan112@gmail.com"
                                 className="hover:text-indigo-400 transition"
                             >
                                 <FaEnvelope size={22} />
                             </a>
                             <a
-                                href="https://linkedin.com/in/zia-rasheed-ahmed"
+                                href="https://www.linkedin.com/in/long-phan-phuc-tran-10297116b/"
                                 target="_blank"
                                 className="hover:text-indigo-400 transition"
                             >
                                 <FaLinkedin size={22} />
                             </a>
                             <a
-                                href="https://github.com/ZiaRasheedAhmed"
+                                href="https://github.com/LongTran112"
                                 target="_blank"
                                 className="hover:text-indigo-400 transition"
                             >
@@ -74,8 +74,7 @@ const AboutLong = () => {
                                     // whileHover={{ scale: 1.05 }}
                                     className="px-5 py-4 text-justify bg-gray-800 text-sm shadow-md hover:bg-indigo-600 hover:text-white transition"
                                 >
-                                    As a Software Engineer with several years of experience in full-stack web development, I’ve developed a strong foundation in building and optimizing data-driven applications. Currently advancing my expertise through a Master’s in Global Software Development, I’m focusing on database systems, where performance, scalability, and data integrity truly meet innovation. I enjoy collaborating with backend and database teams to design efficient data flows, integrate APIs, and fine-tune application performance. My experience spans foundational SQL, data structures, and relational concepts, with hands-on work in PostgreSQL and AWS cloud services. Driven by curiosity and precision, I’m passionate about translating complex data challenges into clean, efficient solutions. I’m eager to apply my technical and analytical skills towards database engineering, synchronization, and administration roles that make systems faster, smarter, and more reliable.
-                                </motion.span>
+Hi, my name is Long, and I am a back-end software developer with 2.5 years of experience in Java and Spring Boot. I have solid knowledge of Spring Security and Role-Based Access Control (RBAC), a strong understanding of OOP and design patterns, and a firm background in Data Structures & Algorithms. I have hands-on experience with server-side rendering frameworks such as Thymeleaf and JSP, as well as writing unit tests using JUnit and Mockito. I have also worked on debugging legacy monolithic Spring projects. As a fast learner, I quickly adapt to new technologies and approach problem-solving with creativity. Outside of work, I enjoy researching and developing AI/ML-related projects and pursuing photography as a side hobby.                                </motion.span>
                             </div>
                         ),
                     },
@@ -84,10 +83,9 @@ const AboutLong = () => {
                         content: (
                             <div className="flex flex-wrap gap-2">
                                 {[
-                                    "React", "JavaScript", "HTML", "CSS", "Tailwind", "Python",
-                                    "FastAPI", "REST API", "TypeScript", "SQL", "PostgreSQL",
-                                    "Docker", "AWS", "CI/CD", "Git", "Terraform", "Agile/Scrum",
-                                    "Performance Optimization",
+                                    "Java", "Spring Boot", "Angular", "ReactJs", "Tailwind", "VueJs",
+                                    "TypeScript", "SQL", "PostgreSQL",
+                                    "AWS", "CI/CD", "Git", "Terraform", "Kubernetes", "Jenkins", "Docker"
                                 ].map((skill) => (
                                     <motion.span
                                         key={skill}
@@ -106,31 +104,24 @@ const AboutLong = () => {
                             <div className="space-y-6">
                                 {[
                                     {
-                                        title: "Upwork — Freelance Software Engineer",
-                                        date: "Sep 2024 – Mar 2025 | Karachi, Pakistan",
+                                        title: "Backend Developer at Renesas Electronics",
+                                        date: "Jul 2023 – Mar 2025 | Ho Chi Minh city, Vietnam",
                                         points: [
-                                            "Developed full-stack web applications with backend integration.",
-                                            "Optimized SQL queries for performance and reporting.",
-                                            "Used Git/GitHub for version control and collaboration.",
+                                            "Maintain legacy Oracle Agile PLM Application and its extensions programs",
+                                            "Build Agile Process-Extentions (PX) as per business users requirements",
+                                            "Working with business-users for migrating data from adjacent PLM applications to Agile PLM",
+
                                         ],
                                     },
                                     {
-                                        title: "The Bee Codes — Frontend Developer",
-                                        date: "Mar 2024 – Aug 2024 | Karachi, Pakistan",
+                                        title: "Backend Developer at KMS Technology",
+                                        date: "Jan 2022 – Oct 2022 | Ho Chi Minh city, Vietnam",
                                         points: [
-                                            "Developed responsive web applications with integrated APIs.",
-                                            "Improved load times by 20% and enhanced accessibility.",
+                                            "Debugging problems in legacy project using log files, Linux, Vim Editor",
+                                            "Write Java code for resolving issues",
+                                            "Write SQL code to resolve database-related tickets,",
                                         ],
-                                    },
-                                    {
-                                        title: "Xloop Digital North America Inc. — Software Engineer",
-                                        date: "Nov 2022 – Oct 2023 | Karachi, Pakistan",
-                                        points: [
-                                            "Developed dashboards serving 5,000+ daily users.",
-                                            "Integrated REST APIs and improved data efficiency by 20%.",
-                                            "Automated CI/CD pipelines, reducing release time by 25%.",
-                                        ],
-                                    },
+                                    }
                                 ].map((job) => (
                                     <motion.div
                                         key={job.title}
@@ -157,22 +148,21 @@ const AboutLong = () => {
                             <ul className="list-disc ml-6 space-y-2 text-gray-300">
                                 <li>
                                     <span className="font-semibold text-indigo-400">
-                                        Cloud Computing Project:
+                                        Java and Spring Boot Ecommerce Project:
                                     </span>{" "}
-                                    Automated AWS S3 deployment with Terraform, cutting setup time
-                                    by 40%.
+                                    My Bachelor Thesis: E-commerce project using Java/ Spring Boot
                                 </li>
                                 <li>
                                     <span className="font-semibold text-indigo-400">
-                                        Real-time Device Monitoring Portal:
+                                        Spring Boot - Autoscaling and Monitoring Project:
                                     </span>{" "}
-                                    Enhanced React dashboards, reducing alert time by 30%.
+                                    A Spring Boot application designed for deployment on Kubernetes with autoscaling, monitoring, and CI/CD integration
                                 </li>
                                 <li>
                                     <span className="font-semibold text-indigo-400">
-                                        Academic Database Project:
+                                        E-book Reading and Editing Web Application:
                                     </span>{" "}
-                                    Designed SQL schemas and generated complex reports.
+                                    A web application for reading, editing E-book using Nodejs as back-end, cloud MongoDB as database and vanilla HTML, CSS, Javascript for front-end
                                 </li>
                             </ul>
                         ),
