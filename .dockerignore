@@ -1,0 +1,53 @@
+# Ignore Git
+.git
+.gitignore
+
+# Ignore Docker-related configs
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Node modules and dependencies (they’ll be installed inside Docker)
+**/node_modules
+**/npm-debug.log
+**/yarn-error.log
+**/package-lock.json
+**/pnpm-lock.yaml
+**/.pnpm-store
+
+# Local environment files
+**/.env
+**/.env.local
+**/.env.*.local
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor / IDE files
+.vscode
+.idea
+*.swp
+
+# Test and coverage data
+**/coverage
+**/__tests__
+**/test-results
+**/jest-cache
+**/jest-tmp
+
+# Build artifacts (we’ll rebuild inside Docker)
+frontend/dist
+frontend/build
+backend/dist
+backend/build
+
+# Logs
+**/*.log
+**/logs
+npm-debug.log*
+
+# Cache directories
+.cache
+.tmp
+temp
