@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: events-management:latest
+    container_name: events-management-app
+    ports:
+      - "80:80"
+    environment:
+      MYSQL_HOST: events-management-db-service
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@events-management-db-service:3306/${MYSQL_DATABASE}
+    depends_on:
+      - events-management-db-service
+    restart: unless-stopped
+
+  events-management-db-service:
+    image: mysql:8.0.44-bookworm
+    container_name: events-management-db-service
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      # Also create a normal user
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_db_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_db_data:
