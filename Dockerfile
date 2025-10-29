@@ -14,11 +14,15 @@ RUN npm run build
 
 
 # 2. BACKEND BUILD STAGE
-# FROM node:22-alpine3.21 AS backend-build
-# WORKDIR /app/backend
-# COPY backend/package*.json ./
-# RUN npm install --only=production
-# COPY backend/ .
+FROM node:22-alpine3.21 AS backend-build
+WORKDIR /app/backend
+COPY Backend/package*.json ./
+RUN npm ci
+
+COPY Backend .
+RUN npm run build
+# Remove dev deps for later stage
+RUN npm prune --production
 
 
 
@@ -31,7 +35,7 @@ WORKDIR /app
 COPY --from=frontend-build /app/frontend/build /usr/share/nginx/html
 
 # Copy backend build + dependencies into /app/backend
-# COPY --from=backend-build /app/backend /app/backend
+COPY --from=backend-build /app/backend /app/backend
 
 # Copy your NGINX configuration file
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
@@ -40,8 +44,16 @@ COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 
 # Start both NGINX and Node backend
-# Use supervisord to manage multiple processes
-RUN apk add --no-cache supervisor
+# Install node v22 and supervisor
+RUN apk add --no-cache \
+    supervisor \
+    curl \
+    nodejs \
+    npm
+
+# Create tmp dir for socket
+RUN mkdir -p /tmp && chmod 777 /tmp
+
 COPY nginx/supervisord.conf /etc/supervisord.conf
 
-CMD ["supervisord", "-c", "/etc/supervisord.conf"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]

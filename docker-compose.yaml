@@ -15,6 +15,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@events-management-db-service:3306/${MYSQL_DATABASE}
     depends_on:
       - events-management-db-service
     restart: unless-stopped
