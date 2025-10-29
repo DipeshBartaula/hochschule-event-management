@@ -22,7 +22,7 @@ services:
 
   events-management-db-service:
     image: mysql:8.0.44-bookworm
-    container_name: events-management-db
+    container_name: events-management-db-service
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
