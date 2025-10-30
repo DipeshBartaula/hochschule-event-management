@@ -1,6 +1,7 @@
-# gdsd-group-3
+# EventCraft
 
-This is the main repo for the GDSD project developed by group 3 in WiSe 2025 at HS Fulda.
+This is the main repo for EventCraft. EventCraft is a GDSD project developed by group 3 in WiSe 2025 at HS Fulda.
+With EventCraft you can create, manage, join events, and much more
 
 # Team Info
 
