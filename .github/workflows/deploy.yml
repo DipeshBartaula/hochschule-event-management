@@ -1,0 +1,97 @@
+name: Deploy to Azure VM
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up SSH key for VM
+        run: |
+          echo "${{ secrets.AZURE_SSH_KEY }}" > azure_key.pem
+          chmod 600 azure_key.pem
+
+      - name: Deploy to Azure VM
+        env:
+          VM_USER: ${{ vars.AZURE_VM_USER }}
+          VM_IP: ${{ vars.AZURE_VM_IP }}
+          APP_DIR: ${{ vars.APP_DIR }}
+          DOCKER_COMPOSE_FILE: ${{ vars.DOCKER_COMPOSE_FILE }}
+          REPO_SSH_KEY: ${{ secrets.REPO_SSH_KEY }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          ssh -i azure_key.pem -o StrictHostKeyChecking=no "$VM_USER@$VM_IP" bash <<EOSSH
+          set -euo pipefail
+
+          echo "✓ Connected to Azure VM"
+          echo "📁 Deploying to: $APP_DIR"
+
+          # Navigate to app directory
+          mkdir -p "$APP_DIR"
+          cd "$APP_DIR"
+
+          # Setup GitHub deploy key
+          echo "🔑 Setting up GitHub deploy key..."
+          mkdir -p ~/.ssh
+          echo "$REPO_SSH_KEY" > ~/.ssh/github_deploy_key
+          chmod 600 ~/.ssh/github_deploy_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+
+          # Set Git to use the deploy key
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/github_deploy_key -o StrictHostKeyChecking=no"
+
+          # Clone or update repository
+          if [ ! -d .git ]; then
+            echo "📥 Cloning repository..."
+            git clone git@github.com:$GITHUB_REPO.git . || {
+              echo "⚠️  SSH clone failed, trying HTTPS..."
+              git clone https://github.com/$GITHUB_REPO.git .
+            }
+          else
+            echo "📥 Updating repository..."
+            git fetch --all
+            git reset --hard origin/main
+            git clean -fd
+          fi
+
+          echo "📋 Current commit: \$(git rev-parse --short HEAD)"
+
+          # Determine Docker Compose command
+          if command -v docker-compose >/dev/null 2>&1; then
+            COMPOSE="docker-compose"
+            echo "🐳 Using docker-compose (v1)"
+          elif docker compose version >/dev/null 2>&1; then
+            COMPOSE="docker compose"
+            echo "🐳 Using docker compose (v2)"
+          else
+            echo "❌ No Docker Compose found!"
+            exit 1
+          fi
+
+          # Deploy with Docker Compose
+          echo "🐳 Stopping existing containers..."
+          \$COMPOSE -f "$DOCKER_COMPOSE_FILE" down || true
+
+          echo "🐳 Pulling latest images..."
+          \$COMPOSE -f "$DOCKER_COMPOSE_FILE" pull || true
+
+          echo "🐳 Starting containers..."
+          \$COMPOSE -f "$DOCKER_COMPOSE_FILE" up -d --build
+
+          echo "📊 Container status:"
+          \$COMPOSE -f "$DOCKER_COMPOSE_FILE" ps
+
+          echo "✅ Deployment complete!"
+          EOSSH
+
+      - name: Cleanup
+        if: always()
+        run: rm -f azure_key.pem
