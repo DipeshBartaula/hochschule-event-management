@@ -8,11 +8,11 @@ import LongProfile from "../assets/long.jpeg";
 
 export default function AboutUs() {
     const teamMembers = [
-        { name: "Mahesh Sharma", desc: "Team Lead + GitHub Master", route: "/about-mahesh", photo: MaheshProfile },
+        { name: "Mahesh Sharma", desc: "Team Lead", route: "/about-mahesh", photo: MaheshProfile },
         { name: "Zia Rasheed Ahmed", desc: "Fronotend Lead", route: "/about-zia", photo: ZiaProfile },
         { name: "Muhammad Areeb Baig", desc: "Backend Lead", route: "/about-areeb", photo: AreebProfile },
         { name: "Venkat Bhavan", desc: "Frontend", route: "/about-venkat", photo: VenkatProfile },
-        { name: "Long Tran", desc: "Backend", route: "/about-long", photo: LongProfile },
+        { name: "Long Tran", desc: "Backend + GitHub Master", route: "/about-long", photo: LongProfile },
         { name: "Dipesh Bartaula", desc: "Backend", route: "/about-dipesh", photo: DipeshProfile },
 
     ];
