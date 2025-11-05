@@ -48,7 +48,8 @@ export default function AboutUs() {
             </div>
             {/* Footer */}
             <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800">
-                © {new Date().getFullYear()} GDSD Project Group 3. All rights reserved.
+                © {new Date().getFullYear()} Fulda University of Applied Sciences Software Engineering Project, FALL 2025/26
+For Demonstration Only.
             </footer>
         </div>
     );
