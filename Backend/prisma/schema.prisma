@@ -6,3 +6,34 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  userid        Int                 @id @default(autoincrement())
+  name          String
+  email         String              @unique
+  password      String
+  participants  EventParticipant[]
+}
+
+model Event {
+  eventid       Int                 @id @default(autoincrement())
+  name          String
+  description   String?
+  organizer     String?
+  Location      String?
+  eventDate     DateTime       @default(now())
+  dateCreated      DateTime    @default(now())
+  participants  EventParticipant[]
+}
+
+model EventParticipant {
+  id            Int      @id @default(autoincrement())
+
+  user          User     @relation(fields: [userid], references: [userid])
+  userid        Int
+
+  event         Event    @relation(fields: [eventid], references: [eventid])
+  eventid       Int
+
+  joinedAt      DateTime    @default(now())
+}
