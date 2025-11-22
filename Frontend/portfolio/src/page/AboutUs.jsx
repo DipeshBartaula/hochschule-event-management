@@ -5,6 +5,7 @@ import VenkatProfile from "../assets/venkat.jpeg";
 import DipeshProfile from "../assets/dipesh.jpeg";
 import MaheshProfile from "../assets/mahesh.jpeg";
 import LongProfile from "../assets/long.jpeg";
+import PritProfile from "../assets/prit.jpg"
 
 export default function AboutUs() {
     const teamMembers = [
@@ -14,6 +15,7 @@ export default function AboutUs() {
         { name: "Venkat Bhavan", desc: "Frontend", route: "/about-venkat", photo: VenkatProfile },
         { name: "Long Tran", desc: "Backend + GitHub Master", route: "/about-long", photo: LongProfile },
         { name: "Dipesh Bartaula", desc: "Backend", route: "/about-dipesh", photo: DipeshProfile },
+        { name: "Prit Dholariya", desc: "Frontend", route: "/about-prit", photo: PritProfile },
 
     ];
 

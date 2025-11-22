@@ -6,7 +6,7 @@ import AboutDipesh from './components/AboutDipesh'
 import AboutLong from './components/AboutLong'
 import AboutAreeb from './components/AboutAreeb'
 import AboutVenkat from './components/AboutVenkat'
-
+import AboutPrit from './components/AboutPrit'
 function App() {
 
   return (
@@ -20,6 +20,7 @@ function App() {
         <Route path='/about-long' element={<AboutLong/>}/>
         <Route path='/about-areeb' element={<AboutAreeb/>}/>
         <Route path='/about-venkat' element={<AboutVenkat/>}/>
+        <Route path='/about-prit' element={<AboutPrit/>}/>
       </Routes>
     </>
   )
