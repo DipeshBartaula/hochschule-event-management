@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Router, Routes } from 'react-router-dom'
 import AboutZia from './components/AboutZia'
 import AboutUs from './page/AboutUs'
 import AboutMahesh from './components/AboutMahesh'
@@ -9,6 +9,8 @@ import AboutVenkat from './components/AboutVenkat'
 import JoinEvent from './page/JoinEvent'
 import MyEvents from './page/MyEvents'
 import EventsList from './page/EventsList'
+import Chat from './page/Chat'
+import ChatSelection from './page/ChatSelection'
 
 function App() {
 
@@ -26,6 +28,8 @@ function App() {
         <Route path='/join-event' element={<JoinEvent/>}/>
         <Route path='/my-events' element={<MyEvents/>}/>
         <Route path='/events-list' element={<EventsList/>}/>
+        <Route path='/chat-selection' element={<ChatSelection/>}/>
+        <Route path='/chat' element={<Chat/>}/>
       </Routes>
     </>
   )
