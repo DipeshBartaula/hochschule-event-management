@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import './App.css'
+import Navbar from './components/Navbar'
+import Banner from './components/Banner'
 
 function App() {
 
   return (
     <>
-      <div className="bg-amber-400 max-w-5xl mx-auto text-center mb-10">
-            Welcome to Event Craft!
-        </div>
+      <Navbar />
+      <Banner />
     </>
   )
 }
