@@ -5,6 +5,7 @@ import VenkatProfile from "../assets/venkat.jpeg";
 import DipeshProfile from "../assets/dipesh.jpeg";
 import MaheshProfile from "../assets/mahesh.jpeg";
 import LongProfile from "../assets/long.jpeg";
+import PritProfile from "../assets/prit.jpg"
 
 export default function AboutUs() {
     const teamMembers = [
@@ -14,6 +15,7 @@ export default function AboutUs() {
         { name: "Venkat Bhavan", desc: "Frontend", route: "/about-venkat", photo: VenkatProfile },
         { name: "Long Tran", desc: "Backend + GitHub Master", route: "/about-long", photo: LongProfile },
         { name: "Dipesh Bartaula", desc: "Backend", route: "/about-dipesh", photo: DipeshProfile },
+        { name: "Prit Dholariya", desc: "Frontend", route: "/about-prit", photo: PritProfile },
 
     ];
 
@@ -24,7 +26,23 @@ export default function AboutUs() {
             </h1>
             <h1 className="text-3xl font-bold text-center mb-8 border-b border-gray-700 pb-4">
                 Our Team – GDSD Project Group 3
-            </h1>
+            </h1>           
+            <div className="text-center mb-8">
+                <Link
+                    to="/events-list"
+                    className="inline-block bg-indigo-500 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-lg transition transform hover:scale-105"
+                >
+                    Go to Vertical Prototype - Join Event
+                </Link>
+            </div>
+            <div className="text-center mb-8">
+                <Link
+                    to="/chat-selection"
+                    className="inline-block bg-indigo-500 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-lg transition transform hover:scale-105"
+                >
+                    Go to Vertical Prototype - Chat
+                </Link>
+            </div>
 
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-8">
                 {teamMembers.map((member) => (
