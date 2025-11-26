@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from "react-router-dom";
 
 export default function ChatSelection() {
   const navigate = useNavigate();
@@ -40,6 +40,14 @@ export default function ChatSelection() {
               Select which user account you want to use for this chat session.
             </p>
           </div>
+        </div>
+        <div className="mt-8 max-w-5xl mx-auto text-center">
+          <Link
+            to="/"
+            className="inline-block px-6 py-2 bg-indigo-500 text-white font-semibold rounded-full shadow-md hover:bg-indigo-600 transition"
+          >
+            ← Back to Home
+          </Link>
         </div>
       </div>
     </div>

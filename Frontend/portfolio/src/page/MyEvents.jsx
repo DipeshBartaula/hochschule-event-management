@@ -132,9 +132,16 @@ export default function MyEvents() {
               >
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-white mb-3">
-                      {userEvent.event?.name}
-                    </h2>
+                    <div className="flex justify-between">
+                      <h2 className="text-2xl font-bold text-white mb-3">
+                        {userEvent.event?.name}
+                      </h2>
+                      <div className="md:flex-shrink-0">
+                        <button className="w-full md:w-auto px-6 py-3 bg-gray-700 border-2 border-gray-600 text-gray-100 font-semibold rounded-lg hover:bg-gray-600 hover:border-gray-500 transition-colors">
+                          Click here for group chat
+                        </button>
+                      </div>
+                    </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-2 gap-4 text-gray-300">
                       <div>
@@ -162,12 +169,24 @@ export default function MyEvents() {
                         </p>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="md:flex-shrink-0">
-                    <button className="w-full md:w-auto px-6 py-3 bg-gray-700 border-2 border-gray-600 text-gray-100 font-semibold rounded-lg hover:bg-gray-600 hover:border-gray-500 transition-colors">
-                      Click here for group chat
-                    </button>
+                    {/* ---------------------- SHOW PARTICIPATION INFO ---------------------- */}
+                    <div className="mt-4 bg-gray-900 rounded-xl border border-gray-700 p-4">
+                      <h3 className="text-lg font-bold text-white mb-2">
+                        Your Registration Info
+                      </h3>
+
+                      <p className="text-gray-300">
+                        <span className="font-semibold">Name:</span>{" "}
+                        {userEvent.firstName} {userEvent.lastName}
+                      </p>
+
+                      <p className="text-gray-300 mt-1">
+                        <span className="font-semibold">Email:</span>{" "}
+                        {userEvent.email}
+                      </p>
+                    </div>
+                    {/* -------------------------------------------------------------------- */}
                   </div>
                 </div>
               </div>
