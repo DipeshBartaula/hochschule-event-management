@@ -10,6 +10,8 @@ function Chat() {
   const userId = searchParams.get("userId");
   const toUserId = userId === "1" ? "2" : "1";
 
+  const eventName = searchParams.get("eventName") || "";
+
   useEffect(() => {
     if (!userId) {
       navigate("/chat-selection");
@@ -145,7 +147,7 @@ function Chat() {
         <div className="bg-gray-800 rounded-2xl p-8 shadow-lg">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-white">Event Chat</h1>
+              <h1 className="text-3xl font-bold text-white">{eventName} Event Chat</h1>
               <p className="text-gray-400 mt-2">Inbox of User : {toUserId}</p>
             </div>
             <div className="text-right">
