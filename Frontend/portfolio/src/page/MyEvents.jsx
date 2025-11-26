@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import apiConfig from "../config/api";
 // import { ChevronDown } from 'lucide-react';
 
@@ -26,6 +26,7 @@ export default function MyEvents() {
   const [userEvents, setEvents] = useState([]);
   const [filterStatus, setFilterStatus] = useState("Upcoming");
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Fetch events from API
@@ -74,6 +75,14 @@ export default function MyEvents() {
     fetchEvents();
   }, []);
 
+
+  const handleChat = (userEvent) => {
+    const userId = 1; 
+    const eventName =
+      userEvent?.event?.name || "Event";
+    // const encoded = encodeURIComponent(eventName);
+    navigate(`/chat?userId=${userId}&eventName=${eventName}`);
+  };
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 pb-10">
       <div className="bg-gray-800 border-b border-gray-700 mb-10">
@@ -137,7 +146,9 @@ export default function MyEvents() {
                         {userEvent.event?.name}
                       </h2>
                       <div className="md:flex-shrink-0">
-                        <button className="w-full md:w-auto px-6 py-3 bg-gray-700 border-2 border-gray-600 text-gray-100 font-semibold rounded-lg hover:bg-gray-600 hover:border-gray-500 transition-colors">
+                        <button
+                         onClick={() => handleChat(userEvent)}
+                         className="w-full md:w-auto px-6 py-3 bg-gray-700 border-2 border-gray-600 text-gray-100 font-semibold rounded-lg hover:bg-gray-600 hover:border-gray-500 transition-colors">
                           Click here for group chat
                         </button>
                       </div>
