@@ -18,8 +18,22 @@ export class ParticipantsController {
   @Post('/events/:eventId/participants')
   createParticipant(
     @Param('eventId') eventId: string,
-    @Body() body: { userId: number },
+    @Body()
+    body: {
+      userId: number;
+      firstName: string;
+      lastName: string;
+      email: string;
+      phoneNumber: string;
+    },
   ) {
-    return this.participantsService.createParticipant(body.userId, Number(eventId));
+    return this.participantsService.createParticipant(
+      body.userId,
+      Number(eventId),
+      body.firstName,
+      body.lastName,
+      body.email,
+      body.phoneNumber,
+    );
   }
 }

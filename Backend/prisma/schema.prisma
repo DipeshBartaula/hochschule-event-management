@@ -35,5 +35,10 @@ model EventParticipant {
   event         Event    @relation(fields: [eventid], references: [eventid])
   eventid       Int
 
-  joinedAt      DateTime    @default(now())
+  firstName     String?
+  lastName      String?
+  email         String?
+  phoneNumber   String?
+
+  joinedAt      DateTime @default(now())
 }
