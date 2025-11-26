@@ -8,7 +8,7 @@ services:
     image: events-management:latest
     container_name: events-management-app
     ports:
-      - "8099:80"
+      - "80:80"
     environment:
       MYSQL_HOST: events-management-db-service
       MYSQL_PORT: 3306
