@@ -31,7 +31,9 @@ function Chat() {
   useEffect(() => {
     if (!userId) return;
 
-    const newSocket = io(apiConfig.API_BASE_URL, {
+    const wsUrl = apiConfig.WS_BASE_URL || window.location.origin;
+    const newSocket = io(wsUrl, {
+      path: apiConfig.WS_PATH,
       query: { userId: userId },
     });
 

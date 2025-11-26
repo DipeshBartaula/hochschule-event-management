@@ -18,6 +18,14 @@ services:
       DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@events-management-db-service:3306/${MYSQL_DATABASE}
     depends_on:
       - events-management-db-service
+    command: >
+      sh -c "
+        cd /app/backend &&
+        npx prisma generate &&
+        npx prisma migrate deploy &&
+        npx prisma db seed && 
+        exec /usr/bin/supervisord -c /etc/supervisord.conf
+      "
     restart: unless-stopped
 
   events-management-db-service:
