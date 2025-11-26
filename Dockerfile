@@ -20,9 +20,11 @@ COPY Backend/package*.json ./
 RUN npm ci
 
 COPY Backend .
+# Set placeholder DATABASE_URL for prisma generate during build
+ENV DATABASE_URL="mysql://placeholder:placeholder@localhost:3306/placeholder"
 RUN npm run build
 # Remove dev deps for later stage
-RUN npm prune --production
+# RUN npm prune --production
 
 
 

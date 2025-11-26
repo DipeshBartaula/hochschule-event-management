@@ -6,7 +6,7 @@
 
 */
 -- AlterTable
-ALTER TABLE `eventparticipant` ADD COLUMN `email` VARCHAR(191) NULL,
+ALTER TABLE `EventParticipant` ADD COLUMN `email` VARCHAR(191) NULL,
     ADD COLUMN `firstName` VARCHAR(191) NULL,
     ADD COLUMN `lastName` VARCHAR(191) NULL,
     ADD COLUMN `phoneNumber` VARCHAR(191) NULL;
