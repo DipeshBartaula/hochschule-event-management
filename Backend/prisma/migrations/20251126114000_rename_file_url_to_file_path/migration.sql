@@ -1,0 +1,2 @@
+-- Migration: Additional rename operations for file_url to file_path
+-- This migration was already applied to the database
