@@ -1,0 +1,2 @@
+-- Migration: Renamed file_url to file_path in EventMedia table
+-- This migration was already applied to the database

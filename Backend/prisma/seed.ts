@@ -1,79 +1,174 @@
-// prisma/seed.ts
-
 import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'crypto';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  // Clear existing data
-  await prisma.eventParticipant.deleteMany({});
-  await prisma.event.deleteMany({});
-  await prisma.user.deleteMany({});
+  console.log('Starting seeding...');
+
+  // 1. Clean up existing data
+  await prisma.chatMessage.deleteMany();
+  await prisma.chatGroupMember.deleteMany();
+  await prisma.chatGroup.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.participation.deleteMany();
+  await prisma.eventMedia.deleteMany();
+  await prisma.eventActivity.deleteMany();
+  await prisma.eventSummary.deleteMany();
+  await prisma.userInterest.deleteMany();
+  await prisma.event.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.user.deleteMany();
+
+  console.log('Database cleaned.');
+
+  // 2. Create Categories
+  const categoriesData = [
+    { name: 'Technology' },
+    { name: 'Music' },
+    { name: 'Business' },
+    { name: 'Art' },
+    { name: 'Sports' },
+  ];
   
-  console.log('Cleared existing data');
+  await prisma.category.createMany({ data: categoriesData });
+  const categories = await prisma.category.findMany();
+  console.log(`Created ${categories.length} categories.`);
 
-  // Create users individually to get their IDs
-  const alice = await prisma.user.create({
-    data: { name: 'Alice Johnson', email: 'alice@example.com', password: '123456' },
-  });
-  const bob = await prisma.user.create({
-    data: { name: 'Bob Smith', email: 'bob@example.com', password: '123456' },
-  });
-  const charlie = await prisma.user.create({
-    data: { name: 'Charlie Brown', email: 'charlie@example.com', password: '123456' },
-  });
-  const david = await prisma.user.create({
-    data: { name: 'David Lee', email: 'david@example.com', password: '123456' },
-  });
-
-  console.log('Users created');
-
-  // Create events individually to get their IDs
-  const techConf = await prisma.event.create({
+  // 3. Create Users (WITH PHONE NUMBERS)
+  const admin = await prisma.user.create({
     data: {
-      name: 'Tech Conference',
-      description: 'A conference for developers and tech enthusiasts.',
-      organizer: 'Tech Corp',
-      Location: 'HochSchule Fulda',
-      eventDate: new Date('2025-12-15'),
-    },
-  });
-  const startupMeetup = await prisma.event.create({
-    data: {
-      name: 'Startup Meetup',
-      description: 'Meet founders and share ideas.',
-      organizer: 'Startup Hub',
-      Location: 'HochSchule Fulda',
-      eventDate: new Date('2025-11-29'),
-    },
-  });
-  const hackathon = await prisma.event.create({
-    data: {
-      name: 'Hackathon',
-      description: '24-hour coding competition.',
-      organizer: 'Code Masters',
-      Location: 'HochSchule Fulda',
-      eventDate: new Date('2026-01-10'),
+      user_id: randomUUID(),
+      full_name: 'Admin User',
+      email: 'admin@eventcraft.com',
+      phone_number: '+1-555-0001',
+      password_hash: 'hashed_secret_password',
+      role: 'Admin',
+      verified_status: true,
     },
   });
 
-  console.log('Events created');
-
-  // Now use the actual IDs
-  await prisma.eventParticipant.createMany({
-    data: [
-      { userid: alice.userid, eventid: techConf.eventid },
-      { userid: bob.userid, eventid: techConf.eventid },
-      { userid: charlie.userid, eventid: startupMeetup.eventid },
-      { userid: david.userid, eventid: hackathon.eventid },
-    ],
+  const owner = await prisma.user.create({
+    data: {
+      user_id: randomUUID(),
+      full_name: 'Alice Organizer',
+      email: 'alice@eventcraft.com',
+      phone_number: '+1-555-0002',
+      password_hash: 'hashed_secret_password',
+      role: 'EventOwner',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[0].category_id }, { category_id: categories[2].category_id }],
+      },
+    },
   });
 
-  console.log('Event participants created!');
+  const participant = await prisma.user.create({
+    data: {
+      user_id: randomUUID(),
+      full_name: 'Bob Attendee',
+      email: 'bob@eventcraft.com',
+      phone_number: '+1-555-0003',
+      password_hash: 'hashed_secret_password',
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[1].category_id }],
+      },
+    },
+  });
+  console.log('Created users (Admin, Owner, Participant).');
+
+  // 4. Create an Event
+  const techEvent = await prisma.event.create({
+    data: {
+      event_id: randomUUID(),
+      owner_id: owner.user_id,
+      title: 'Tech Summit 2024',
+      description: 'The biggest tech conference of the year.',
+      category_id: categories[0].category_id,
+      location: 'Berlin Convention Center',
+      event_date: new Date('2024-11-15T00:00:00Z'),
+      event_time: new Date('1970-01-01T09:00:00Z'),
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Keynote Speech',
+            start_time: new Date('1970-01-01T09:00:00Z'),
+            end_time: new Date('1970-01-01T10:00:00Z'),
+            description: 'Opening remarks by the CEO.',
+            speaker: 'Elon Gates',
+          },
+          {
+            title: 'AI Workshop',
+            start_time: new Date('1970-01-01T10:30:00Z'),
+            end_time: new Date('1970-01-01T12:00:00Z'),
+            description: 'Hands-on coding with LLMs.',
+            speaker: 'Sam Altman',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/poster.jpg' },
+        ],
+      },
+    },
+  });
+  console.log(`Created event: ${techEvent.title}`);
+
+  // 5. Register Participant
+  await prisma.participation.create({
+    data: {
+      user_id: participant.user_id,
+      event_id: techEvent.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-123',
+    },
+  });
+  console.log('Registered Bob to the event.');
+
+  // 6. Create Event Chat Group
+  const chatGroup = await prisma.chatGroup.create({
+    data: {
+      event_id: techEvent.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [
+          { user_id: owner.user_id },
+          { user_id: participant.user_id },
+        ],
+      },
+    },
+  });
+  console.log('Created Event Chat Group.');
+
+  // 7. Add Messages
+  await prisma.chatMessage.create({
+    data: {
+      chat_group_id: chatGroup.chat_group_id,
+      sender_id: owner.user_id,
+      content: 'Welcome everyone to the Tech Summit!',
+    },
+  });
+  console.log('Added welcome message.');
+
+  // 8. Add Review
+  await prisma.review.create({
+    data: {
+      event_id: techEvent.event_id,
+      user_id: participant.user_id,
+      rating: 5,
+      comment: 'Amazing experience, loved the AI workshop!',
+    },
+  });
+  console.log('Added review.');
+
+  console.log('Seeding finished successfully.');
 }
 
 main()
-  .then(() => console.log('Seed completed'))
   .catch((e) => {
     console.error(e);
     process.exit(1);

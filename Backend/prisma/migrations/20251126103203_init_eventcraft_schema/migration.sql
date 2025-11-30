@@ -1,0 +1,3 @@
+-- Baseline migration: This migration represents the initial schema state
+-- The database already contains this schema, so this migration is marked as applied
+-- to sync the migration history with the actual database state.
