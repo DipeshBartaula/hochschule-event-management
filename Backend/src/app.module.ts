@@ -5,7 +5,6 @@ import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './users/users.module';
 import { EventsModule } from './events/events.module';
-import { ParticipantsModule } from './participants/participants.module';
 
 @Module({
   imports: [
@@ -13,7 +12,6 @@ import { ParticipantsModule } from './participants/participants.module';
     HealthModule,
     UsersModule,
     EventsModule,
-    ParticipantsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
