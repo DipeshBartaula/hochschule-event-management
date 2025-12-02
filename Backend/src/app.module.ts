@@ -5,7 +5,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './users/users.module';
 import { EventsModule } from './events/events.module';
-import { ParticipantsModule } from './participants/participants.module';
+import { ChatModule } from './chat/chat.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({
@@ -14,7 +14,7 @@ import { AuthModule } from './auth/auth.module';
     HealthModule,
     UsersModule,
     EventsModule,
-    ParticipantsModule,
+    ChatModule,
     AuthModule,
   ],
   controllers: [AppController],
