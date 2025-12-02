@@ -5,7 +5,7 @@ import { UsersService, SafeUser } from '../users/users.service';
 import { User_role } from '@prisma/client';
 
 interface JwtPayload {
-  sub: string;
+  sub: number;
   email: string;
   role: User_role;
 }

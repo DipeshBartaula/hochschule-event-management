@@ -6,6 +6,7 @@ import { RolesGuard } from './roles.guard';
 import { Roles } from './roles.decorator';
 import { User_role } from '@prisma/client';
 import type { Request } from 'express';
+import type { SafeUser } from '../users/users.service';
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +25,7 @@ export class AuthController {
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   async me(@Req() req: Request) {
-    return this.authService.profile((req.user as { user_id: string }).user_id);
+    return this.authService.profile((req.user as SafeUser).user_id);
   }
 
   @Get('admin')

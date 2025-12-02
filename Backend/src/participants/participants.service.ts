@@ -5,21 +5,21 @@ import { PrismaService } from '../prisma/prisma.service';
 export class ParticipantsService {
   constructor(private prisma: PrismaService) {}
 
-  getEventsParticipants(eventId: string) {
+  getEventsParticipants(eventId: number) {
     return this.prisma.participation.findMany({
       where: { event_id: eventId },
       include: { User: true },
     });
   }
 
-  getUserParticipations(userId: string) {
+  getUserParticipations(userId: number) {
     return this.prisma.participation.findMany({
       where: { user_id: userId },
       include: { Event: true },
     });
   }
 
-  async createParticipant(userId: string, eventId: string) {
+  async createParticipant(userId: number, eventId: number) {
     const event = await this.prisma.event.findUnique({
       where: { event_id: eventId },
     });

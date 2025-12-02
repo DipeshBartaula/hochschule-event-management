@@ -27,7 +27,7 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
-  findById(userId: string): Promise<User | null> {
+  findById(userId: number): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { user_id: userId } });
   }
 

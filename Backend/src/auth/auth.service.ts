@@ -46,7 +46,7 @@ export class AuthService {
     };
   }
 
-  async profile(userId: string): Promise<SafeUser> {
+  async profile(userId: number): Promise<SafeUser> {
     const user = await this.usersService.findById(userId);
     const safeUser = this.usersService.sanitize(user);
 

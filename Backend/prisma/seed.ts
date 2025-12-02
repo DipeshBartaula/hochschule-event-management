@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client';
-import { randomUUID } from 'crypto';
 import { hash } from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -42,9 +41,8 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
-      user_id: randomUUID(),
       full_name: 'Admin User',
-      email: 'admin@eventcraft.com',
+      email: 'admin@hs-fulda.de',
       phone_number: '+1-555-0001',
       password_hash: hashedPassword,
       role: 'Admin',
@@ -54,9 +52,8 @@ async function main() {
 
   const owner = await prisma.user.create({
     data: {
-      user_id: randomUUID(),
       full_name: 'Alice Organizer',
-      email: 'alice@eventcraft.com',
+      email: 'alice@hs-fulda.de',
       phone_number: '+1-555-0002',
       password_hash: hashedPassword,
       role: 'EventOwner',
@@ -69,9 +66,8 @@ async function main() {
 
   const participant = await prisma.user.create({
     data: {
-      user_id: randomUUID(),
       full_name: 'Bob Attendee',
-      email: 'bob@eventcraft.com',
+      email: 'bob@hs-fulda.de',
       phone_number: '+1-555-0003',
       password_hash: hashedPassword,
       role: 'Participant',
@@ -86,7 +82,6 @@ async function main() {
   // 4. Create an Event
   const techEvent = await prisma.event.create({
     data: {
-      event_id: randomUUID(),
       owner_id: owner.user_id,
       title: 'Tech Summit 2024',
       description: 'The biggest tech conference of the year.',
