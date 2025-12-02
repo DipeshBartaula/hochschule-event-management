@@ -20,21 +20,21 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const otherUserId = userId === '1' ? '2' : '1';
 
     if (userId) {
-      
-     
-        if (this.userSocketMap.get(userId)) {
-          client.emit('connection-blocked', {
-            message: `User ${userId} is already in the chat. Please wait for them to disconnect.`,
-            connectedUserId: this.userSocketMap.get(userId),
-          });
-          console.log(`User ${userId} connection rejected. User ${userId} is already connected.`);
-          client.disconnect(true);
-          return;
-        }
+      if (this.userSocketMap.get(userId)) {
+        client.emit('connection-blocked', {
+          message: `User ${userId} is already in the chat. Please wait for them to disconnect.`,
+          connectedUserId: this.userSocketMap.get(userId),
+        });
+        console.log(
+          `User ${userId} connection rejected. User ${userId} is already connected.`,
+        );
+        client.disconnect(true);
+        return;
+      }
 
       this.userSocketMap.set(userId, client.id);
       console.log(`User ${userId} connected with socket ${client.id}`);
-      
+
       client.emit('connection-allowed', {
         message: `Connected as User ${userId}. Waiting for User ${otherUserId}...`,
         userId: userId,
@@ -48,15 +48,15 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket) {
-    let disconnectedUserId: string | null = null;
-    
+    const disconnectedUserId: string | null = null;
+
     for (const [userId, socketId] of this.userSocketMap.entries()) {
       if (socketId === client.id) {
         this.userSocketMap.delete(userId);
         break;
       }
     }
-    
+
     if (disconnectedUserId) {
       this.server.emit('user-disconnected', {
         userId: disconnectedUserId,

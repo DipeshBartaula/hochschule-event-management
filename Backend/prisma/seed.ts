@@ -1,7 +1,9 @@
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { hash } from 'bcryptjs';
 
 const prisma = new PrismaClient();
+const DEFAULT_PASSWORD = 'Password123!';
 
 async function main() {
   console.log('Starting seeding...');
@@ -36,13 +38,15 @@ async function main() {
   console.log(`Created ${categories.length} categories.`);
 
   // 3. Create Users (WITH PHONE NUMBERS)
+  const hashedPassword = await hash(DEFAULT_PASSWORD, 10);
+
   const admin = await prisma.user.create({
     data: {
       user_id: randomUUID(),
       full_name: 'Admin User',
       email: 'admin@eventcraft.com',
       phone_number: '+1-555-0001',
-      password_hash: 'hashed_secret_password',
+      password_hash: hashedPassword,
       role: 'Admin',
       verified_status: true,
     },
@@ -54,7 +58,7 @@ async function main() {
       full_name: 'Alice Organizer',
       email: 'alice@eventcraft.com',
       phone_number: '+1-555-0002',
-      password_hash: 'hashed_secret_password',
+      password_hash: hashedPassword,
       role: 'EventOwner',
       verified_status: true,
       UserInterest: {
@@ -69,7 +73,7 @@ async function main() {
       full_name: 'Bob Attendee',
       email: 'bob@eventcraft.com',
       phone_number: '+1-555-0003',
-      password_hash: 'hashed_secret_password',
+      password_hash: hashedPassword,
       role: 'Participant',
       verified_status: true,
       UserInterest: {
@@ -166,6 +170,9 @@ async function main() {
   console.log('Added review.');
 
   console.log('Seeding finished successfully.');
+  console.log(
+    `Default password for seeded users (${admin.email}, ${owner.email}, ${participant.email}): ${DEFAULT_PASSWORD}`,
+  );
 }
 
 main()

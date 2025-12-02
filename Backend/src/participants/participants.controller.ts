@@ -7,12 +7,12 @@ export class ParticipantsController {
 
   @Get('/events/:eventId/participants')
   getallParticipants(@Param('eventId') eventId: string) {
-    return this.participantsService.getEventsParticipants(Number(eventId));
+    return this.participantsService.getEventsParticipants(eventId);
   }
 
   @Get('/user/:userId/events')
   getUserParticipations(@Param('userId') userId: string) {
-    return this.participantsService.getUserParticipations(Number(userId));
+    return this.participantsService.getUserParticipations(userId);
   }
 
   @Post('/events/:eventId/participants')
@@ -20,20 +20,9 @@ export class ParticipantsController {
     @Param('eventId') eventId: string,
     @Body()
     body: {
-      userId: number;
-      firstName: string;
-      lastName: string;
-      email: string;
-      phoneNumber: string;
+      userId: string;
     },
   ) {
-    return this.participantsService.createParticipant(
-      body.userId,
-      Number(eventId),
-      body.firstName,
-      body.lastName,
-      body.email,
-      body.phoneNumber,
-    );
+    return this.participantsService.createParticipant(body.userId, eventId);
   }
 }
