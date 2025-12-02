@@ -15,10 +15,10 @@ export const AuthProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(false);
 
-  const persistSession = useCallback((nextToken, nextUser) => {
-    if (nextToken) {
-      localStorage.setItem(STORAGE_KEYS.token, nextToken);
-      setToken(nextToken);
+  const persistSession = useCallback((jwtToken, nextUser) => {
+    if (jwtToken) {
+      localStorage.setItem(STORAGE_KEYS.token, jwtToken);
+      setToken(jwtToken);
     } else {
       localStorage.removeItem(STORAGE_KEYS.token);
       setToken(null);

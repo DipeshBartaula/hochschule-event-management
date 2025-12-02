@@ -17,10 +17,6 @@ const AdminDashboard = () => {
           Admin Portal
         </p>
         <h1 className="text-4xl font-bold mb-4">This is the admin page.</h1>
-        <p className="text-slate-400 mb-8">
-          Welcome {user?.full_name ?? "admin"}. Only authenticated admins with a valid
-          JWT token can reach this page.
-        </p>
         <button
           onClick={handleLogout}
           className="rounded-full border border-white/20 px-6 py-2 text-sm font-semibold hover:bg-white/10 transition"

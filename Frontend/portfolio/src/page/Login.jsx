@@ -65,25 +65,16 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-8 shadow-2xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs uppercase tracking-[0.3em] text-indigo-400 font-semibold">
-            EventCraft Access
-          </p>
-          <h1 className="text-3xl font-bold text-white mt-2">Sign in</h1>
-          <p className="text-sm text-slate-400 mt-2">
-            Use your role-based credentials to continue.
-          </p>
-        </div>
 
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
-            <label className="text-xs font-medium uppercase text-slate-400 tracking-wide">
+            <label>
               Email
             </label>
             <input
               name="email"
               type="email"
-              placeholder="admin@eventcraft.com"
+              placeholder="admin@hs-fulda.de"
               value={formValues.email}
               onChange={handleChange}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950/40 px-4 py-2.5 text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
@@ -92,7 +83,7 @@ const Login = () => {
           </div>
 
           <div>
-            <label className="text-xs font-medium uppercase text-slate-400 tracking-wide">
+            <label>
               Password
             </label>
             <input
@@ -120,14 +111,6 @@ const Login = () => {
             {loading ? "Signing you in..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-6 text-xs text-slate-500 space-y-1">
-          <p className="font-semibold text-slate-400">Demo Accounts</p>
-          <p>Admin · admin@eventcraft.com</p>
-          <p>Event Owner · alice@eventcraft.com</p>
-          <p>Participant · bob@eventcraft.com</p>
-          <p>Password for all demo users: <span className="text-indigo-300 font-mono">Password123!</span></p>
-        </div>
       </div>
     </div>
   );

@@ -19,10 +19,6 @@ const ParticipantDashboard = () => {
         <h1 className="text-4xl font-bold mb-4">
           This is the participant page.
         </h1>
-        <p className="text-slate-400 mb-8">
-          Hi {user?.full_name ?? "participant"}. Only authenticated participants can see
-          this area.
-        </p>
         <button
           onClick={handleLogout}
           className="rounded-full border border-white/20 px-6 py-2 text-sm font-semibold hover:bg-white/10 transition"
