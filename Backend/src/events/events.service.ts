@@ -9,7 +9,7 @@ export class EventsService {
     return this.prisma.event.findMany();
   }
 
-  findOne(eventId: string) {
+  findOne(eventId: number) {
     return this.prisma.event.findUnique({
       where: { event_id: eventId },
     });

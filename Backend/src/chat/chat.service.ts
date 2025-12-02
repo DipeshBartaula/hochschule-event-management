@@ -32,7 +32,7 @@ export class ChatService {
     });
   }
 
-  async getUnreadMessages(user_id: string, chat_group_id: number) {
+  async getUnreadMessages(user_id: number, chat_group_id: number) {
     console.log('Fetching unread messages for user:', user_id, 'in chat group:', chat_group_id);
     try{
 
@@ -57,7 +57,7 @@ export class ChatService {
     }
   }
 
-  async markAsRead(user_id: string, chat_group_id: number, message_id: number) {
+  async markAsRead(user_id: number, chat_group_id: number, message_id: number) {
     return this.prisma.chatGroupMember.update({
       where: {
         chat_group_id_user_id: {
@@ -70,7 +70,7 @@ export class ChatService {
   }
 
   
-  async markMessagesRead(userId: string, chatGroupId: number, lastMessageId: number) {
+  async markMessagesRead(userId: number, chatGroupId: number, lastMessageId: number) {
     return this.prisma.chatGroupMember.update({
       where: { chat_group_id_user_id: { chat_group_id: chatGroupId, user_id: userId } },
       data: { last_read_message_id: lastMessageId },
