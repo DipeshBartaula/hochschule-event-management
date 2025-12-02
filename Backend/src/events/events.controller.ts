@@ -11,7 +11,7 @@ export class EventsController {
   }
 
   @Get(':eventId')
-  findOne(@Param('eventId') eventId: string) {
+  findOne(@Param('eventId') eventId: number) {
     return this.eventsService.findOne(eventId);
   }
 }

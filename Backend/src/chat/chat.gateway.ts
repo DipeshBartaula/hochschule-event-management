@@ -36,7 +36,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleJoinGroup(
     client: Socket,
     payload: {
-      user_id: string;
+      user_id: number;
       chat_group_id: number;
     },
   ) {
@@ -83,7 +83,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     payload: {
       chat_group_id: number;
       last_message_id: number;
-      user_id: string;
+      user_id: number;
     },
   ) {
     await this.chatService.markMessagesRead(
