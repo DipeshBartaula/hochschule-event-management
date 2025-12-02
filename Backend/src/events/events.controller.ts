@@ -1,4 +1,4 @@
-import { Controller, Get , Param} from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { EventsService } from './events.service';
 
 @Controller('events')

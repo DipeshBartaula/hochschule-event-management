@@ -1,17 +1,22 @@
-import { Route, Router, Routes } from 'react-router-dom'
-import AboutZia from './components/AboutZia'
-import AboutUs from './page/AboutUs'
-import AboutMahesh from './components/AboutMahesh'
-import AboutDipesh from './components/AboutDipesh'
-import AboutLong from './components/AboutLong'
-import AboutAreeb from './components/AboutAreeb'
-import AboutVenkat from './components/AboutVenkat'
-import AboutPrit from './components/AboutPrit'
-import JoinEvent from './page/JoinEvent'
-import MyEvents from './page/MyEvents'
-import EventsList from './page/EventsList'
-import Chat from './page/Chat'
-import ChatSelection from './page/ChatSelection'
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AboutZia from './components/AboutZia';
+import AboutUs from './page/AboutUs';
+import AboutMahesh from './components/AboutMahesh';
+import AboutDipesh from './components/AboutDipesh';
+import AboutLong from './components/AboutLong';
+import AboutAreeb from './components/AboutAreeb';
+import AboutVenkat from './components/AboutVenkat';
+import AboutPrit from './components/AboutPrit';
+import JoinEvent from './page/JoinEvent';
+import MyEvents from './page/MyEvents';
+import EventsList from './page/EventsList';
+import Chat from './page/Chat';
+import ChatSelection from './page/ChatSelection';
+import Login from './page/Login';
+import AdminDashboard from './page/AdminDashboard';
+import EventOwnerDashboard from './page/EventOwnerDashboard';
+import ParticipantDashboard from './page/ParticipantDashboard';
+import RequireRole from './components/RequireRole';
 
 function App() {
 
@@ -32,6 +37,32 @@ function App() {
         <Route path='/events-list' element={<EventsList/>}/>
         <Route path='/chat-selection' element={<ChatSelection/>}/>
         <Route path='/chat' element={<Chat/>}/>
+        <Route path='/login' element={<Login/>}/>
+        <Route
+          path='/dashboard/admin'
+          element={
+            <RequireRole allowedRoles={['Admin']}>
+              <AdminDashboard />
+            </RequireRole>
+          }
+        />
+        <Route
+          path='/dashboard/event-owner'
+          element={
+            <RequireRole allowedRoles={['EventOwner']}>
+              <EventOwnerDashboard />
+            </RequireRole>
+          }
+        />
+        <Route
+          path='/dashboard/participant'
+          element={
+            <RequireRole allowedRoles={['Participant']}>
+              <ParticipantDashboard />
+            </RequireRole>
+          }
+        />
+        <Route path='*' element={<Navigate to='/' replace />} />
       </Routes>
     </>
   )
