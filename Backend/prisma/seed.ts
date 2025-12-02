@@ -36,7 +36,7 @@ async function main() {
   const categories = await prisma.category.findMany();
   console.log(`Created ${categories.length} categories.`);
 
-  // 3. Create Users (WITH PHONE NUMBERS)
+  // 3. Create Users (WITH DEFAULT PASSWORD)
   const hashedPassword = await hash(DEFAULT_PASSWORD, 10);
 
   const admin = await prisma.user.create({
