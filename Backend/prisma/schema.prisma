@@ -29,11 +29,13 @@ model ChatGroupMember {
   chat_group_id Int
   user_id       String    @db.Char(36)
   joined_at     DateTime  @default(now()) @db.Timestamp(0)
+  last_read_message_id BigInt?
   ChatGroup     ChatGroup @relation(fields: [chat_group_id], references: [chat_group_id], onDelete: Cascade)
   User          User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
 
   @@id([chat_group_id, user_id])
   @@index([user_id], map: "fk_ChatGroupMember_User_idx")
+  @@index([chat_group_id, last_read_message_id])
 }
 
 model ChatMessage {
@@ -42,7 +44,6 @@ model ChatMessage {
   sender_id     String    @db.Char(36)
   content       String    @db.Text
   timestamp     DateTime  @default(now()) @db.Timestamp(0)
-  is_read       Boolean   @default(false)
   ChatGroup     ChatGroup @relation(fields: [chat_group_id], references: [chat_group_id], onDelete: Cascade)
   User          User      @relation(fields: [sender_id], references: [user_id], onDelete: Cascade)
 
