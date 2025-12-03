@@ -1,8 +1,11 @@
 // Navbar.jsx
 import { useState } from "react";
+import { useAuth } from "../context/AuthProvider";
+import { Link } from "react-router-dom";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
 
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
@@ -51,8 +54,17 @@ export default function Navbar() {
                 <div className="hidden items-center gap-6 text-sm md:flex">
                     <button className="hover:underline cursor-pointer">Find Events</button>
                     <button className="hover:underline cursor-pointer">Create Events</button>
-                    <button className="hover:underline cursor-pointer">Login</button>
-                    <button className="hover:underline cursor-pointer">Signup</button>
+                    {!user ? (
+                                <>
+                                <Link to="/login" className="hover:underline">Login</Link>
+                                <Link to="/register" className="hover:underline">Signup</Link>
+                                </>
+                            ) : (
+                                <>
+                                <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+                                <button onClick={() => logout()} className="hover:underline">Logout</button>
+                                </>
+                            )}
                 </div>
             </div>
 
@@ -76,8 +88,17 @@ export default function Navbar() {
                     <div className="flex flex-col gap-2 text-sm">
                         <button className="w-full text-left hover:underline cursor-pointer">Find Events</button>
                         <button className="w-full text-left hover:underline cursor-pointer">Create Events</button>
-                        <button className="w-full text-left hover:underline cursor-pointer">Login</button>
-                        <button className="w-full text-left hover:underline cursor-pointer">Signup</button>
+                         {!user ? (
+                                <>
+                                <Link to="/login" className="hover:underline">Login</Link>
+                                <Link to="/register" className="hover:underline">Signup</Link>
+                                </>
+                            ) : (
+                                <>
+                                <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+                                <button onClick={() => logout()} className="hover:underline">Logout</button>
+                                </>
+                            )}
                     </div>
                 </div>
             </div>
