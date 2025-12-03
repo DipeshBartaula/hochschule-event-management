@@ -1,4 +1,3 @@
-// src/features/chat/components/MessageInput.jsx
 import { useState } from "react";
 
 export default function MessageInput({ onSend }) {
@@ -18,17 +17,17 @@ export default function MessageInput({ onSend }) {
   };
 
   return (
-    <div className="mt-3 flex gap-2">
+    <div className="flex items-center gap-2">
       <textarea
-        className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="flex-1 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
         rows={1}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Write a message..."
+        placeholder="Write a message…"
       />
       <button
-        className="px-3 py-1 rounded bg-blue-600 text-sm text-white hover:bg-blue-700"
+        className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 shadow-sm"
         onClick={handleSend}
       >
         Send

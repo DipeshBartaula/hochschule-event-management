@@ -6,7 +6,7 @@ export default function EventList({ events, onOpenChat }) {
     <div className="space-y-3">
       {events.map((event) => (
         <EventCard
-          key={event.id}
+          key={event.eventId}
           event={event}
           onOpenChat={onOpenChat}
         />

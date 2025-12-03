@@ -1,26 +1,43 @@
-import React from 'react'
+import React from "react";
+export default function MessageList({ messages, currentUserId }) {
+  const safeMessages = Array.isArray(messages) ? messages : [];
 
-export default function MessageList({ messages, currentUserName }) {
   return (
-    <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-      {messages.map((m) => {
-        const isMe = m.userName === currentUserName;
+
+    <div className="space-y-2">
+      {safeMessages.map((m, index) => {
+        const isMe = m.senderId === currentUserId;
+        const key = `${m.id ?? "noid"}-${index}`;
+
         return (
           <div
-            key={m.id}
-            className={`flex ${isMe ? "justify-end" : "justify-start"}`}
-          >
-            <div
-              className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
-                isMe
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-800"
+            key={key}
+            className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"
               }`}
-            >
-              <div className="text-[10px] font-semibold opacity-70">
-                {m.userName}
+          >
+            {!isMe && (
+              <div className="h-7 w-7 flex items-center justify-center rounded-full bg-emerald-500 text-[10px] font-semibold text-white">
+                {m.senderName?.[0] ?? "U"}
               </div>
-              <div>{m.text}</div>
+            )}
+
+            <div className="max-w-[70%]">
+              <div
+                className={`rounded-2xl px-3 py-2 text-sm shadow-sm ${isMe
+                    ? "bg-emerald-500 text-white rounded-br-sm"
+                    : "bg-white text-slate-800 border border-slate-200 rounded-bl-sm"
+                  }`}
+              >
+                <div className="text-[10px] font-semibold opacity-80 mb-0.5">
+                  {m.senderName}
+                </div>
+                <div>{m.text}</div>
+              </div>
+              <div
+                className={`mt-0.5 text-[10px] text-slate-400 ${isMe ? "text-right" : "text-left"
+                  }`}
+              >
+              </div>
             </div>
           </div>
         );

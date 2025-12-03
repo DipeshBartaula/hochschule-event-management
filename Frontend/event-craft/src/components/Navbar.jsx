@@ -1,17 +1,15 @@
-// Navbar.jsx
 import { useState } from "react";
+import Logo from "../assets/logo_ec.png";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
 
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
-            <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-4">
+            <div className="flex max-w-full w-[100%] items-center justify-between px-4 py-3 md:py-4">
                 {/* Left: Brand + mobile menu button */}
-                <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
-                    <button className="border border-gray-400 px-4 py-2 text-sm font-medium tracking-wide">
-                        EventCraft
-                    </button>
+                <div className="flex items-center gap-0 max-md:w-full max-md:justify-between">
+                        <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[100%] h-15 block"/></a>
                     <button
                         className="ml-2 flex flex-col h-9 w-9 items-center justify-center rounded-md border border-gray-400 md:hidden"
                         onClick={() => setOpen(!open)}

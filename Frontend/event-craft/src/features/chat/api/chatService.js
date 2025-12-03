@@ -1,45 +1,54 @@
-let messages = [
-  {
-    id: 1,
-    eventId: 1,
-    userName: "Alice",
-    text: "Excited to meet everyone at Tech Meetup!",
-    createdAt: "2025-04-10T10:00:00Z",
-  },
-  {
-    id: 2,
-    eventId: 1,
-    userName: "Bob",
-    text: "Same here, anyone from Hochschule Fulda?",
-    createdAt: "2025-04-10T10:05:00Z",
-  },
-  {
-    id: 3,
-    eventId: 2,
-    userName: "Clara",
-    text: "Who’s playing at Music Night?",
-    createdAt: "2025-04-12T09:00:00Z",
-  },
-];
+import { socket } from "../../../lib/socket";
 
 const chatService = {
-  // later this becomes a fetch call
-  getMessagesByEventId(eventId) {
-    return messages.filter((m) => m.eventId === eventId);
+  connect() {
+    if (!socket.connected) {
+      console.log("Connecting socket...");
+      socket.connect();
+    }
   },
 
-  // later this becomes POST /messages or socket emit
-  addMessage({ eventId, userName, text }) {
-    const newMessage = {
-      id: Date.now(),
-      eventId,
-      userName,
-      text,
-      createdAt: new Date().toISOString(),
-    };
-    messages = [...messages, newMessage];
-    return newMessage;
+  joinGroup({ userId, groupId }) {
+    console.log("Joining group", groupId, "as", userId);
+    socket.emit("join_group", {
+      user_id: userId,
+      chat_group_id: groupId,
+    });
+  },
+
+  onNewMessage(callback) {
+    socket.on("new_message", callback);
+  },
+
+  offNewMessage(callback) {
+    socket.off("new_message", callback);
+  },
+
+  onUnreadMessages(callback) {
+    socket.on("unread_messages", callback);
+  },
+
+  offUnreadMessages(callback) {
+    socket.off("unread_messages", callback);
+  },
+
+  markRead({ groupId, lastMessageId, userId }) {
+    socket.emit("mark_read", {
+      chat_group_id: groupId,
+      last_message_id: lastMessageId,
+      user_id: userId,
+    });
+  },
+
+  sendMessage({ groupId, content, senderId }) {
+    console.log("Sending message", { groupId, content, senderId });
+    socket.emit("send_message", {
+      chat_group_id: groupId,
+      content,
+      sender_id: senderId,
+    });
   },
 };
 
 export default chatService;
+
