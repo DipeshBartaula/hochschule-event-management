@@ -7,10 +7,10 @@ import LatestEvents from '../components/LatestEvents';
 
 const LandingPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeFilter, setActiveFilter] = useState('All'); // Category/Tab filter
+    const [activeFilter, setActiveFilter] = useState('All');
     const [selectedLocation, setSelectedLocation] = useState('');
 
-    // Advanced Filters State
+
     const [advancedFilters, setAdvancedFilters] = useState({
         minPrice: '',
         maxPrice: '',

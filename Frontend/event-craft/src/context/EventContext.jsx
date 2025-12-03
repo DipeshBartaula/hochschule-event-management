@@ -5,7 +5,7 @@ const EventContext = createContext();
 export const useEvents = () => useContext(EventContext);
 
 export const EventProvider = ({ children }) => {
-    // Initial Dummy Data
+
     const [events, setEvents] = useState([
         { eventId: 1, eventName: 'Football', category: 'Sports', eventDate: '2025-10-25', location: 'City Stadium', eventThumbnail: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
         { eventId: 2, eventName: 'Book Fair', category: 'Fairs', eventDate: '2025-10-26', location: 'Convention Center', eventThumbnail: 'https://images.unsplash.com/photo-1524578271613-d550eacf6090?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },

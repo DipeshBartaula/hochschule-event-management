@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { FaPlusCircle, FaArrowRight } from 'react-icons/fa';
+import EventBasicInfo from './form/EventBasicInfo';
+import EventDateTime from './form/EventDateTime';
+import EventLocation from './form/EventLocation';
+import EventUploads from './form/EventUploads';
 
 const CreateEventForm = ({ onSubmit }) => {
     const [formData, setFormData] = useState({
@@ -33,175 +36,14 @@ const CreateEventForm = ({ onSubmit }) => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Left Column - Main Info */}
                     <div className="md:col-span-2 space-y-6">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Event Title</label>
-                            <input
-                                type="text"
-                                name="eventName"
-                                value={formData.eventName}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-                                placeholder="e.g. Annual Tech Conference"
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Event Description</label>
-                            <textarea
-                                name="description"
-                                value={formData.description}
-                                onChange={handleChange}
-                                rows="6"
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all resize-none"
-                                placeholder="Describe your event..."
-                                required
-                            ></textarea>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
-                                <div className="relative">
-                                    <select
-                                        name="category"
-                                        value={formData.category}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
-                                    >
-                                        <option>Sports</option>
-                                        <option>Arts</option>
-                                        <option>Business</option>
-                                        <option>Social</option>
-                                        <option>Workshops</option>
-                                        <option>Fairs</option>
-                                    </select>
-                                    <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Event Date</label>
-                                <input
-                                    type="date"
-                                    name="eventDate"
-                                    value={formData.eventDate}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Start Time</label>
-                                <input
-                                    type="time"
-                                    name="startTime"
-                                    value={formData.startTime}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">End Time</label>
-                                <input
-                                    type="time"
-                                    name="endTime"
-                                    value={formData.endTime}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Location</label>
-                            <input
-                                type="text"
-                                name="location"
-                                value={formData.location}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                placeholder="e.g. City Convention Center"
-                                required
-                            />
-                        </div>
+                        <EventBasicInfo formData={formData} handleChange={handleChange} />
+                        <EventDateTime formData={formData} handleChange={handleChange} />
+                        <EventLocation formData={formData} handleChange={handleChange} />
                     </div>
 
                     {/* Right Column - Upload & Extras */}
                     <div className="space-y-6">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
-                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50">
-                                <FaPlusCircle size={32} className="mb-2" />
-                                <span className="text-sm font-medium">Click to upload</span>
-                            </div>
-                        </div>
-
-                        <button type="button" className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                            <span>✨</span> Generate with AI
-                        </button>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Pets Allowed</label>
-                            <div className="relative">
-                                <select
-                                    name="petsAllowed"
-                                    value={formData.petsAllowed}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
-                                >
-                                    <option>No</option>
-                                    <option>Yes</option>
-                                </select>
-                                <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Special Arrangements</label>
-                            <div className="relative">
-                                <select
-                                    name="specialArrangements"
-                                    value={formData.specialArrangements}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
-                                >
-                                    <option>None</option>
-                                    <option>Wheelchair Access</option>
-                                    <option>Sign Language Interpreter</option>
-                                </select>
-                                <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Max Participants</label>
-                                <input
-                                    type="number"
-                                    name="maxParticipants"
-                                    value={formData.maxParticipants}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    placeholder="e.g. 100"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Price ($)</label>
-                                <input
-                                    type="text"
-                                    name="price"
-                                    value={formData.price}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    placeholder="e.g. 25 or Free"
-                                />
-                            </div>
-                        </div>
+                        <EventUploads formData={formData} handleChange={handleChange} />
 
                         <button type="submit" className="w-full py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
                             Submit for Approval
@@ -214,3 +56,4 @@ const CreateEventForm = ({ onSubmit }) => {
 };
 
 export default CreateEventForm;
+

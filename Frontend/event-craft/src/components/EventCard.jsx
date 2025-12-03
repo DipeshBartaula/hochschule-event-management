@@ -6,7 +6,7 @@ const EventCard = ({ event }) => {
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col h-full relative group">
             <Link to={`/event/${event.eventId}`} className="absolute inset-0 z-10 select-none"></Link>
 
-            {/* Image Placeholder or Actual Image */}
+
             <div className="h-48 bg-gray-200 relative pointer-events-none">
                 {event.eventThumbnail ? (
                     <img src={event.eventThumbnail} alt={event.eventName} className="w-full h-full object-cover" />

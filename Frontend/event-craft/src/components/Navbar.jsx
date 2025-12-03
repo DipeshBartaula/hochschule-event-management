@@ -14,7 +14,7 @@ export default function Navbar({ setSearchQuery }) {
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-4">
-                {/* Left: Brand + mobile menu button */}
+
                 <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
                     <Link to="/" className="border border-gray-400 px-4 py-2 text-sm font-medium tracking-wide text-black no-underline">
                         EventCraft
@@ -40,7 +40,7 @@ export default function Navbar({ setSearchQuery }) {
 
                 </div>
 
-                {/* Center: Search (desktop / tablet) */}
+
                 <div className="hidden flex-1 justify-center md:flex">
                     <div className="relative w-full max-w-md">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -55,7 +55,7 @@ export default function Navbar({ setSearchQuery }) {
                     </div>
                 </div>
 
-                {/* Right: Links (desktop / tablet) */}
+
                 <div className="hidden items-center gap-6 text-sm md:flex">
 
                     <Link to="/organizer-dashboard" className="hover:underline cursor-pointer font-bold text-black">
@@ -69,7 +69,7 @@ export default function Navbar({ setSearchQuery }) {
                 </div>
             </div>
 
-            {/* Mobile dropdown (search + links) */}
+
             <div className={`md:hidden border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out
                 ${open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"}`}>
                 <div className="px-4 pb-4 pt-2">

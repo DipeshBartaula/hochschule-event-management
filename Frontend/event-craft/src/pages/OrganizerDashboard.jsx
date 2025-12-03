@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { FaPlusCircle, FaHome, FaCalendarAlt, FaChartBar, FaComments } from 'react-icons/fa';
+import { FaPlusCircle, FaHome, FaCalendarAlt, FaChartBar, FaComments, FaBars } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
 
-// Import extracted components
 import Sidebar from '../components/dashboard/Sidebar';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import CreateEventForm from '../components/dashboard/CreateEventForm';
@@ -12,6 +11,7 @@ import OrganizerEvents from '../components/dashboard/OrganizerEvents';
 
 const OrganizerDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const { events, addEvent } = useEvents();
 
     const organizerMenuItems = [
@@ -23,20 +23,20 @@ const OrganizerDashboard = () => {
     ];
 
     const handleCreateEvent = (formData) => {
-        // Create a new event object
+
         const newEvent = {
             eventName: formData.eventName,
             category: formData.category,
             eventDate: formData.eventDate,
             location: formData.location,
             price: formData.price || 'Free',
-            organizerName: 'Mr. Organizer', // Hardcoded for now as per requirements
-            eventThumbnail: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', // Placeholder image
-            // Add other fields if needed for details view later
+            organizerName: 'Mr. Organizer',
+            eventThumbnail: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+
         };
 
         addEvent(newEvent);
-        setActiveView('my-events'); // Redirect to My Events
+        setActiveView('my-events');
     };
 
     const renderContent = () => {
@@ -56,10 +56,27 @@ const OrganizerDashboard = () => {
 
     return (
         <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-            <Sidebar activeView={activeView} setActiveView={setActiveView} menuItems={organizerMenuItems} />
-            <main className="flex-1 flex flex-col h-screen overflow-hidden">
+            <Sidebar
+                activeView={activeView}
+                setActiveView={setActiveView}
+                menuItems={organizerMenuItems}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+            />
+            <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+
+                <div className="md:hidden p-4 bg-white border-b border-gray-200 flex items-center gap-4">
+                    <button
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="text-gray-600 hover:text-black"
+                    >
+                        <FaBars size={24} />
+                    </button>
+                    <span className="font-bold text-lg">EventCraft</span>
+                </div>
+
                 <DashboardHeader />
-                <div className="flex-1 overflow-y-auto p-8">
+                <div className="flex-1 overflow-y-auto p-4 md:p-8">
                     <div className="max-w-7xl mx-auto">
                         {renderContent()}
                     </div>

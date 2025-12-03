@@ -5,7 +5,7 @@ const MyEventsList = () => {
     const { events } = useEvents();
     const [filter, setFilter] = React.useState('Upcoming');
 
-    // Mock data for past events
+
     const pastEvents = [
         {
             eventId: 999,
@@ -51,9 +51,9 @@ const MyEventsList = () => {
 
             <div className="space-y-4">
                 {displayedEvents.map((event) => (
-                    <div key={event.eventId} className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow">
-                        <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1">
+                    <div key={event.eventId} className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition-shadow">
+                        <div className="flex-1 w-full">
+                            <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-1">
                                 <h3 className="font-bold text-lg text-gray-900">{event.eventName}</h3>
                                 <span className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(event.status || 'Confirmed')}`}>
                                     {event.status || 'Confirmed'}
@@ -65,7 +65,7 @@ const MyEventsList = () => {
                                 <p><span className="font-medium">Date:</span> {event.eventDate}</p>
                             </div>
                         </div>
-                        <button className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">
+                        <button className="w-full md:w-auto px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap mt-2 md:mt-0">
                             Click here for group chat
                         </button>
                     </div>

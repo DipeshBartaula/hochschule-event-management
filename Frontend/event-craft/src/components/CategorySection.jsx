@@ -18,7 +18,7 @@ const CategorySection = ({
     advancedFilters,
     setAdvancedFilters
 }) => {
-    // Mock locations for the dropdown - ideally this comes from a central source or props
+
     const locations = ['City Stadium', 'Convention Center', 'Central Park', 'Tech Hub', 'Grand Hotel'];
 
     return (
@@ -26,7 +26,7 @@ const CategorySection = ({
             <div className="max-w-6xl mx-auto">
                 <h2 className="text-3xl font-bold text-center mb-10">Explore Categories</h2>
 
-                {/* Categories Grid */}
+
                 <div className="flex flex-wrap justify-center gap-8 md:gap-12 mb-16">
                     {categories.map((cat) => (
                         <div
@@ -48,11 +48,11 @@ const CategorySection = ({
                     ))}
                 </div>
 
-                {/* Premium Filter Bar */}
+
                 <div className="max-w-5xl mx-auto">
                     <div className="bg-white rounded-[32px] shadow-xl border border-gray-100 p-4 flex flex-col lg:flex-row items-center gap-4 lg:gap-0 lg:divide-x divide-gray-100">
 
-                        {/* Date Range Picker */}
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaCalendarAlt size={18} />
@@ -79,7 +79,7 @@ const CategorySection = ({
                             </div>
                         </div>
 
-                        {/* Location Picker */}
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaMapMarkerAlt size={18} />
@@ -96,7 +96,7 @@ const CategorySection = ({
                             </div>
                         </div>
 
-                        {/* Price Range */}
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <span className="font-bold text-lg">$</span>
@@ -123,7 +123,7 @@ const CategorySection = ({
                             </div>
                         </div>
 
-                        {/* Event Type */}
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="flex flex-col flex-1">
                                 <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
@@ -139,7 +139,7 @@ const CategorySection = ({
                             </div>
                         </div>
 
-                        {/* Search Button */}
+
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />

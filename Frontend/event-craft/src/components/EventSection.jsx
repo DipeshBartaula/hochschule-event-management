@@ -20,11 +20,11 @@ const EventSection = ({
 }) => {
     const { events } = useEvents();
 
-    // Use internal state if props are not provided (fallback)
+
     const [internalActiveFilter, setInternalActiveFilter] = useState('All');
     const effectiveActiveFilter = setActiveFilter ? activeFilter : internalActiveFilter;
 
-    // Carousel State
+
     const [currentIndex, setCurrentIndex] = useState(0);
     const itemsPerPage = 3;
 
@@ -34,7 +34,7 @@ const EventSection = ({
         } else {
             setInternalActiveFilter(filter);
         }
-        setCurrentIndex(0); // Reset carousel on filter change
+        setCurrentIndex(0);
     };
 
     const clearFilters = () => {
@@ -51,37 +51,37 @@ const EventSection = ({
         setCurrentIndex(0);
     };
 
-    // Derived lists for dropdowns
+
     const categories = [...new Set(events.map(e => e.category))];
     const locations = [...new Set(events.map(e => e.location))];
 
     const filteredEvents = events.filter((event) => {
-        // 1. Search Filter
+
         const matchesSearch = event.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             event.category.toLowerCase().includes(searchQuery.toLowerCase());
 
-        // 2. Category/Tab Filter (Quick Filters)
+
         let matchesTabFilter = true;
         if (effectiveActiveFilter === 'All') {
             matchesTabFilter = true;
         } else if (effectiveActiveFilter === 'Popular') {
-            matchesTabFilter = event.eventId % 2 === 0; // Mock logic
+            matchesTabFilter = event.eventId % 2 === 0;
         } else if (effectiveActiveFilter === 'Upcoming') {
-            matchesTabFilter = true; // Mock logic
+            matchesTabFilter = true;
         } else if (effectiveActiveFilter === 'Today') {
-            matchesTabFilter = event.eventDate === '2025-10-25'; // Mock logic
+            matchesTabFilter = event.eventDate === '2025-10-25';
         } else if (effectiveActiveFilter === 'This Weekend') {
-            matchesTabFilter = ['2025-10-25', '2025-10-26'].includes(event.eventDate); // Mock logic
+            matchesTabFilter = ['2025-10-25', '2025-10-26'].includes(event.eventDate);
         } else {
             matchesTabFilter = event.category === effectiveActiveFilter;
         }
 
-        // 3. Advanced Filters
+
         const matchesDate = selectedDate ? event.eventDate === selectedDate : true;
         const matchesCategory = selectedCategory ? event.category === selectedCategory : true;
         const matchesLocation = selectedLocation ? event.location.toLowerCase().includes(selectedLocation.toLowerCase()) : true;
 
-        // 4. New Advanced Filters (Price, Date Range, Event Type)
+
         let matchesPrice = true;
         if (advancedFilters?.minPrice) matchesPrice = matchesPrice && (event.priceValue >= parseFloat(advancedFilters.minPrice));
         if (advancedFilters?.maxPrice) matchesPrice = matchesPrice && (event.priceValue <= parseFloat(advancedFilters.maxPrice));
@@ -116,7 +116,7 @@ const EventSection = ({
     return (
         <section className="py-8 px-4">
             <div className="max-w-6xl mx-auto">
-                {/* Quick Filters (Tabs) */}
+
                 <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                     <div className="flex flex-wrap gap-4 md:gap-8">
                         {filters.map((filter) => (
@@ -133,7 +133,7 @@ const EventSection = ({
                         ))}
                     </div>
 
-                    {/* Clear Filters Link */}
+
                     {(selectedDate || selectedCategory || selectedLocation || effectiveActiveFilter !== 'All') && (
                         <button
                             onClick={clearFilters}
@@ -144,9 +144,9 @@ const EventSection = ({
                     )}
                 </div>
 
-                {/* Carousel Container */}
+
                 <div className="relative">
-                    {/* Left Arrow */}
+
                     <button
                         onClick={prevSlide}
                         disabled={currentIndex === 0}
@@ -155,7 +155,7 @@ const EventSection = ({
                         <FaChevronLeft size={20} />
                     </button>
 
-                    {/* Events Grid (Now Flex Row/Grid for Carousel) */}
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         {visibleEvents.length > 0 ? (
                             visibleEvents.map((event) => (
@@ -169,7 +169,7 @@ const EventSection = ({
                         )}
                     </div>
 
-                    {/* Right Arrow */}
+
                     <button
                         onClick={nextSlide}
                         disabled={currentIndex + itemsPerPage >= filteredEvents.length}
@@ -179,7 +179,7 @@ const EventSection = ({
                     </button>
                 </div>
 
-                {/* Pagination Dots (Visual Only) */}
+
                 <div className="flex justify-center gap-2 mt-8">
                     {filteredEvents.length > itemsPerPage && Array.from({ length: Math.ceil((filteredEvents.length - itemsPerPage) + 1) }).map((_, idx) => (
                         <span
