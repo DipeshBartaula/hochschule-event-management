@@ -1,27 +1,86 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../config/api";
 import AuthContext from "./AuthContext.js";
 
 const STORAGE_KEYS = {
   token: "authToken",
+  tokenExpiry: "authTokenExpiry",
   user: "authUser",
 };
 
+const decodeTokenExpiry = (jwtToken) => {
+  try {
+    const [, payload] = jwtToken.split(".");
+
+    if (!payload) {
+      return null;
+    }
+
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+    const { exp } = JSON.parse(atob(padded));
+
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+const readStoredSession = () => {
+  const storedToken = localStorage.getItem(STORAGE_KEYS.token);
+  const storedExpiry = Number(localStorage.getItem(STORAGE_KEYS.tokenExpiry));
+
+  if (!storedToken || !Number.isFinite(storedExpiry) || storedExpiry <= Date.now()) {
+    localStorage.removeItem(STORAGE_KEYS.token);
+    localStorage.removeItem(STORAGE_KEYS.tokenExpiry);
+    localStorage.removeItem(STORAGE_KEYS.user);
+
+    return { token: null, expiry: null };
+  }
+
+  return { token: storedToken, expiry: storedExpiry };
+};
+
+const readStoredUser = () => {
+  const storedUser = localStorage.getItem(STORAGE_KEYS.user);
+
+  if (!storedUser) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(storedUser);
+  } catch {
+    localStorage.removeItem(STORAGE_KEYS.user);
+    return null;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem(STORAGE_KEYS.token));
-  const [user, setUser] = useState(() => {
-    const storedUser = localStorage.getItem(STORAGE_KEYS.user);
-    return storedUser ? JSON.parse(storedUser) : null;
-  });
+  const sessionBootstrap = useMemo(() => readStoredSession(), []);
+  const [session, setSession] = useState(sessionBootstrap);
+  const [user, setUser] = useState(() => (sessionBootstrap.token ? readStoredUser() : null));
   const [loading, setLoading] = useState(false);
+  const token = session.token;
+  const tokenExpiry = session.expiry;
 
   const persistSession = useCallback((jwtToken, nextUser) => {
     if (jwtToken) {
-      localStorage.setItem(STORAGE_KEYS.token, jwtToken);
-      setToken(jwtToken);
+      const expiry = decodeTokenExpiry(jwtToken);
+
+      if (!expiry || expiry <= Date.now()) {
+        localStorage.removeItem(STORAGE_KEYS.token);
+        localStorage.removeItem(STORAGE_KEYS.tokenExpiry);
+        setSession({ token: null, expiry: null });
+      } else {
+        localStorage.setItem(STORAGE_KEYS.token, jwtToken);
+        localStorage.setItem(STORAGE_KEYS.tokenExpiry, String(expiry));
+        setSession({ token: jwtToken, expiry });
+      }
     } else {
       localStorage.removeItem(STORAGE_KEYS.token);
-      setToken(null);
+      localStorage.removeItem(STORAGE_KEYS.tokenExpiry);
+      setSession({ token: null, expiry: null });
     }
 
     if (nextUser) {
@@ -61,6 +120,25 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     persistSession(null, null);
   }, [persistSession]);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    if (!tokenExpiry || tokenExpiry <= Date.now()) {
+      logout();
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      logout();
+    }, tokenExpiry - Date.now());
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [token, tokenExpiry, logout]);
 
   const value = useMemo(
     () => ({
