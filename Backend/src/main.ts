@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 (BigInt.prototype as any).toJSON = function () {
   return this.toString();
@@ -22,9 +23,30 @@ async function bootstrap() {
     origin: '*',
   });
 
+  const config = new DocumentBuilder()
+    .setTitle('EventCraft API')
+    .setDescription('REST + WebSocket endpoints for EventCraft')
+    .setVersion('1.0.0')
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+    })
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
   console.log(
     `🚀 Application is running on: http://localhost:${process.env.PORT ?? 3000}`,
+  );
+  console.log(
+    `📘 Swagger docs available at: http://localhost:${process.env.PORT ?? 3000}/docs`,
   );
 }
 void bootstrap();
