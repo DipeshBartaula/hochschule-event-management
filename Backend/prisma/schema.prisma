@@ -61,6 +61,7 @@ model Event {
   location      String          @db.VarChar(255)
   owner_id      Int
   status        Event_status    @default(Pending)
+  disapproval_reason String?    @db.Text
   title         String          @db.VarChar(255)
   ChatGroup     ChatGroup?
   Category      Category        @relation(fields: [category_id], references: [category_id])

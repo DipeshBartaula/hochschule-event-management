@@ -1,5 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  Event_status,
+  Prisma,
+} from '@prisma/client';
+import { CreateEventDto } from './dto/create-event.dto';
+import { UpdateEventDto } from './dto/update-event.dto';
+import { OwnerEventsQueryDto } from './dto/owner-events-query.dto';
+import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
+import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { EventSearchEngine, SearchOptions } from './events.search';
 
 @Injectable()
@@ -9,14 +23,252 @@ export class EventsService {
     private searchEngine: EventSearchEngine,
   ) {}
 
+  private static buildEventTime(time: string): Date {
+    const normalized = time.length === 5 ? `${time}:00` : time;
+    const date = new Date(`1970-01-01T${normalized}Z`);
+
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException('Invalid eventTime value');
+    }
+
+    return date;
+  }
+
+  private static buildEventDate(dateInput: string): Date {
+    const date = new Date(dateInput);
+
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException('Invalid eventDate value');
+    }
+
+    return date;
+  }
+
   findAll() {
-    return this.prisma.event.findMany();
+    return this.prisma.event.findMany({
+      where: { status: Event_status.Approved },
+      include: {
+        Category: true,
+      },
+      orderBy: { created_at: 'desc' },
+    });
   }
 
   findOne(eventId: number) {
     return this.prisma.event.findUnique({
       where: { event_id: eventId },
+      include: {
+        Category: true,
+        User: {
+          select: { user_id: true, full_name: true, email: true },
+        },
+      },
     });
+  }
+
+  async listOwnerEvents(ownerId: number, query: OwnerEventsQueryDto) {
+    const {
+      page = 1,
+      pageSize = 10,
+      search,
+      status,
+      eventId,
+      categoryId,
+    } = query;
+
+    const where: Prisma.EventWhereInput = {
+      owner_id: ownerId,
+      ...(status ? { status } : {}),
+      ...(eventId ? { event_id: eventId } : {}),
+      ...(categoryId ? { category_id: categoryId } : {}),
+    };
+
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: 'insensitive' } },
+        { Category: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    const skip = (page - 1) * pageSize;
+
+    const [total, data] = await Promise.all([
+      this.prisma.event.count({ where }),
+      this.prisma.event.findMany({
+        where,
+        include: {
+          Category: true,
+        },
+        orderBy: { created_at: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize) || 1,
+      },
+    };
+  }
+
+  async createEvent(ownerId: number, dto: CreateEventDto) {
+    const eventDate = EventsService.buildEventDate(dto.eventDate);
+    const eventTime = EventsService.buildEventTime(dto.eventTime);
+
+    return this.prisma.event.create({
+      data: {
+        owner_id: ownerId,
+        title: dto.title,
+        description: dto.description,
+        category_id: dto.categoryId,
+        location: dto.location,
+        event_date: eventDate,
+        event_time: eventTime,
+        status: Event_status.Pending,
+      },
+    });
+  }
+
+  private async ensureOwnerEvent(ownerId: number, eventId: number) {
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (event.owner_id !== ownerId) {
+      throw new ForbiddenException('You can only manage your own events');
+    }
+
+    return event;
+  }
+
+  async updateEvent(ownerId: number, eventId: number, dto: UpdateEventDto) {
+    await this.ensureOwnerEvent(ownerId, eventId);
+
+    const data: Prisma.EventUpdateInput = {};
+
+    if (dto.title !== undefined) data.title = dto.title;
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.categoryId !== undefined) data.category_id = dto.categoryId;
+    if (dto.location !== undefined) data.location = dto.location;
+    if (dto.eventDate !== undefined) {
+      data.event_date = EventsService.buildEventDate(dto.eventDate);
+      data.status = Event_status.Pending;
+    }
+    if (dto.eventTime !== undefined) {
+      data.event_time = EventsService.buildEventTime(dto.eventTime);
+      data.status = Event_status.Pending;
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data,
+    });
+  }
+
+  async deleteEvent(ownerId: number, eventId: number) {
+    await this.ensureOwnerEvent(ownerId, eventId);
+
+    await this.prisma.event.delete({
+      where: { event_id: eventId },
+    });
+
+    return { success: true };
+  }
+
+  async listPendingEvents(query: AdminEventsQueryDto) {
+    const { page = 1, pageSize = 10 } = query;
+    const skip = (page - 1) * pageSize;
+
+    const where: Prisma.EventWhereInput = {
+      status: Event_status.Pending,
+    };
+
+    const [total, data] = await Promise.all([
+      this.prisma.event.count({ where }),
+      this.prisma.event.findMany({
+        where,
+        include: {
+          User: {
+            select: {
+              user_id: true,
+              full_name: true,
+              email: true,
+            },
+          },
+          Category: true,
+        },
+        orderBy: { created_at: 'asc' },
+        skip,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize) || 1,
+      },
+    };
+  }
+
+  async approveEvent(eventId: number) {
+    const existing = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (existing.status !== Event_status.Pending) {
+      throw new BadRequestException('Only pending events can be approved');
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data: {
+        status: Event_status.Approved,
+        disapproval_reason: null,
+      },
+    });
+  }
+
+  async disapproveEvent(eventId: number, dto: DisapproveEventDto) {
+    const existing = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (existing.status !== Event_status.Pending) {
+      throw new BadRequestException('Only pending events can be disapproved');
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data: {
+        status: Event_status.Disapproved,
+        disapproval_reason: dto.reason,
+      },
+    });
+  }
+
+  searchByTitle(options: SearchOptions) {
+    return this.searchEngine.searchByTitle(options);
   }
 
   searchByTitle(options: SearchOptions) {
