@@ -117,6 +117,117 @@ async function main() {
   });
   console.log(`Created event: ${techEvent.title}`);
 
+  const businessMeetup = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Startup Pitch Night',
+      description: 'Local startups pitch their ideas to investors and mentors.',
+      category_id: categories[2].category_id, 
+      location: 'Frankfurt Innovation Hub',
+      event_date: new Date('2025-02-15T18:30:00Z'),
+      event_time: new Date('2025-02-15T18:30:00Z'),
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Networking Session',
+            start_time: new Date('2025-02-15T18:30:00Z'),
+            end_time: new Date('2025-02-15T19:30:00Z'),
+            description: 'Meet founders, investors, and mentors.',
+            speaker: 'Community Hosts',
+          },
+          {
+            title: 'Pitch Session',
+            start_time: new Date('2025-02-15T19:30:00Z'),
+            end_time: new Date('2025-02-15T21:00:00Z'),
+            description: 'Selected startups present their pitches.',
+            speaker: 'Various Founders',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/startup-pitch.jpg' },
+        ],
+      },
+    },
+  });
+  console.log(`Created event:${businessMeetup.title}`)
+
+  const artExhibition = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Modern Art Exhibition',
+      description: 'Gallery showcase of modern and digital art pieces.',
+      category_id: categories[3].category_id, // Art
+      location: 'Munich Art Gallery',
+      event_date: new Date('2026-03-10T11:00:00Z'),
+      event_time: new Date('2026-03-10T11:00:00Z'),
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Guided Tour',
+            start_time: new Date('2026-03-10T11:00:00Z'),
+            end_time: new Date('2026-03-10T12:00:00Z'),
+            description: 'Curator-led tour of the main exhibits.',
+            speaker: 'Gallery Curator',
+          },
+          {
+            title: 'Artist Talk',
+            start_time: new Date('2026-03-10T13:00:00Z'),
+            end_time: new Date('2026-03-10T14:00:00Z'),
+            description: 'Discussion with featured digital artists.',
+            speaker: 'Featured Artists',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/art-exhibit.jpg' },
+        ],
+      },
+    },
+  });
+  console.log(`Created event: ${artExhibition.title}`)
+
+  const sportsTournament = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'University Sports Day',
+      description: 'Inter-department sports competitions and fun games.',
+      category_id: categories[4].category_id, // Sports
+      location: 'Fulda University Sports Ground',
+      event_date: new Date('2026-05-25T09:30:00Z'),
+      event_time: new Date('2026-05-25T09:30:00Z'),
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Football Match',
+            start_time: new Date('2026-05-25T10:00:00Z'),
+            end_time: new Date('2026-05-25T11:30:00Z'),
+            description: 'Department-level football tournament.',
+            speaker: 'Sports Coordinator',
+          },
+          {
+            title: 'Relay Race',
+            start_time: new Date('2026-05-25T12:00:00Z'),
+            end_time: new Date('2026-05-25T13:00:00Z'),
+            description: '4x100m relay race between teams.',
+            speaker: 'Athletics Coach',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/sports-day.jpg' },
+        ],
+      },
+    },
+  });
+  console.log(`Created event: ${sportsTournament.title}`)
+
   // 5. Register Participant
   await prisma.participation.create({
     data: {
