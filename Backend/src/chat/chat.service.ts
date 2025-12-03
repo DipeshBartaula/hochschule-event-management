@@ -7,14 +7,19 @@ export class ChatService {
   constructor(private prisma: PrismaService) {}
 
   async saveMessage(dto: SendMessageDto) {
-    console.log('Saving message for sender:', dto.sender_id, 'with content:', dto);
-    return this.prisma.chatMessage.create({
-      data: {
-        chat_group_id: dto.chat_group_id,
-        sender_id: dto.sender_id,
-        content: dto.content,
-      },
-    });
+    try {
+      console.log('Saving message for sender:', dto.sender_id, 'with content:', dto);
+      return await this.prisma.chatMessage.create({
+        data: {
+          chat_group_id: dto.chat_group_id,
+          sender_id: dto.sender_id,
+          content: dto.content,
+        },
+      });
+    } catch (error) {
+      console.error('Error saving message:', error);
+      throw error;
+    }
   }
 
   async getRecentMessages(
@@ -22,14 +27,19 @@ export class ChatService {
     before_cursor?: number,
     limit?: number,
   ) {
-    return this.prisma.chatMessage.findMany({
-      where: {
-        chat_group_id: chat_group_id,
-        message_id: before_cursor ? { lt: before_cursor } : undefined,
-      },
-      orderBy: { message_id: 'desc' },
-      take: limit,
-    });
+    try {
+      return await this.prisma.chatMessage.findMany({
+        where: {
+          chat_group_id: chat_group_id,
+          message_id: before_cursor ? { lt: before_cursor } : undefined,
+        },
+        orderBy: { message_id: 'desc' },
+        take: limit,
+      });
+    } catch (error) {
+      console.error('Error fetching recent messages:', error);
+      throw error;
+    }
   }
 
   async getUnreadMessages(user_id: number, chat_group_id: number) {
@@ -58,22 +68,32 @@ export class ChatService {
   }
 
   async markAsRead(user_id: number, chat_group_id: number, message_id: number) {
-    return this.prisma.chatGroupMember.update({
-      where: {
-        chat_group_id_user_id: {
-          chat_group_id: chat_group_id,
-          user_id: user_id,
+    try {
+      return await this.prisma.chatGroupMember.update({
+        where: {
+          chat_group_id_user_id: {
+            chat_group_id: chat_group_id,
+            user_id: user_id,
+          },
         },
-      },
-      data: { last_read_message_id: message_id },
-    });
+        data: { last_read_message_id: message_id },
+      });
+    } catch (error) {
+      console.error('Error marking message as read:', error);
+      throw error;
+    }
   }
 
   
   async markMessagesRead(userId: number, chatGroupId: number, lastMessageId: number) {
-    return this.prisma.chatGroupMember.update({
-      where: { chat_group_id_user_id: { chat_group_id: chatGroupId, user_id: userId } },
-      data: { last_read_message_id: lastMessageId },
-    });
+    try {
+      return await this.prisma.chatGroupMember.update({
+        where: { chat_group_id_user_id: { chat_group_id: chatGroupId, user_id: userId } },
+        data: { last_read_message_id: lastMessageId },
+      });
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
+      throw error;
+    }
   }
 }
