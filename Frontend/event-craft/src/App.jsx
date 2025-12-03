@@ -1,18 +1,27 @@
 import { useState } from 'react'
 import './App.css'
-import Navbar from './components/Navbar'
-import Banner from './components/Banner'
+import LandingPage from './pages/LandingPage';
+import EventDetails from './pages/EventDetails';
+import UserDashboard from './pages/UserDashboard';
+import OrganizerDashboard from './pages/OrganizerDashboard';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+
+import { EventProvider } from './context/EventContext';
 import EventsWithChat from './features/events/pages/EventWithChat'
 
 function App() {
-
   return (
-    <>
-      {/* <Navbar />
-      <Banner /> */}
-      <EventsWithChat />
-    </>
-  )
+    <EventProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/event/:id" element={<EventDetails />} />
+          <Route path="/organizer-dashboard" element={<OrganizerDashboard />} />
+          <Route path="/user-dashboard" element={<UserDashboard />} />
+        </Routes>
+      </Router>
+    </EventProvider>
+  );
 }
 
 export default App
