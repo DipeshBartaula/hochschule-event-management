@@ -85,8 +85,8 @@ export class EventsService {
 
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { Category: { name: { contains: search, mode: 'insensitive' } } },
+        { title: { contains: search } },
+        { Category: { name: { contains: search } } },
       ];
     }
 
@@ -157,7 +157,12 @@ export class EventsService {
 
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.description !== undefined) data.description = dto.description;
-    if (dto.categoryId !== undefined) data.category_id = dto.categoryId;
+    if (dto.categoryId !== undefined) {
+      data.Category = {
+        connect: { category_id: dto.categoryId },
+      };
+      data.status = Event_status.Pending;
+    }
     if (dto.location !== undefined) data.location = dto.location;
     if (dto.eventDate !== undefined) {
       data.event_date = EventsService.buildEventDate(dto.eventDate);
