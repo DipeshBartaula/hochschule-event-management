@@ -11,11 +11,12 @@ import {
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
+import { useAuth } from "../context/AuthProvider";
 
 const UserDashboard = () => {
     const location = useLocation();
     const [activeView, setActiveView] = useState("my-events");
-
+    const {user} = useAuth();
     // Sidebar items
     const userMenuItems = [
         { id: "home", label: "Home", icon: <FaHome />, path: "/" },
@@ -70,7 +71,7 @@ const UserDashboard = () => {
             />
 
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader user="Mr. User" />
+                <DashboardHeader user = {user} />
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-5xl mx-auto">{renderContent()}</div>
                 </div>

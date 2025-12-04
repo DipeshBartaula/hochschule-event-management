@@ -9,10 +9,12 @@ import CreateEventForm from '../components/dashboard/CreateEventForm';
 import AnalyticsView from '../components/dashboard/AnalyticsView';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import OrganizerEvents from '../components/dashboard/OrganizerEvents';
+import { useAuth } from '../context/AuthProvider';
 
 const OrganizerDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard');
     const { events, addEvent } = useEvents();
+    const {user} = useAuth()
 
     const organizerMenuItems = [
         { id: 'dashboard', label: 'Dashboard', icon: <FaHome /> },
@@ -58,7 +60,7 @@ const OrganizerDashboard = () => {
         <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
             <Sidebar activeView={activeView} setActiveView={setActiveView} menuItems={organizerMenuItems} />
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader />
+                <DashboardHeader user = {user}/>
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-7xl mx-auto">
                         {renderContent()}

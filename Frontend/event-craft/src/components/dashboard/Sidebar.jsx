@@ -2,12 +2,25 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaHome, FaCalendarAlt, FaPlusCircle, FaChartBar, FaComments, FaArrowRight } from 'react-icons/fa';
 import Logo from "../../assets/logo-new.png";
+import { useAuth } from '../../context/AuthProvider';
 
 
 const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
     // Default items if none provided (fallback or empty)
     const items = menuItems.length > 0 ? menuItems : [];
+    const {logout} = useAuth();
 
+
+    const handleLogout = () => {
+        // close menus then logout
+        try {
+        logout();
+        } catch (err) {
+        // fallback: navigate to login anyway
+        console.error("logout error", err);
+        navigate("/login", { replace: true });
+        }
+    };
     return (
         <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
             <div className="p-4 border-b border-gray-100">
@@ -45,10 +58,14 @@ const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
             </nav>
 
             <div className="mt-auto">
-                <Link to="/" className="flex items-center gap-3 text-gray-600 hover:text-black font-medium px-6 py-4 transition-colors group border-t border-gray-100">
-                    Log Out <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform ml-auto" />
-                </Link>
-            </div>
+  <button
+    onClick={handleLogout}
+    className="flex items-center gap-3 text-gray-600 hover:text-black font-medium px-6 py-4 transition-colors group border-t border-gray-100 w-full text-left"
+  >
+    Log Out
+    <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform ml-auto" />
+  </button>
+</div>
         </aside>
     );
 };
