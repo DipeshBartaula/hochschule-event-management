@@ -155,7 +155,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loadingLocal}
-            className={`w-full mt-2 rounded-xl px-4 py-2 text-white ${loadingLocal ? "bg-indigo-300" : "bg-indigo-600 hover:bg-indigo-700"}`}
+            className={`w-full mt-2 rounded-xl px-4 py-2 text-white ${loadingLocal ? "bg-emerald-300" : "bg-emerald-400 hover:bg-emerald-500"}`}
           >
             {loadingLocal ? "Signing in..." : "Sign in"}
           </button>

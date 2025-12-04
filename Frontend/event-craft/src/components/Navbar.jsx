@@ -1,12 +1,50 @@
 // Navbar.jsx
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthProvider";
-import { Link } from "react-router-dom";
+import { Link,useNavigate } from "react-router-dom";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false); // user dropdown
+  const menuRef = useRef(null);
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
+  // click outside handler to close user dropdown
+  useEffect(() => {
+    function onDocClick(e) {
+      if (!menuRef.current) return;
+      if (!menuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  // simple avatar with initials fallback
+  const avatar = (() => {
+    if (!user) return null;
+    const name = user.full_name || user.email || "";
+    const parts = name.trim().split(/\s+/);
+    const initials =
+      parts.length === 1
+        ? parts[0].slice(0, 1).toUpperCase()
+        : (parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)).toUpperCase();
+    return initials;
+  })();
+
+  const handleLogout = () => {
+    // close menus then logout
+    setUserMenuOpen(false);
+    try {
+      logout();
+    } catch (err) {
+      // fallback: navigate to login anyway
+      console.error("logout error", err);
+      navigate("/login", { replace: true });
+    }
+  };
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-4">
@@ -54,7 +92,7 @@ export default function Navbar() {
                 <div className="hidden items-center gap-6 text-sm md:flex">
                     <button className="hover:underline cursor-pointer">Find Events</button>
                     <button className="hover:underline cursor-pointer">Create Events</button>
-                    {!user ? (
+                    {/* {!user ? (
                                 <>
                                 <Link to="/login" className="hover:underline">Login</Link>
                                 <Link to="/register" className="hover:underline">Signup</Link>
@@ -64,7 +102,57 @@ export default function Navbar() {
                                 <Link to="/dashboard" className="hover:underline">Dashboard</Link>
                                 <button onClick={() => logout()} className="hover:underline">Logout</button>
                                 </>
-                            )}
+                            )} */}
+                          {!user ? (
+            <>
+              <Link to="/login" className="hover:underline">Login</Link>
+              <Link to="/register" className="hover:underline">Signup</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+
+              {/* User avatar button */}
+              <div className="relative" ref={menuRef}>
+                <button
+                  onClick={() => setUserMenuOpen((s) => !s)}
+                  className="flex items-center gap-2 rounded-full px-2 py-1 hover:bg-gray-100 focus:outline-none"
+                  aria-haspopup="true"
+                  aria-expanded={userMenuOpen}
+                >
+                  <div className="h-8 w-8 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">
+                    {avatar}
+                  </div>
+                  <span className="hidden md:inline text-sm">{user.full_name || user.email}</span>
+                </button>
+
+                {/* Dropdown */}
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-md bg-white border shadow-lg z-50">
+                    <div className="px-3 py-2 border-b text-sm text-gray-700">
+                      <div className="font-medium">{user.full_name || user.email}</div>
+                      <div className="text-xs text-gray-500">{user.role}</div>
+                    </div>
+                    <div className="flex flex-col py-1">
+                      <Link
+                        to="/profile"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="px-3 py-2 text-sm hover:bg-gray-100"
+                      >
+                        Profile
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="text-left px-3 py-2 text-sm hover:bg-gray-100"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
                 </div>
             </div>
 
@@ -88,7 +176,7 @@ export default function Navbar() {
                     <div className="flex flex-col gap-2 text-sm">
                         <button className="w-full text-left hover:underline cursor-pointer">Find Events</button>
                         <button className="w-full text-left hover:underline cursor-pointer">Create Events</button>
-                         {!user ? (
+                         {/* {!user ? (
                                 <>
                                 <Link to="/login" className="hover:underline">Login</Link>
                                 <Link to="/register" className="hover:underline">Signup</Link>
@@ -98,7 +186,27 @@ export default function Navbar() {
                                 <Link to="/dashboard" className="hover:underline">Dashboard</Link>
                                 <button onClick={() => logout()} className="hover:underline">Logout</button>
                                 </>
-                            )}
+                            )} */}
+
+                            {!user ? (
+              <>
+                <Link to="/login" className="w-full text-left hover:underline">Login</Link>
+                <Link to="/register" className="w-full text-left hover:underline">Signup</Link>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 px-2 py-2 border rounded">
+                  <div className="h-10 w-10 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">{avatar}</div>
+                  <div>
+                    <div className="font-medium">{user.full_name || user.email}</div>
+                    <div className="text-xs text-gray-500">{user.role}</div>
+                  </div>
+                </div>
+
+                <Link to="/dashboard" className="w-full text-left hover:underline">Dashboard</Link>
+                <button onClick={handleLogout} className="w-full text-left hover:underline">Logout</button>
+              </>
+            )}
                     </div>
                 </div>
             </div>
