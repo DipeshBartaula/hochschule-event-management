@@ -16,7 +16,7 @@ export default function EventCard({ event, onOpenChat }) {
         <div className="text-xs text-slate-500">{event.eventDate}</div>
         <button
           className="mt-2 inline-flex items-center justify-center rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600"
-          onClick={() => onOpenChat(event.eventId)}
+          onClick={() => onOpenChat && onOpenChat(event.eventId)}
         >
           Group Chat
         </button>

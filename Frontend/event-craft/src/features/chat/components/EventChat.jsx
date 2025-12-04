@@ -3,6 +3,7 @@ import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 import chatService from "../api/chatService";
 import eventService from "../../events/api/eventService";
+import apiService from "../../../services/api"; 
 
 function mapServerMessage(msg) {
   return {
@@ -19,7 +20,8 @@ export default function EventChat({ eventId, userId, userName }) {
   const [messages, setMessages] = useState([]);
   const currentUserId = userId;
   const currentUserName = userName;
-  const event = eventService.getEventById(eventId);
+  // const event = eventService.getEventById(eventId);
+  const event = apiService.getEventById(eventId); 
 
   useEffect(() => {
     if (!eventId || !currentUserId) return;

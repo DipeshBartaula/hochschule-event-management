@@ -1,78 +1,119 @@
-import React from 'react';
-import { useEvents } from '../../context/EventContext';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useEvents } from "../../context/EventContext";
 
-const MyEventsList = () => {
-    const { events } = useEvents();
-    const [filter, setFilter] = React.useState('Upcoming');
+const MyEventsList = ({ userId = 1 }) => {
+  const navigate = useNavigate();
+  const { events } = useEvents();
+  const [filter, setFilter] = React.useState("Upcoming");
 
-    // Mock data for past events
-    const pastEvents = [
-        {
-            eventId: 999,
-            eventName: 'Past Photography Workshop',
-            organizerName: 'Mr. Camera',
-            location: 'City Art Center',
-            eventDate: '2023-09-15',
-            eventThumbnail: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            status: 'Completed'
-        }
-    ];
+  // Mock data for past events
+  const pastEvents = [
+    {
+      eventId: 999,
+      eventName: "Past Photography Workshop",
+      organizerName: "Mr. Camera",
+      location: "City Art Center",
+      eventDate: "2023-09-15",
+      eventThumbnail:
+        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+      status: "Completed",
+    },
+  ];
 
-    const displayedEvents = filter === 'Upcoming' ? events.slice(0, 3) : pastEvents;
+  const displayedEvents =
+    filter === "Upcoming" ? events.slice(0, 3) : pastEvents;
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'Confirmed': return 'bg-green-100 text-green-800';
-            case 'Waitlist': return 'bg-yellow-100 text-yellow-800';
-            case 'Cancelled': return 'bg-red-100 text-red-800';
-            case 'Completed': return 'bg-gray-100 text-gray-800';
-            default: return 'bg-blue-100 text-blue-800';
-        }
-    };
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "Confirmed":
+        return "bg-green-100 text-green-800";
+      case "Waitlist":
+        return "bg-yellow-100 text-yellow-800";
+      case "Cancelled":
+        return "bg-red-100 text-red-800";
+      case "Completed":
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-blue-100 text-blue-800";
+    }
+  };
 
-    return (
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
-            <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-                <h2 className="text-2xl font-bold">My Events List</h2>
-                <div className="relative">
-                    <select
-                        value={filter}
-                        onChange={(e) => setFilter(e.target.value)}
-                        className="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    >
-                        <option value="Upcoming">Upcoming</option>
-                        <option value="Past">Past</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
-                    </div>
-                </div>
-            </div>
+  const handleOpenChat = (eventId) => {
+    // chat screen with this user + event
+    navigate(`/user-dashboard/chat?user=${userId}&eventId=${eventId}`);
+  };
 
-            <div className="space-y-4">
-                {displayedEvents.map((event) => (
-                    <div key={event.eventId} className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow">
-                        <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1">
-                                <h3 className="font-bold text-lg text-gray-900">{event.eventName}</h3>
-                                <span className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(event.status || 'Confirmed')}`}>
-                                    {event.status || 'Confirmed'}
-                                </span>
-                            </div>
-                            <div className="text-sm text-gray-600 mt-1 space-y-1">
-                                <p><span className="font-medium">Organizer:</span> {event.organizerName || 'Mr. Organizer'}</p>
-                                <p><span className="font-medium">Location:</span> {event.location}</p>
-                                <p><span className="font-medium">Date:</span> {event.eventDate}</p>
-                            </div>
-                        </div>
-                        <button className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">
-                            Click here for group chat
-                        </button>
-                    </div>
-                ))}
-            </div>
+  return (
+    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
+      <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+        <h2 className="text-2xl font-bold">My Events List</h2>
+        <div className="relative">
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+          >
+            <option value="Upcoming">Upcoming</option>
+            <option value="Past">Past</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+            <svg
+              className="fill-current h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+            </svg>
+          </div>
         </div>
-    );
+      </div>
+
+      <div className="space-y-4">
+        {displayedEvents.map((event) => (
+          <div
+            key={event.eventId}
+            className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow"
+          >
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-1">
+                <h3 className="font-bold text-lg text-gray-900">
+                  {event.eventName}
+                </h3>
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(
+                    event.status || "Confirmed"
+                  )}`}
+                >
+                  {event.status || "Confirmed"}
+                </span>
+              </div>
+              <div className="text-sm text-gray-600 mt-1 space-y-1">
+                <p>
+                  <span className="font-medium">Organizer:</span>{" "}
+                  {event.organizerName || "Mr. Organizer"}
+                </p>
+                <p>
+                  <span className="font-medium">Location:</span>{" "}
+                  {event.location}
+                </p>
+                <p>
+                  <span className="font-medium">Date:</span> {event.eventDate}
+                </p>
+              </div>
+            </div>
+
+            <button
+              className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
+              onClick={() => handleOpenChat(event.eventId)}
+            >
+              Click here for group chat
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 };
 
 export default MyEventsList;

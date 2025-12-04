@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import Logo from "../assets/logo_ec.png";
+import Logo from "../assets/logo-new.png";
 
 export default function Navbar({ setSearchQuery }) {
     const [open, setOpen] = useState(false);
@@ -17,9 +17,7 @@ export default function Navbar({ setSearchQuery }) {
             <div className="flex max-w-full w-[100%] items-center justify-between px-4 py-3 md:py-4">
                 {/* Left: Brand + mobile menu button */}
                 <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
-                    <Link to="/" className="border border-gray-400 px-4 py-2 text-sm font-medium tracking-wide text-black no-underline">
-                        EventCraft
-                    </Link>
+                    <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[100%] h-15 block"/></a>
                     <button
                         className="ml-2 flex flex-col h-9 w-9 items-center justify-center rounded-md border border-gray-400 md:hidden"
                         onClick={() => setOpen(!open)}

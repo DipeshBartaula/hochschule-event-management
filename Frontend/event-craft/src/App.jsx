@@ -18,6 +18,7 @@ function App() {
           <Route path="/event/:id" element={<EventDetails />} />
           <Route path="/organizer-dashboard" element={<OrganizerDashboard />} />
           <Route path="/user-dashboard" element={<UserDashboard />} />
+          <Route path="/user-dashboard/chat" element={<EventsWithChat />} />
         </Routes>
       </Router>
     </EventProvider>

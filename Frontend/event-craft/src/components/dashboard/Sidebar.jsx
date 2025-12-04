@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaHome, FaCalendarAlt, FaPlusCircle, FaChartBar, FaComments, FaArrowRight } from 'react-icons/fa';
+import Logo from "../../assets/logo-new.png";
+
 
 const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
     // Default items if none provided (fallback or empty)
@@ -8,8 +10,9 @@ const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
 
     return (
         <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
-            <div className="p-6 border-b border-gray-100">
-                <h1 className="text-2xl font-bold tracking-tight">EventCraft</h1>
+            <div className="p-4 border-b border-gray-100">
+                {/* <h1 className="text-2xl font-bold tracking-tight">EventCraft</h1> */}
+                <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[70%] h-12 block" /></a>
             </div>
 
             <nav className="flex-1 py-6">
