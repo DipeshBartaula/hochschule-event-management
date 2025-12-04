@@ -105,16 +105,16 @@ export default function LoginPage() {
   };
 
 
-  const validateEmail = (value) => {
-        const trimmed = (value || "").trim();
-        if (!trimmed) return "Email is required.";
+ const validateEmail = (value) => {
+    const trimmed = (value || "").trim();
+    if (!trimmed) return "Email is required.";
 
-        const domainRegex = /^[^\s@]+@informatik\.hs-fulda\.de$/i;
-        if (!domainRegex.test(trimmed))
-            return "Email must end with @informatik.hs-fulda.de";
+    const domainRegex = /^[^\s@]+@hs-fulda\.de$/i;
+    if (!domainRegex.test(trimmed))
+        return "Email must end with @hs-fulda.de";
 
-        return "";
-    };
+    return "";
+};
 
     
   return (<>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                 className={`mt-1 block w-full rounded-md border px-3 py-2 ${
                 emailError ? "border-red-500" : ""
                 }`}              
-                placeholder="you@informatik.hs-fulda.de"
+                placeholder="you@hs-fulda.de"
             />
               {emailError && (
                     <p className="text-red-600 text-sm mt-1">{emailError}</p>
