@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import './App.css'
+import LandingPage from './pages/LandingPage';
+import EventDetails from './pages/EventDetails';
+import UserDashboard from './pages/UserDashboard';
+import OrganizerDashboard from './pages/OrganizerDashboard';
+// import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom'
+import { EventProvider } from './context/EventContext';
+import EventsWithChat from './features/events/pages/EventWithChat'
+import LoginPage from './pages/LoginPage';
+import { ToastContainer } from 'react-toastify';
+import RequireAuth from './components/RequireAuth';
+import RequireRole from './components/RequireRole';
+import DashboardAdmin from './pages/DashboardAdmin';
+
+function App() {
+  return (
+    <EventProvider>
+      {/* <Router> */}
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/event/:id" element={<EventDetails />} />
+          <Route path="/organizer-dashboard" element={
+            <RequireAuth>
+              <RequireRole allowed="EventOwner">
+              <OrganizerDashboard />
+              </RequireRole>
+            </RequireAuth>
+            } />
+
+          <Route path="/user-dashboard" element={
+            <RequireAuth>
+              <RequireRole allowed="Participant">
+              <UserDashboard />
+              </RequireRole>
+            </RequireAuth>
+            } />
+
+          <Route path="/user-dashboard/chat" element={<EventsWithChat />} />
+          <Route path="/login" element={<LoginPage/>} />
+          <Route
+            path="/dashboard/admin"
+            element={
+              <RequireAuth>
+                <RequireRole allowed="Admin">
+                  <DashboardAdmin />
+                </RequireRole>
+              </RequireAuth>
+            }
+        />
+
+        
+        </Routes>
+      {/* </Router> */}
+      <ToastContainer position="top-right" />
+    </EventProvider>
+
+  );
+}
+
+export default App
