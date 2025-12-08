@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FaPlusCircle, FaArrowRight } from 'react-icons/fa';
+import { FaPlusCircle, FaArrowRight, FaSpinner } from 'react-icons/fa';
+import { generateEventBanner } from '../../services/cloudflareAI';
 
 const CreateEventForm = ({ onSubmit }) => {
     const [formData, setFormData] = useState({
@@ -16,14 +17,46 @@ const CreateEventForm = ({ onSubmit }) => {
         price: ''
     });
 
+    const [bannerPreview, setBannerPreview] = useState(null);
+    const [isGenerating, setIsGenerating] = useState(false);
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const url = URL.createObjectURL(file);
+            setBannerPreview(url);
+        }
+    };
+
+    const handleGenerateAI = async () => {
+        if (!formData.eventName || !formData.description) {
+            alert('Please enter event name and description first');
+            return;
+        }
+
+        setIsGenerating(true);
+        try {
+            const imageUrl = await generateEventBanner(
+                formData.eventName,
+                formData.category,
+                formData.description
+            );
+            setBannerPreview(imageUrl);
+        } catch (error) {
+            alert('Failed to generate banner. Please try again.');
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSubmit(formData);
+        onSubmit({ ...formData, banner: bannerPreview });
     };
 
     return (
@@ -134,15 +167,45 @@ const CreateEventForm = ({ onSubmit }) => {
                     {/* Right Column - Upload & Extras */}
                     <div className="space-y-6">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
-                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50">
-                                <FaPlusCircle size={32} className="mb-2" />
-                                <span className="text-sm font-medium">Click to upload</span>
-                            </div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Event Banner</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                                id="banner-upload"
+                            />
+                            <label
+                                htmlFor="banner-upload"
+                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden"
+                            >
+                                {bannerPreview ? (
+                                    <img src={bannerPreview} alt="Banner preview" className="w-full h-full object-cover" />
+                                ) : (
+                                    <>
+                                        <FaPlusCircle size={32} className="mb-2" />
+                                        <span className="text-sm font-medium">Click to upload</span>
+                                    </>
+                                )}
+                            </label>
                         </div>
 
-                        <button type="button" className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                            <span>✨</span> Generate with AI
+                        <button
+                            type="button"
+                            onClick={handleGenerateAI}
+                            disabled={isGenerating}
+                            className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isGenerating ? (
+                                <>
+                                    <FaSpinner className="animate-spin" />
+                                    <span>Generating...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>✨</span> Generate with AI
+                                </>
+                            )}
                         </button>
 
                         <div>
