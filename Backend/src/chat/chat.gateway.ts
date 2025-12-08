@@ -9,9 +9,11 @@ import { Socket } from 'socket.io';
 import { SendMessageDto } from './dto/send-message.dto';
 import { LoadMessagesDto } from './dto/load-messages.dto';
 
-const allowedOrigins = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
-  : ['*'];
+// const allowedOrigins = process.env.CORS_ORIGINS
+//   ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
+//   : ['*'];
+
+const allowedOrigins = "*" // just for testing purpose
 
 @WebSocketGateway({
   cors: {

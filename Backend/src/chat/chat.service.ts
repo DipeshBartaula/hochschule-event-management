@@ -112,6 +112,21 @@ export class ChatService {
   }
 
   async privateChat(sender_id: number, receiver_id: number) {
+
+    if (sender_id === receiver_id) {
+      throw new Error('Cannot create private chat with oneself');
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        user_id: { in: [sender_id, receiver_id] },
+      },
+    });
+
+    if (users.length !== 2) {
+      throw new Error('One or both users not found');
+    }
+
     let chat_group = await this.prisma.chatGroup.findFirst({
       where: {
         type: 'Private',
