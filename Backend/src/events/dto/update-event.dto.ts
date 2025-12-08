@@ -1,6 +1,7 @@
 import {
   IsDateString,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   Matches,
@@ -29,11 +30,17 @@ export class UpdateEventDto {
   @Type(() => Number)
   categoryId?: number;
 
-  @ApiPropertyOptional({ example: 'Campus A' })
+  @ApiPropertyOptional({ example: 52.5200, description: 'Latitude coordinate' })
   @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  location?: string;
+  @IsNumber()
+  @Type(() => Number)
+  latitude?: number;
+
+  @ApiPropertyOptional({ example: 13.4050, description: 'Longitude coordinate' })
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  longitude?: number;
 
   @ApiPropertyOptional({ example: '2025-02-01' })
   @IsOptional()

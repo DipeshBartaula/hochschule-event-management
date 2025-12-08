@@ -126,7 +126,9 @@ export class EventsService {
         title: dto.title,
         description: dto.description,
         category_id: dto.categoryId,
-        location: dto.location,
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        event_type: dto.eventType,
         event_date: eventDate,
         event_time: eventTime,
         status: Event_status.Pending,
@@ -163,7 +165,8 @@ export class EventsService {
       };
       data.status = Event_status.Pending;
     }
-    if (dto.location !== undefined) data.location = dto.location;
+    if (dto.latitude !== undefined) data.latitude = dto.latitude;
+    if (dto.longitude !== undefined) data.longitude = dto.longitude;
     if (dto.eventDate !== undefined) {
       data.event_date = EventsService.buildEventDate(dto.eventDate);
       data.status = Event_status.Pending;
@@ -270,10 +273,6 @@ export class EventsService {
         disapproval_reason: dto.reason,
       },
     });
-  }
-
-  searchByTitle(options: SearchOptions) {
-    return this.searchEngine.searchByTitle(options);
   }
 
   searchByTitle(options: SearchOptions) {

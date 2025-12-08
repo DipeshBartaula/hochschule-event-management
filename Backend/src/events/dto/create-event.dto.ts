@@ -2,6 +2,7 @@ import {
   IsDateString,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsString,
   MaxLength,
   Matches,
@@ -28,11 +29,20 @@ export class CreateEventDto {
   @Type(() => Number)
   categoryId!: number;
 
-  @ApiProperty({ example: 'Berlin Convention Center' })
+  @ApiProperty({ example: 52.5200, description: 'Latitude coordinate' })
+  @IsNumber()
+  @Type(() => Number)
+  latitude!: number;
+
+  @ApiProperty({ example: 13.4050, description: 'Longitude coordinate' })
+  @IsNumber()
+  @Type(() => Number)
+  longitude!: number;
+
+  @ApiProperty({ example: 'Conference', description: 'Type of event' })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
-  location!: string;
+  eventType!: string;
 
   @ApiProperty({ example: '2025-01-20' })
   @IsDateString()
