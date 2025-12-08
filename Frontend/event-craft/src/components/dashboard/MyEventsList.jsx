@@ -7,7 +7,6 @@ const MyEventsList = ({ userId = 1 }) => {
   const { events } = useEvents();
   const [filter, setFilter] = React.useState("Upcoming");
 
-  // Mock data for past events
   const pastEvents = [
     {
       eventId: 999,
@@ -40,7 +39,6 @@ const MyEventsList = ({ userId = 1 }) => {
   };
 
   const handleOpenChat = (eventId) => {
-    // chat screen with this user + event
     navigate(`/user-dashboard/chat?user=${userId}&eventId=${eventId}`);
   };
 

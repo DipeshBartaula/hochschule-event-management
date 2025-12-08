@@ -5,7 +5,7 @@ import Logo from "../assets/logo-new.png";
 import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
 
-export default function Navbar({ setSearchQuery }) {
+export default function Navbar({ setSearchQuery, showBrand = true }) {
     const [open, setOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false); // user dropdown
     const menuRef = useRef(null);
@@ -56,9 +56,10 @@ export default function Navbar({ setSearchQuery }) {
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
             <div className="flex max-w-full w-[100%] items-center justify-between px-4 py-3 md:py-4">
-                {/* Left: Brand + mobile menu button */}
                 <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
-                    <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[100%] h-15 block"/></a>
+                    {showBrand && (
+                        <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[100%] h-15 block" /></a>
+                    )}
                     <button
                         className="ml-2 flex flex-col h-9 w-9 items-center justify-center rounded-md border border-gray-400 md:hidden"
                         onClick={() => setOpen(!open)}
@@ -80,7 +81,6 @@ export default function Navbar({ setSearchQuery }) {
 
                 </div>
 
-                {/* Center: Search (desktop / tablet) */}
                 <div className="hidden flex-1 justify-center md:flex">
                     <div className="relative w-full max-w-md">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -95,7 +95,6 @@ export default function Navbar({ setSearchQuery }) {
                     </div>
                 </div>
 
-                {/* Right: Links (desktop / tablet) */}
                 <div className="hidden items-center gap-6 text-sm md:flex">
 
                     <Link to="/organizer-dashboard" className="hover:underline cursor-pointer font-bold text-black">
@@ -160,7 +159,6 @@ export default function Navbar({ setSearchQuery }) {
                 </div>
             </div>
 
-            {/* Mobile dropdown (search + links) */}
             <div className={`md:hidden border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out
                 ${open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"}`}>
                 <div className="px-4 pb-4 pt-2">

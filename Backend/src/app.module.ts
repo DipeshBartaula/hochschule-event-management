@@ -10,16 +10,8 @@ import { AuthModule } from './auth/auth.module';
 import { HomeModule } from './home/home.module';
 
 @Module({
-  imports: [
-    PrismaModule,
-    HealthModule,
-    UsersModule,
-    EventsModule,
-    ChatModule,
-    AuthModule,
-    HomeModule,
-  ],
+  imports: [HomeModule],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

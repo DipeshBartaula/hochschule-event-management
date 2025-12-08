@@ -31,7 +31,6 @@ const CreateEventForm = ({ onSubmit }) => {
             <h2 className="text-2xl font-bold mb-6">Create New Event</h2>
             <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {/* Left Column - Main Info */}
                     <div className="md:col-span-2 space-y-6">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Event Title</label>
@@ -131,7 +130,6 @@ const CreateEventForm = ({ onSubmit }) => {
                         </div>
                     </div>
 
-                    {/* Right Column - Upload & Extras */}
                     <div className="space-y-6">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>

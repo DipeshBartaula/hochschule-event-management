@@ -7,10 +7,11 @@ import LatestEvents from '../components/LatestEvents';
 
 const LandingPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeFilter, setActiveFilter] = useState('All'); // Category/Tab filter
+
     const [selectedLocation, setSelectedLocation] = useState('');
 
-    // Advanced Filters State
+    const [activeFilter, setActiveFilter] = useState('All');
+
     const [advancedFilters, setAdvancedFilters] = useState({
         minPrice: '',
         maxPrice: '',
@@ -18,7 +19,6 @@ const LandingPage = () => {
         dateRange: { start: '', end: '' }
     });
 
-    // ref for events section
     const eventsRef = useRef(null);
 
     const scrollToEvents = () => {
@@ -28,7 +28,7 @@ const LandingPage = () => {
     };
 
     return (
-        <div className="flex flex-col min-h-screen font-sans text-gray-900 bg-gray-50">
+        <div className="flex flex-col h-full overflow-y-auto font-sans text-gray-900 bg-gray-50">
             <Navbar setSearchQuery={setSearchQuery} />
             <main className="flex-1">
                 <Banner onDiscoverEvents={scrollToEvents} />

@@ -20,7 +20,6 @@ export default function EventsWithChat() {
 
   const search = new URLSearchParams(location.search);
 
-  // ---- user from ?user=1 / ?user=2 / ?user=3 ----
   const userKey = search.get("user") || "1";
   const userConfigs = {
     "1": { id: 1, name: "User 1" },
@@ -29,18 +28,17 @@ export default function EventsWithChat() {
   };
   const { id: userId, name: userName } = userConfigs[userKey];
 
-  // ---- events (later filter by userId) ----
   const events = apiService.getEvents();
 
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [activeView, setActiveView] = useState("event-chats");
 
-   const userMenuItems = [
-      { id: "home", label: "Home", icon: <FaHome />, path: "/" },
-      { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
-      { id: "event-chats", label: "Event Chats", icon: <FaComments />, path: "/user-dashboard/chat?user=1" },
-      { id: "coffee", label: "Coffee Buddies", icon: <FaCoffee />, path: "/user-dashboard?view=coffee" },
-    ];
+  const userMenuItems = [
+    { id: "home", label: "Home", icon: <FaHome />, path: "/" },
+    { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
+    { id: "event-chats", label: "Event Chats", icon: <FaComments />, path: "/user-dashboard/chat?user=1" },
+    { id: "coffee", label: "Coffee Buddies", icon: <FaCoffee />, path: "/user-dashboard?view=coffee" },
+  ];
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -51,7 +49,7 @@ export default function EventsWithChat() {
     }
   }, [location.search]);
 
- 
+
   const handleOpenChat = (eventId) => {
     setSelectedEventId(eventId);
     setActiveView("event-chats");
@@ -63,7 +61,7 @@ export default function EventsWithChat() {
       params.set("user", userKey);
     }
 
- 
+
     navigate(`/user-dashboard/chat?${params.toString()}`, { replace: true });
   };
 
@@ -72,7 +70,6 @@ export default function EventsWithChat() {
       case "event-chats":
         return (
           <div className="flex min-h-[calc(100vh-160px)] flex-col bg-slate-50 md:flex-row rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            {/* Left: chat events list */}
             <div className="w-full border-b border-slate-200 bg-white p-4 flex flex-col md:border-b-0 md:border-r md:w-2/5 lg:w-1/3">
               <h1 className="mb-1 text-lg font-semibold text-slate-900">
                 My Events – Group Chat
@@ -83,7 +80,6 @@ export default function EventsWithChat() {
               </div>
             </div>
 
-            {/* Right: chat area */}
             <div className="w-full flex-1 p-3 md:p-4 md:w-3/5 lg:w-2/3 bg-slate-50">
               {selectedEventId ? (
                 <div className="h-[60vh] md:h-[calc(100vh-200px)]">

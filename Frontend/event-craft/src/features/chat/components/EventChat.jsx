@@ -3,7 +3,7 @@ import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 import chatService from "../api/chatService";
 import eventService from "../../events/api/eventService";
-import apiService from "../../../services/api"; 
+import apiService from "../../../services/api";
 
 function mapServerMessage(msg) {
   return {
@@ -20,8 +20,7 @@ export default function EventChat({ eventId, userId, userName }) {
   const [messages, setMessages] = useState([]);
   const currentUserId = userId;
   const currentUserName = userName;
-  // const event = eventService.getEventById(eventId);
-  const event = apiService.getEventById(eventId); 
+  const event = apiService.getEventById(eventId);
 
   useEffect(() => {
     if (!eventId || !currentUserId) return;
@@ -29,7 +28,6 @@ export default function EventChat({ eventId, userId, userName }) {
     chatService.connect();
     chatService.joinGroup({ userId: currentUserId, groupId: eventId });
 
-    // clear previous messages
     setMessages([]);
 
     const handleNew = (raw) => {
@@ -69,7 +67,6 @@ export default function EventChat({ eventId, userId, userName }) {
   }, [eventId, currentUserId]);
 
   const handleSend = (text) => {
-    // send to server
     chatService.sendMessage({
       groupId: eventId,
       content: text,

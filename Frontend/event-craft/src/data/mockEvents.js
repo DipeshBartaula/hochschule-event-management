@@ -7,7 +7,7 @@ export const MOCK_EVENTS = [
         location: 'City Stadium',
         coordinates: { lat: 50.55, lng: 9.67 },
         eventThumbnail: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        description: 'Join us for the ultimate championship finals! Watch the top teams battle it out for the glory. Food and drinks will be available at the venue. Bring your friends and family for an unforgettable experience.',
+        description: 'Experience the thrill of the championship finals! Watch as the top teams in the league clash for the ultimate title. Enjoy a vibrant atmosphere with food stalls, merchandise shops, and live entertainment. Don\'t miss out on the biggest sporting event of the year!',
         price: '$25',
         priceValue: 25,
         organizerName: 'City Sports Club',
