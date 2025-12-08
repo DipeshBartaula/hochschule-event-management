@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Body, Param, Query, StreamableFile, Header } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Body, Param, Post, Query, StreamableFile, Header } from '@nestjs/common';
 import { EventsService } from './events.service';
+import {JoinEventDto} from './dto/join-event.dto';
 import { AiService } from './ai.service';
 
 @Controller('events')
@@ -44,5 +45,25 @@ export class EventsController {
   @Get(':eventId')
   findOne(@Param('eventId') eventId: number) {
     return this.eventsService.findOne(eventId);
+  }
+
+  @Post('join')
+  async joinevent(@Body() joinEventDto: JoinEventDto) {
+    try {
+      const result = await this.eventsService.joinevent(
+        joinEventDto.user_id,
+        joinEventDto.event_id,
+      );
+      return {
+        success: true,
+        message: 'Successfully joined the event',
+        data: result,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message,
+      }
+    }
   }
 }

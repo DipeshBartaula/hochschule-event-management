@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { User } from '@prisma/client';
+import { User_role } from '@prisma/client';
 
 export type SafeUser = Omit<User, 'password_hash'>;
 
@@ -33,5 +34,17 @@ export class UsersService {
 
   sanitize(user: User | null): SafeUser | null {
     return this.removePassword(user);
+  }
+
+  async createUser(email:string, password_hash:string, full_name:string , phone_number:string, role:User_role): Promise<User> {
+    return this.prisma.user.create({
+      data: {
+        full_name,
+        email,
+        phone_number,
+        password_hash,
+        role,
+      },
+    });
   }
 }
