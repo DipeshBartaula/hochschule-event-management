@@ -9,7 +9,6 @@ const AnalyticsView = () => {
                 <p className="text-gray-500">Track your event performance and revenue.</p>
             </div>
 
-            {/* Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <StatCard label="Total Revenue" value="$12,500" trend="+15%" positive={true} />
                 <StatCard label="Tickets Sold" value="850" trend="+8%" positive={true} />
@@ -17,7 +16,6 @@ const AnalyticsView = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Revenue Bar Chart */}
                 <div className="bg-white p-8 rounded-[2rem] border border-gray-200 shadow-sm">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Revenue Overview (Last 6 Months)</h3>
                     <div className="h-64 flex items-end justify-between gap-2">
@@ -46,18 +44,15 @@ const AnalyticsView = () => {
                     </div>
                 </div>
 
-                {/* Category Pie Chart */}
                 <div className="bg-white p-8 rounded-[2rem] border border-gray-200 shadow-sm flex flex-col">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Sales by Category</h3>
                     <div className="flex-1 flex items-center justify-center relative">
-                        {/* CSS Conic Gradient Pie Chart */}
                         <div
                             className="w-64 h-64 rounded-full relative"
                             style={{
                                 background: 'conic-gradient(#000000 0% 35%, #4B5563 35% 60%, #9CA3AF 60% 80%, #E5E7EB 80% 100%)'
                             }}
                         >
-                            {/* Inner Circle for Donut Effect */}
                             <div className="absolute inset-0 m-auto w-32 h-32 bg-white rounded-full flex items-center justify-center flex-col">
                                 <span className="text-3xl font-black text-gray-900">850</span>
                                 <span className="text-xs text-gray-500 font-bold uppercase">Total Sales</span>

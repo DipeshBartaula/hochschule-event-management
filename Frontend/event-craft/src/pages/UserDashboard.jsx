@@ -16,7 +16,7 @@ const UserDashboard = () => {
     const location = useLocation();
     const [activeView, setActiveView] = useState("my-events");
 
-    // Sidebar items
+
     const userMenuItems = [
         { id: "home", label: "Home", icon: <FaHome />, path: "/" },
         { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
@@ -62,14 +62,14 @@ const UserDashboard = () => {
     };
 
     return (
-        <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
+        <div className="flex h-full bg-gray-50 font-sans text-gray-900">
             <Sidebar
                 activeView={activeView}
                 setActiveView={setActiveView}
                 menuItems={userMenuItems}
             />
 
-            <main className="flex-1 flex flex-col h-screen overflow-hidden">
+            <main className="flex-1 flex flex-col h-full overflow-hidden">
                 <DashboardHeader user="Mr. User" />
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-5xl mx-auto">{renderContent()}</div>

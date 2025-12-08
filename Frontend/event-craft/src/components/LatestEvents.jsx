@@ -62,13 +62,37 @@ const events = [
 
 const LatestEvents = () => {
     const [showAll, setShowAll] = React.useState(false);
-    const displayedEvents = showAll ? events : events.slice(0, 3);
+    const [upcomingEvents, setUpcomingEvents] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const fetchUpcomingEvents = async () => {
+            try {
+                const response = await fetch('http://localhost:8080/home/upcoming-events');
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+
+                const eventsArray = Array.isArray(data) ? data : [data];
+                setUpcomingEvents(eventsArray);
+            } catch (error) {
+                console.log("Using default events (Backend might be offline):", error);
+                setUpcomingEvents(events);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUpcomingEvents();
+    }, []);
+
+    const sourceEvents = upcomingEvents.length > 0 ? upcomingEvents : events;
+    const displayedEvents = showAll ? sourceEvents : sourceEvents.slice(0, 3);
 
     return (
         <section className="py-8 px-4 mb-8">
             <div className="max-w-6xl mx-auto border border-gray-200 rounded-[32px] p-6 md:p-10 bg-white shadow-sm">
                 <div className="flex justify-between items-center mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900">Latest Events</h2>
+                    <h2 className="text-2xl font-bold text-gray-900">Upcoming Events</h2>
                     <button
                         onClick={() => setShowAll(!showAll)}
                         className="text-sm font-bold underline hover:text-gray-600"
@@ -82,16 +106,20 @@ const LatestEvents = () => {
                         <div key={event.eventId} className="group border border-gray-200 p-6 bg-white rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-black transition-all duration-300 hover:shadow-md cursor-pointer">
                             <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
-                                    <span className="px-3 py-1 bg-gray-100 text-xs font-bold uppercase tracking-wider rounded-full text-gray-600 group-hover:bg-black group-hover:text-white transition-colors">
-                                        {event.category}
-                                    </span>
+                                    {event.category && (
+                                        <span className="px-3 py-1 bg-gray-100 text-xs font-bold uppercase tracking-wider rounded-full text-gray-600 group-hover:bg-black group-hover:text-white transition-colors">
+                                            {event.category}
+                                        </span>
+                                    )}
                                     <h3 className="text-lg font-bold text-gray-900">{event.eventName}</h3>
                                 </div>
-                                <p className="text-sm text-gray-600 leading-relaxed mb-3 line-clamp-1">{event.description}</p>
+                                {event.description && (
+                                    <p className="text-sm text-gray-600 leading-relaxed mb-3 line-clamp-1">{event.description}</p>
+                                )}
                                 <div className="flex flex-wrap gap-4 text-sm text-gray-500">
                                     <div className="flex items-center gap-1">
                                         <FaCalendarAlt className="text-gray-400" />
-                                        <span>{event.eventDate}</span>
+                                        <span>{event.eventDate ? new Date(event.eventDate).toLocaleDateString() : 'Date TBD'}</span>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <FaMapMarkerAlt className="text-gray-400" />
