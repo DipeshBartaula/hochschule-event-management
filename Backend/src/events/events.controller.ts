@@ -1,11 +1,14 @@
-import { Body, Controller, Get, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Body, Param, Post, Query, StreamableFile, Header } from '@nestjs/common';
 import { EventsService } from './events.service';
 import {JoinEventDto} from './dto/join-event.dto';
+import { AiService } from './ai.service';
 
-// prefix this route with events/
 @Controller('events')
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly eventsService: EventsService,
+    private readonly aiService: AiService,
+  ) {}
 
   @Get()
   findAll() {
@@ -23,6 +26,20 @@ export class EventsController {
       limit: limit ? Number(limit) : undefined,
       offset: offset ? Number(offset) : undefined,
     });
+  }
+
+  @Post('generate-banner')
+  @Header('Content-Type', 'image/jpeg')
+  async generateBanner(
+    @Body() body: { eventName: string; category: string; description: string },
+  ): Promise<StreamableFile> {
+    const imageBuffer = await this.aiService.generateEventBanner(
+      body.eventName,
+      body.category,
+      body.description,
+    );
+    
+    return new StreamableFile(imageBuffer);
   }
 
   @Get(':eventId')
