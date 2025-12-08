@@ -3,25 +3,19 @@ import {
   WebSocketGateway,
   OnGatewayConnection,
   OnGatewayDisconnect,
-  WebSocketServer,
 } from '@nestjs/websockets';
 import { ChatService } from './chat.service';
 import { Socket } from 'socket.io';
 import { SendMessageDto } from './dto/send-message.dto';
-import { Server } from 'http';
 import { LoadMessagesDto } from './dto/load-messages.dto';
 
 @WebSocketGateway({
   cors: {
-    origin: '*', // In production, replace with your frontend URL
+    origin: '*',
   },
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
-  @WebSocketServer() server: Server;
-  @SubscribeMessage('message')
-  handleMessage(client: any, payload: any): string {
-    return 'Hello world!';
-  }
+
   constructor(private chatService: ChatService) {}
 
   async handleConnection(client: Socket) {
@@ -40,14 +34,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       chat_group_id: number;
     },
   ) {
-    client.join(`chat_group_${payload.chat_group_id}`);
+    try {
+      client.join(`chat_group_${payload.chat_group_id}`);
 
-    const getUnreadMessages = await this.chatService.getUnreadMessages(
-      payload.user_id,
-      payload.chat_group_id,
-    );
-    console.log('Sending unread messages to user:', getUnreadMessages);
-    client.emit('unread_messages', getUnreadMessages);
+      const getUnreadMessages = await this.chatService.getUnreadMessages(
+        payload.user_id,
+        payload.chat_group_id,
+      );
+      console.log('Sending unread messages to user:', getUnreadMessages);
+      client.emit('unread_messages', getUnreadMessages);
+    } catch (error) {
+      console.error('Error joining group:', error);
+      client.emit('error', { message: 'Failed to join group' });
+    }
   }
 
   @SubscribeMessage('send_message')
@@ -63,18 +62,24 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         .to(`chat_group_${dto.chat_group_id}`)
         .emit('new_message', saveMessage);
     } catch (error) {
+      console.error('Error :', error);
       client.emit('error', { message: 'Failed to send message' });
     }
   }
 
   @SubscribeMessage('load_older_messages')
   async handleLoadOlderMessages(client: Socket, dto: LoadMessagesDto) {
-    const olderMessages = await this.chatService.getRecentMessages(
-      dto.chat_group_id,
-      dto.cursor,
-      dto.limit,
-    );
-    client.emit('older_messages', olderMessages);
+    try {
+      const olderMessages = await this.chatService.getRecentMessages(
+        dto.chat_group_id,
+        dto.cursor,
+        dto.limit,
+      );
+      client.emit('older_messages', olderMessages);
+    } catch (error) {
+      console.error('Error loading older messages:', error);
+      client.emit('error', { message: 'Failed to load older messages' });
+    }
   }
 
   @SubscribeMessage('mark_read')
@@ -86,10 +91,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       user_id: number;
     },
   ) {
-    await this.chatService.markMessagesRead(
-      payload.user_id,
-      payload.chat_group_id,
-      payload.last_message_id,
-    );
+    try {
+      await this.chatService.markMessagesRead(
+        payload.user_id,
+        payload.chat_group_id,
+        payload.last_message_id,
+      );
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
+      client.emit('error', { message: 'Failed to mark messages as read' });
+    }
   }
 }
