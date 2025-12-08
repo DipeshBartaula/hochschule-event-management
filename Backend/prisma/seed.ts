@@ -86,7 +86,9 @@ async function main() {
       title: 'Tech Summit 2024',
       description: 'The biggest tech conference of the year.',
       category_id: categories[0].category_id,
-      location: 'Berlin Convention Center',
+      latitude: 52.5200,
+      longitude: 13.4050,
+      event_type: 'Conference',
       event_date: new Date('2024-11-15T00:00:00Z'),
       event_time: new Date('1970-01-01T09:00:00Z'),
       status: 'Approved',
@@ -123,7 +125,9 @@ async function main() {
       title: 'Startup Pitch Night',
       description: 'Local startups pitch their ideas to investors and mentors.',
       category_id: categories[2].category_id, 
-      location: 'Frankfurt Innovation Hub',
+      latitude: 50.1109,
+      longitude: 8.6821,
+      event_type: 'Networking',
       event_date: new Date('2025-02-15T18:30:00Z'),
       event_time: new Date('2025-02-15T18:30:00Z'),
       status: 'Approved',
@@ -152,7 +156,7 @@ async function main() {
       },
     },
   });
-  console.log(`Created event:${businessMeetup.title}`)
+  console.log(`Created event: ${businessMeetup.title}`);
 
   const artExhibition = await prisma.event.create({
     data: {
@@ -160,7 +164,9 @@ async function main() {
       title: 'Modern Art Exhibition',
       description: 'Gallery showcase of modern and digital art pieces.',
       category_id: categories[3].category_id, // Art
-      location: 'Munich Art Gallery',
+      latitude: 48.1351,
+      longitude: 11.5820,
+      event_type: 'Exhibition',
       event_date: new Date('2026-03-10T11:00:00Z'),
       event_time: new Date('2026-03-10T11:00:00Z'),
       status: 'Approved',
@@ -189,7 +195,7 @@ async function main() {
       },
     },
   });
-  console.log(`Created event: ${artExhibition.title}`)
+  console.log(`Created event: ${artExhibition.title}`);
 
   const sportsTournament = await prisma.event.create({
     data: {
@@ -197,7 +203,9 @@ async function main() {
       title: 'University Sports Day',
       description: 'Inter-department sports competitions and fun games.',
       category_id: categories[4].category_id, // Sports
-      location: 'Fulda University Sports Ground',
+      latitude: 50.5558,
+      longitude: 9.6808,
+      event_type: 'Tournament',
       event_date: new Date('2026-05-25T09:30:00Z'),
       event_time: new Date('2026-05-25T09:30:00Z'),
       status: 'Approved',
@@ -226,23 +234,192 @@ async function main() {
       },
     },
   });
-  console.log(`Created event: ${sportsTournament.title}`)
+  console.log(`Created event: ${sportsTournament.title}`);
 
-  // 5. Register Participant
-  await prisma.participation.create({
+  // Create more users for better testing
+  const owner2 = await prisma.user.create({
     data: {
-      user_id: participant.user_id,
-      event_id: techEvent.event_id,
-      status: 'Registered',
-      qr_check_in_token: 'unique-token-123',
+      full_name: 'Charlie Event Manager',
+      email: 'charlie@hs-fulda.de',
+      phone_number: '+49-555-0004',
+      password_hash: hashedPassword,
+      role: 'EventOwner',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[1].category_id }, { category_id: categories[4].category_id }],
+      },
     },
   });
-  console.log('Registered Bob to the event.');
 
-  // 6. Create Event Chat Group
-  const chatGroup = await prisma.chatGroup.create({
+  const participant2 = await prisma.user.create({
+    data: {
+      full_name: 'Diana Participant',
+      email: 'diana@hs-fulda.de',
+      phone_number: '+49-555-0005',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[0].category_id }, { category_id: categories[3].category_id }],
+      },
+    },
+  });
+
+  const participant3 = await prisma.user.create({
+    data: {
+      full_name: 'Eve Attendee',
+      email: 'eve@hs-fulda.de',
+      phone_number: '+49-555-0006',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[2].category_id }],
+      },
+    },
+  });
+  console.log('Created additional users.');
+
+  // Create more events with different statuses
+  const musicConcert = await prisma.event.create({
+    data: {
+      owner_id: owner2.user_id,
+      title: 'Summer Music Festival',
+      description: 'Outdoor music festival featuring local and international artists.',
+      category_id: categories[1].category_id,
+      latitude: 50.5558,
+      longitude: 9.6808,
+      event_type: 'Festival',
+      event_date: new Date('2025-07-20T16:00:00Z'),
+      event_time: new Date('1970-01-01T16:00:00Z'),
+      status: 'Pending',
+      EventActivity: {
+        create: [
+          {
+            title: 'Opening Act',
+            start_time: new Date('1970-01-01T16:00:00Z'),
+            end_time: new Date('1970-01-01T17:30:00Z'),
+            description: 'Local bands kick off the festival.',
+            speaker: 'Local Artists',
+          },
+          {
+            title: 'Headliner Performance',
+            start_time: new Date('1970-01-01T19:00:00Z'),
+            end_time: new Date('1970-01-01T21:00:00Z'),
+            description: 'Main performance by featured artist.',
+            speaker: 'Headline Artist',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/music-festival.jpg' },
+          { media_type: 'Flyer', file_path: 'https://example.com/music-festival-flyer.jpg' },
+        ],
+      },
+    },
+  });
+
+  const techWorkshop = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Web Development Workshop',
+      description: 'Hands-on workshop on modern web development technologies.',
+      category_id: categories[0].category_id,
+      latitude: 50.5558,
+      longitude: 9.6808,
+      event_type: 'Workshop',
+      event_date: new Date('2025-03-10T10:00:00Z'),
+      event_time: new Date('1970-01-01T10:00:00Z'),
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Introduction to React',
+            start_time: new Date('1970-01-01T10:00:00Z'),
+            end_time: new Date('1970-01-01T12:00:00Z'),
+            description: 'Learn the basics of React framework.',
+            speaker: 'Tech Instructor',
+          },
+          {
+            title: 'Building APIs with NestJS',
+            start_time: new Date('1970-01-01T13:00:00Z'),
+            end_time: new Date('1970-01-01T15:00:00Z'),
+            description: 'Create RESTful APIs using NestJS.',
+            speaker: 'Backend Expert',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Image', file_path: 'https://example.com/workshop.jpg' },
+        ],
+      },
+    },
+  });
+  console.log('Created additional events.');
+
+  // 5. Register Participants to multiple events
+  await prisma.participation.createMany({
+    data: [
+      {
+        user_id: participant.user_id,
+        event_id: techEvent.event_id,
+        status: 'Registered',
+        qr_check_in_token: 'unique-token-123',
+      },
+      {
+        user_id: participant.user_id,
+        event_id: businessMeetup.event_id,
+        status: 'Registered',
+        qr_check_in_token: 'unique-token-456',
+      },
+      {
+        user_id: participant2.user_id,
+        event_id: techEvent.event_id,
+        status: 'Attended',
+        qr_check_in_token: 'unique-token-789',
+      },
+      {
+        user_id: participant2.user_id,
+        event_id: techWorkshop.event_id,
+        status: 'Registered',
+        qr_check_in_token: 'unique-token-101',
+      },
+      {
+        user_id: participant3.user_id,
+        event_id: artExhibition.event_id,
+        status: 'Registered',
+        qr_check_in_token: 'unique-token-202',
+      },
+      {
+        user_id: participant3.user_id,
+        event_id: sportsTournament.event_id,
+        status: 'Registered',
+        qr_check_in_token: 'unique-token-303',
+      },
+    ],
+  });
+  console.log('Registered participants to events.');
+
+  // 6. Create Event Chat Groups
+  const chatGroup1 = await prisma.chatGroup.create({
     data: {
       event_id: techEvent.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [
+          { user_id: owner.user_id },
+          { user_id: participant.user_id },
+          { user_id: participant2.user_id },
+        ],
+      },
+    },
+  });
+
+  const chatGroup2 = await prisma.chatGroup.create({
+    data: {
+      event_id: businessMeetup.event_id,
       type: 'Event',
       ChatGroupMember: {
         create: [
@@ -252,28 +429,138 @@ async function main() {
       },
     },
   });
-  console.log('Created Event Chat Group.');
+  console.log('Created Event Chat Groups.');
 
   // 7. Add Messages
-  await prisma.chatMessage.create({
+  const message1 = await prisma.chatMessage.create({
     data: {
-      chat_group_id: chatGroup.chat_group_id,
+      chat_group_id: chatGroup1.chat_group_id,
       sender_id: owner.user_id,
       content: 'Welcome everyone to the Tech Summit!',
     },
   });
-  console.log('Added welcome message.');
 
-  // 8. Add Review
-  await prisma.review.create({
+  await prisma.chatMessage.create({
     data: {
-      event_id: techEvent.event_id,
-      user_id: participant.user_id,
-      rating: 5,
-      comment: 'Amazing experience, loved the AI workshop!',
+      chat_group_id: chatGroup1.chat_group_id,
+      sender_id: participant.user_id,
+      content: 'Thanks! Looking forward to it.',
     },
   });
-  console.log('Added review.');
+
+  await prisma.chatMessage.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      sender_id: participant2.user_id,
+      content: 'Excited to be here!',
+    },
+  });
+
+  await prisma.chatMessage.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      sender_id: owner.user_id,
+      content: 'Welcome to Startup Pitch Night!',
+    },
+  });
+
+  // Update last_read_message_id for some members
+  await prisma.chatGroupMember.update({
+    where: {
+      chat_group_id_user_id: {
+        chat_group_id: chatGroup1.chat_group_id,
+        user_id: participant.user_id,
+      },
+    },
+    data: {
+      last_read_message_id: message1.message_id,
+    },
+  });
+  console.log('Added chat messages.');
+
+  // 8. Add Reviews
+  await prisma.review.createMany({
+    data: [
+      {
+        event_id: techEvent.event_id,
+        user_id: participant.user_id,
+        rating: 5,
+        comment: 'Amazing experience, loved the AI workshop!',
+      },
+      {
+        event_id: techEvent.event_id,
+        user_id: participant2.user_id,
+        rating: 4,
+        comment: 'Great event, well organized. The keynote was inspiring.',
+      },
+      {
+        event_id: businessMeetup.event_id,
+        user_id: participant.user_id,
+        rating: 5,
+        comment: 'Excellent networking opportunity!',
+      },
+      {
+        event_id: artExhibition.event_id,
+        user_id: participant3.user_id,
+        rating: 5,
+        comment: 'Beautiful artwork and great curation.',
+      },
+    ],
+  });
+  console.log('Added reviews.');
+
+  // 9. Create Notifications
+  await prisma.notification.createMany({
+    data: [
+      {
+        user_id: participant.user_id,
+        type: 'EventReminder',
+        message: 'Tech Summit 2024 starts tomorrow!',
+        is_read: false,
+      },
+      {
+        user_id: participant.user_id,
+        type: 'EventUpdate',
+        message: 'New activity added to Startup Pitch Night',
+        is_read: true,
+      },
+      {
+        user_id: participant2.user_id,
+        type: 'EventApproved',
+        message: 'Your registration for Tech Summit 2024 has been confirmed',
+        is_read: false,
+      },
+      {
+        user_id: owner.user_id,
+        type: 'NewParticipant',
+        message: 'A new participant registered for Tech Summit 2024',
+        is_read: false,
+      },
+    ],
+  });
+  console.log('Created notifications.');
+
+  // 10. Create Event Summaries
+  await prisma.eventSummary.create({
+    data: {
+      event_id: techEvent.event_id,
+      total_registered: 2,
+      attendees: 1,
+      no_shows: 1,
+      average_rating: 4.5,
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: businessMeetup.event_id,
+      total_registered: 1,
+      attendees: 0,
+      no_shows: 0,
+      average_rating: 5.0,
+    },
+  });
+  console.log('Created event summaries.');
 
   console.log('Seeding finished successfully.');
   console.log(

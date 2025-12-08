@@ -58,7 +58,9 @@ model Event {
   event_date    DateTime        @db.Date
   event_id      Int             @id @default(autoincrement())
   event_time    DateTime        @db.Time(0)
-  location      String          @db.VarChar(255)
+  latitude      Float           @db.Double
+  longitude     Float           @db.Double
+  event_type    String
   owner_id      Int
   status        Event_status    @default(Pending)
   disapproval_reason String?    @db.Text
