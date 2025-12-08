@@ -6,12 +6,20 @@ import Sidebar from '../components/dashboard/Sidebar';
 import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaComments, FaStar, FaInfoCircle, FaBan, FaSignInAlt, FaUserPlus, FaList, FaSearch } from 'react-icons/fa';
 import EventMap from '../components/EventMap';
 import { FaHome, FaCoffee } from "react-icons/fa";
+import { useAuth } from '../context/AuthProvider';
 
 const EventDetails = () => {
     const { id } = useParams();
     const event = apiService.getEventById(id);
     const [activeView, setActiveView] = useState("home");
+    const { user } = useAuth();
 
+    const userMenuItems = [
+        { id: "home", label: "Home", icon: <FaHome />, path: "/" },
+        { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
+        { id: "event-chats", label: "Event Chats", icon: <FaComments />, path: "/user-dashboard/chat?user=1" },
+        { id: "coffee", label: "Coffee Buddies", icon: <FaCoffee />, path: "/user-dashboard?view=coffee" },
+    ];
 
     const sidebarItems = [
         { id: "home", label: "Home", icon: <FaHome />, path: "/" },
@@ -31,13 +39,13 @@ const EventDetails = () => {
             <Sidebar
                 activeView={activeView}
                 setActiveView={setActiveView}
-                menuItems={sidebarItems}
+                menuItems={user ? userMenuItems : sidebarItems}
             />
 
 
             <main className="flex-1 flex flex-col h-full overflow-hidden">
 
-                <DashboardHeader user="Guest" />
+                <DashboardHeader user={user} />
 
                 <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
                     <div className="max-w-6xl mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">

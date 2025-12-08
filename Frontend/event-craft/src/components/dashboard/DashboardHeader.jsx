@@ -33,7 +33,7 @@ const DashboardHeader = ({ user }) => {
             </button>
             <div className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
                 <FaUserCircle size={32} className="text-gray-300" />
-                <span className="text-sm font-medium">{user || 'Mr. Organizer'}</span>
+                <span className="text-sm font-medium">{user || 'Guest'}</span>
             </div>
             </>
             ):(
