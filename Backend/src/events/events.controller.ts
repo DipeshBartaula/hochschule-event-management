@@ -11,14 +11,9 @@ import {
   ParseIntPipe,
   Patch,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { AiService } from './ai.service';
-import { AuthGuard } from '@nestjs/passport';
-import { Roles } from '../auth/roles.decorator';
-import { RolesGuard } from '../auth/roles.guard';
-import { User_role } from '@prisma/client';
 import type { Request } from 'express';
 import type { SafeUser } from '../users/users.service';
 import { OwnerEventsQueryDto } from './dto/owner-events-query.dto';
@@ -75,8 +70,6 @@ export class EventsController {
   }
 
   @Get('owner')
-  @Roles(User_role.EventOwner)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Event owner: list their events with pagination & filters',
@@ -89,8 +82,6 @@ export class EventsController {
   }
 
   @Post('owner')
-  @Roles(User_role.EventOwner)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Event owner: create new event (status pending)' })
   createEvent(
@@ -101,8 +92,6 @@ export class EventsController {
   }
 
   @Patch('owner/:eventId')
-  @Roles(User_role.EventOwner)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Event owner: update existing event' })
   @ApiParam({ name: 'eventId', type: Number })
@@ -115,8 +104,6 @@ export class EventsController {
   }
 
   @Patch('owner/:eventId/resubmit')
-  @Roles(User_role.EventOwner)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary:
@@ -131,8 +118,6 @@ export class EventsController {
   }
 
   @Delete('owner/:eventId')
-  @Roles(User_role.EventOwner)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Event owner: delete one of their events' })
   @ApiParam({ name: 'eventId', type: Number })
@@ -144,8 +129,6 @@ export class EventsController {
   }
 
   @Get('admin/pending')
-  @Roles(User_role.Admin)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Admin: list pending events awaiting review' })
   listPending(@Query() query: AdminEventsQueryDto) {
@@ -153,8 +136,6 @@ export class EventsController {
   }
 
   @Patch('admin/:eventId/approve')
-  @Roles(User_role.Admin)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Admin: approve a pending event' })
   @ApiParam({ name: 'eventId', type: Number })
@@ -163,8 +144,6 @@ export class EventsController {
   }
 
   @Patch('admin/:eventId/disapprove')
-  @Roles(User_role.Admin)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Admin: disapprove a pending event with a reason',
