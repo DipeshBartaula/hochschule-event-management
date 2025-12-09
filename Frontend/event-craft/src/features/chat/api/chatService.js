@@ -9,12 +9,36 @@ const chatService = {
     }
   },
 
+  disconnect() {
+    if (socket.connected) {
+      console.log("Disconnecting socket...");
+      socket.disconnect();
+    }
+  },
+
   joinGroup({ userId, groupId }) {
     console.log("Joining group", groupId, "as", userId);
     socket.emit("join_group", {
       user_id: userId,
       chat_group_id: groupId,
     });
+  },
+
+  load_older_messages({ chat_group_id, beforeMessageId, limit = 20 }) {
+    console.log("Loading older messages for group", chat_group_id);
+    socket.emit("load_older_messages", {
+      chat_group_id,
+      cursor: beforeMessageId,
+      limit,
+    });
+  },
+
+  onLoadingMessages(callback) {
+    socket.on("older_messages", callback);
+  },
+
+  offLoadingMessages(callback) {
+    socket.off("older_messages", callback);
   },
 
   onNewMessage(callback) {
