@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsNumber } from 'class-validator';
 
-export class MrkMessageReadDto {
+export class MarkMessageReadDto {
   @IsNotEmpty()
   @IsNumber()
   chat_group_id: number;
