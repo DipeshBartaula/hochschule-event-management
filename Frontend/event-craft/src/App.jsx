@@ -14,6 +14,8 @@ import RequireAuth from './components/RequireAuth';
 import RequireRole from './components/RequireRole';
 import DashboardAdmin from './pages/DashboardAdmin';
 import AttendanceList from './components/dashboard/AttendanceList';
+import PrivateChat from './pages/raw_pages/PrivateChat';
+import InboxPage from './pages/raw_pages/InboxPage';
 
 function App() {
   return (
@@ -51,6 +53,8 @@ function App() {
             </RequireAuth>
           }
         />
+        {/* <Route path="/chat/:chatGroupId" element={<PrivateChat />} />
+        <Route path="/inbox" element={<InboxPage />} /> */}
 
 
       </Routes>

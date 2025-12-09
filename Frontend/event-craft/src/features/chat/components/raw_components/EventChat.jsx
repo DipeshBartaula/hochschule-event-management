@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
-import chatService from "../api/chatService";
-import eventService from "../../events/api/eventService";
-import apiService from "../../../services/api";
+import chatService from "../../api/chatService";
+import eventService from "../../../events/api/eventService";
+import apiService from "../../../../services/api";
 
 function mapServerMessage(msg) {
   return {

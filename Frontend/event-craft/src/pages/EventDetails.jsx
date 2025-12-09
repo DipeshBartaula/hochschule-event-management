@@ -1,57 +1,96 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import apiService from '../services/api';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import Sidebar from '../components/dashboard/Sidebar';
-import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaComments, FaStar, FaInfoCircle, FaBan, FaSignInAlt, FaUserPlus, FaList, FaSearch } from 'react-icons/fa';
+import { FaComments, FaStar, FaInfoCircle, FaBan } from 'react-icons/fa';
 import EventMap from '../components/EventMap';
-import { FaHome, FaCoffee } from "react-icons/fa";
 import { useAuth } from '../context/AuthProvider';
+import chatService from '../features/chat/api/chatService';
+import { getSidebarItems } from '../config/sidebarConfig';
 
 const EventDetails = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
     const event = apiService.getEventById(id);
     const [activeView, setActiveView] = useState("home");
+    const [chatLoading, setChatLoading] = useState(false);
     const { user } = useAuth();
 
-    const userMenuItems = [
-        { id: "home", label: "Home", icon: <FaHome />, path: "/" },
-        { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
-        { id: "event-chats", label: "Event Chats", icon: <FaComments />, path: "/user-dashboard/chat?user=1" },
-        { id: "coffee", label: "Coffee Buddies", icon: <FaCoffee />, path: "/user-dashboard?view=coffee" },
-    ];
+    // Get sidebar items from centralized config based on user role
+    const sidebarItems = getSidebarItems(user);
 
-    const sidebarItems = [
-        { id: "home", label: "Home", icon: <FaHome />, path: "/" },
-        { id: "categories", label: "Event Categories", icon: <FaList />, path: "/" },
-        { id: "search", label: "Search for Events", icon: <FaSearch />, path: "/" },
-        { id: "login", label: "Login", icon: <FaSignInAlt />, path: "/login" },
-        { id: "signup", label: "Sign Up", icon: <FaUserPlus />, path: "/signup" },
-    ];
+    // Handler for chatting with event owner
+    const handleChatWithOwner = async () => {
+        if (!user) {
+            alert('Please login to chat with the event owner');
+            navigate('/login');
+            return;
+        }
+
+        const userId = user.user_id;
+        
+        if (!userId) {
+            console.error('User ID not found. User object:', user);
+            alert('User information is incomplete. Please login again.');
+            navigate('/login');
+            return;
+        }
+
+        try {
+            setChatLoading(true);
+            
+            const senderId = parseInt(userId);
+            const eventId = parseInt(id);
+
+            console.log('Starting chat - Sender ID:', senderId, 'Event ID:', eventId);
+
+            if (isNaN(senderId) || isNaN(eventId)) {
+                throw new Error('Invalid user or event ID');
+            }
+            
+            const chatGroup = await chatService.startPrivateChatWithOwner({
+                senderId: senderId,
+                eventId: eventId,
+            });
+
+            console.log('Chat group created successfully:', chatGroup);
+
+            navigate(`/chat/${chatGroup.chat_group_id}`, {
+                state: {
+                    chatType: 'private',
+                    chatGroupId: chatGroup.chat_group_id,
+                    eventId: eventId,
+                    recipientName: event.organizerName || 'Event Owner',
+                    eventName: event.eventName,
+                },
+            });
+        } catch (error) {
+            console.error('Failed to start chat:', error);
+            alert(error.message || 'Failed to start chat. Please try again.');
+        } finally {
+            setChatLoading(false);
+        }
+    };
 
     if (!event) {
         return <div className="flex items-center justify-center h-screen">Event not found</div>;
     }
 
     return (
-        <div className="flex h-full overflow-hidden bg-white font-sans text-gray-900">
-
+        <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
             <Sidebar
                 activeView={activeView}
                 setActiveView={setActiveView}
-                menuItems={user ? userMenuItems : sidebarItems}
+                menuItems={sidebarItems}
             />
 
-
-            <main className="flex-1 flex flex-col h-full overflow-hidden">
-
+            <main className="flex-1 flex flex-col h-screen overflow-hidden">
                 <DashboardHeader user={user} />
 
                 <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
                     <div className="max-w-6xl mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
-
                         <div className="flex flex-col md:flex-row gap-8 mb-8">
-
                             <div className="md:w-1/2">
                                 <div className="rounded-[2rem] overflow-hidden h-80 w-full shadow-sm">
                                     <img
@@ -62,19 +101,35 @@ const EventDetails = () => {
                                 </div>
                             </div>
 
-
                             <div className="md:w-1/2 relative pt-2">
-
+                                {/* Chat icon button */}
                                 <div className="absolute top-0 right-0">
-                                    <FaComments size={28} className="text-black cursor-pointer hover:opacity-70 transition-opacity" />
+                                    <button
+                                        onClick={handleChatWithOwner}
+                                        disabled={chatLoading}
+                                        className={`transition-all duration-200${
+                                            chatLoading
+                                                ? ' opacity-50 cursor-not-allowed'
+                                                : ' hover:opacity-70 cursor-pointer'
+                                        }`}
+                                        aria-label="Chat with event owner"
+                                        title="Chat with event owner"
+                                    >
+                                        {chatLoading ? (
+                                            <div className="animate-spin h-7 w-7 border-2 border-black border-t-transparent rounded-full"></div>
+                                        ) : (
+                                            <FaComments size={28} className="text-black" />
+                                        )}
+                                    </button>
                                 </div>
 
                                 <h2 className="text-4xl font-light text-gray-900 mb-2">{event.eventName}</h2>
                                 <div className="mb-4">
                                     <span className="text-lg text-gray-600">Organizer: </span>
-                                    <span className="text-lg text-gray-900 underline cursor-pointer hover:text-gray-700">{event.organizerName}</span>
+                                    <span className="text-lg text-gray-900 underline cursor-pointer hover:text-gray-700">
+                                        {event.organizerName}
+                                    </span>
                                 </div>
-
 
                                 <div className="flex gap-1 mb-6 text-black">
                                     {[...Array(4)].map((_, i) => (
@@ -108,18 +163,13 @@ const EventDetails = () => {
                             </div>
                         </div>
 
-
                         <div className="flex flex-col md:flex-row gap-8">
-
                             <div className="md:w-1/2 border border-gray-200 p-6 rounded-lg">
                                 <h3 className="text-lg font-normal mb-4 text-gray-800">Description:</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">
                                     {event.description}
                                 </p>
                             </div>
-
-
-
 
                             <div className="md:w-1/2">
                                 <div className="w-full h-full min-h-[250px] bg-gray-100 rounded-lg overflow-hidden relative z-0">
@@ -131,7 +181,6 @@ const EventDetails = () => {
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </main>

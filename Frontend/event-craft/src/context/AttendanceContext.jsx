@@ -4,12 +4,10 @@ const AttendanceContext = createContext(null);
 
 export const AttendanceProvider = ({ children }) => {
   const [records, setRecords] = useState([]); 
-  // each: { id, eventId, attendeeName, code, checkedInAt }
 
   const addAttendance = ({ eventId, attendeeName, code }) => {
     const checkedInAt = new Date().toISOString();
 
-    // optional: prevent exact duplicate (same event + code)
     setRecords((prev) => {
       const exists = prev.some(
         (r) => r.eventId === eventId && r.code === code

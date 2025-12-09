@@ -1,3 +1,4 @@
+import api from "../../../lib/api";
 import { socket } from "../../../lib/socket";
 
 const chatService = {
@@ -48,6 +49,44 @@ const chatService = {
       sender_id: senderId,
     });
   },
+
+
+  // For chatting with event owner (works for both Users and Admins)
+  async startPrivateChatWithOwner({ senderId, eventId }) {
+    try {
+      console.log('Starting chat with owner for event:', eventId, 'by user:', senderId);
+      
+      const response = await api.post('/chat/chatWithOwner', {
+        sender_id: senderId,
+        receiver_id: eventId, // Backend will find owner from event ID
+      });
+
+      console.log('Chat created successfully:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Error starting private chat with owner:', error);
+
+      if (error.response) {
+        throw new Error(error.response.data.message || 'Failed to create chat');
+      } else if (error.request) {
+        throw new Error('No response from server. Please check your connection.');
+      } else {
+        throw new Error('Failed to create chat request');
+      }
+    }
+  },
+
+  // Get inbox for current user
+  async getUserInbox(userId) {
+    try {
+      const response = await api.get(`/chat/inbox/${userId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching inbox:', error);
+      throw error;
+    }
+  },
+
 };
 
 export default chatService;
