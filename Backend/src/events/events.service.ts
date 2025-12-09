@@ -117,6 +117,17 @@ export class EventsService {
   }
 
   async createEvent(ownerId: number, dto: CreateEventDto) {
+    // Validate category exists
+    const category = await this.prisma.category.findUnique({
+      where: { category_id: dto.categoryId },
+    });
+
+    if (!category) {
+      throw new BadRequestException(
+        `Category with ID ${dto.categoryId} does not exist`,
+      );
+    }
+
     const eventDate = EventsService.buildEventDate(dto.eventDate);
     const eventTime = EventsService.buildEventTime(dto.eventTime);
 
@@ -128,11 +139,12 @@ export class EventsService {
         category_id: dto.categoryId,
         latitude: dto.latitude,
         longitude: dto.longitude,
+        location: dto.location,
         event_type: dto.eventType,
         event_date: eventDate,
         event_time: eventTime,
         status: Event_status.Pending,
-      },
+      } as unknown as Prisma.EventCreateInput,
     });
   }
 
@@ -160,13 +172,31 @@ export class EventsService {
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.categoryId !== undefined) {
+      // Validate category exists
+      const category = await this.prisma.category.findUnique({
+        where: { category_id: dto.categoryId },
+      });
+
+      if (!category) {
+        throw new BadRequestException(
+          `Category with ID ${dto.categoryId} does not exist`,
+        );
+      }
+
       data.Category = {
         connect: { category_id: dto.categoryId },
       };
       data.status = Event_status.Pending;
     }
-    if (dto.latitude !== undefined) data.latitude = dto.latitude;
-    if (dto.longitude !== undefined) data.longitude = dto.longitude;
+    if (dto.latitude !== undefined) {
+      (data as any).latitude = dto.latitude;
+    }
+    if (dto.longitude !== undefined) {
+      (data as any).longitude = dto.longitude;
+    }
+    if (dto.location !== undefined) {
+      (data as any).location = dto.location;
+    }
     if (dto.eventDate !== undefined) {
       data.event_date = EventsService.buildEventDate(dto.eventDate);
       data.status = Event_status.Pending;

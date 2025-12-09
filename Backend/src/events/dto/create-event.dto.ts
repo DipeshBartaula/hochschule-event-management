@@ -3,6 +3,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   MaxLength,
   Matches,
@@ -38,6 +39,15 @@ export class CreateEventDto {
   @IsNumber()
   @Type(() => Number)
   longitude!: number;
+
+  @ApiProperty({ 
+    example: 'Berlin, Germany', 
+    description: 'Location address or name'
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  location!: string;
 
   @ApiProperty({ example: 'Conference', description: 'Type of event' })
   @IsString()

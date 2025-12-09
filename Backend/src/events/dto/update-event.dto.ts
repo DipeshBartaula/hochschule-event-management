@@ -1,6 +1,7 @@
 import {
   IsDateString,
   IsInt,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -41,6 +42,16 @@ export class UpdateEventDto {
   @IsNumber()
   @Type(() => Number)
   longitude?: number;
+
+  @ApiPropertyOptional({ 
+    example: 'Berlin, Germany', 
+    description: 'Location address or name' 
+  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  location?: string;
 
   @ApiPropertyOptional({ example: '2025-02-01' })
   @IsOptional()

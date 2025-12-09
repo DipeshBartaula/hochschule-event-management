@@ -17,7 +17,7 @@ import { RolesGuard } from './roles.guard';
         const expiresIn =
           expiresInConfig && /^\d+$/.test(expiresInConfig)
             ? Number.parseInt(expiresInConfig, 10)
-            : 60;
+            : 3600;
 
         return {
           secret: process.env.JWT_SECRET ?? 'local-dev-secret',
