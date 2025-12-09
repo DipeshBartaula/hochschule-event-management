@@ -9,13 +9,19 @@ import { Socket } from 'socket.io';
 import { SendMessageDto } from './dto/send-message.dto';
 import { LoadMessagesDto } from './dto/load-messages.dto';
 
+// const allowedOrigins = process.env.CORS_ORIGINS
+//   ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
+//   : ['*'];
+
+const allowedOrigins = "*" // just for testing purpose
+
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: allowedOrigins,
+    credentials: true,
   },
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
-
   constructor(private chatService: ChatService) {}
 
   async handleConnection(client: Socket) {
@@ -50,13 +56,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('send_message')
-  async handleSendMessage(
-    client: Socket,
-    dto: SendMessageDto
-  ) {
+  async handleSendMessage(client: Socket, dto: SendMessageDto) {
     try {
-      console.log('Received message from sender:', dto.sender_id, 'with content:', dto);
-      const saveMessage = await this.chatService.saveMessage(dto);
+      console.log(
+        'Received message from sender:',
+        dto.sender_id,
+        'with content:',
+        dto,
+      );
+      const saveMessage = await this.chatService.saveMessage(
+        dto.chat_group_id,
+        dto.sender_id,
+        dto.content,
+      );
       console.log('Saved message:', saveMessage);
       client
         .to(`chat_group_${dto.chat_group_id}`)

@@ -3,9 +3,9 @@ import {
   Controller,
   Delete,
   Get,
-  Post,
+  HttpStatus,
   Param,
-  Query,
+  Post, Query,
   StreamableFile,
   Header,
   ParseIntPipe,
@@ -13,6 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
+import {JoinEventDto} from './dto/join-event.dto';
 import { AiService } from './ai.service';
 import type { Request } from 'express';
 import type { SafeUser } from '../users/users.service';
@@ -161,5 +162,25 @@ export class EventsController {
   @ApiParam({ name: 'eventId', type: Number })
   findOne(@Param('eventId', ParseIntPipe) eventId: number) {
     return this.eventsService.findOne(eventId);
+  }
+
+  @Post('join')
+  async joinevent(@Body() joinEventDto: JoinEventDto) {
+    try {
+      const result = await this.eventsService.joinevent(
+        joinEventDto.user_id,
+        joinEventDto.event_id,
+      );
+      return {
+        success: true,
+        message: 'Successfully joined the event',
+        data: result,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message,
+      }
+    }
   }
 }
