@@ -23,6 +23,11 @@ async function main() {
 
   console.log('Database cleaned.');
 
+  // Reset auto-increment counters to start from 1
+  await prisma.$executeRaw`ALTER TABLE Category AUTO_INCREMENT = 1`;
+  await prisma.$executeRaw`ALTER TABLE User AUTO_INCREMENT = 1`;
+  
+
   // 2. Create Categories
   const categoriesData = [
     { name: 'Technology' },
@@ -33,7 +38,9 @@ async function main() {
   ];
   
   await prisma.category.createMany({ data: categoriesData });
-  const categories = await prisma.category.findMany();
+  const categories = await prisma.category.findMany({
+    orderBy: { category_id: 'asc' },
+  });
   console.log(`Created ${categories.length} categories.`);
 
   // 3. Create Users (WITH DEFAULT PASSWORD)

@@ -114,6 +114,22 @@ export class EventsController {
     return this.eventsService.updateEvent(req.user!.user_id, eventId, dto);
   }
 
+  @Patch('owner/:eventId/resubmit')
+  @Roles(User_role.EventOwner)
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Event owner: resubmit a disapproved event for admin approval (without changes)',
+  })
+  @ApiParam({ name: 'eventId', type: Number })
+  resubmitEvent(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+  ) {
+    return this.eventsService.resubmitEvent(req.user!.user_id, eventId);
+  }
+
   @Delete('owner/:eventId')
   @Roles(User_role.EventOwner)
   @UseGuards(AuthGuard('jwt'), RolesGuard)

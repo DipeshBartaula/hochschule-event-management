@@ -165,9 +165,16 @@ export class EventsService {
   }
 
   async updateEvent(ownerId: number, eventId: number, dto: UpdateEventDto) {
-    await this.ensureOwnerEvent(ownerId, eventId);
+    const event = await this.ensureOwnerEvent(ownerId, eventId);
 
     const data: Prisma.EventUpdateInput = {};
+
+    // If event is Disapproved, any update will resubmit it for approval
+    const isDisapproved = event.status === Event_status.Disapproved;
+    if (isDisapproved) {
+      data.status = Event_status.Pending;
+      data.disapproval_reason = null; // Clear disapproval reason when resubmitting
+    }
 
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.description !== undefined) data.description = dto.description;
@@ -186,7 +193,10 @@ export class EventsService {
       data.Category = {
         connect: { category_id: dto.categoryId },
       };
-      data.status = Event_status.Pending;
+      // Set to Pending if not already set by disapproved check
+      if (!isDisapproved) {
+        data.status = Event_status.Pending;
+      }
     }
     if (dto.latitude !== undefined) {
       (data as any).latitude = dto.latitude;
@@ -199,11 +209,17 @@ export class EventsService {
     }
     if (dto.eventDate !== undefined) {
       data.event_date = EventsService.buildEventDate(dto.eventDate);
-      data.status = Event_status.Pending;
+      // Set to Pending if not already set by disapproved check
+      if (!isDisapproved) {
+        data.status = Event_status.Pending;
+      }
     }
     if (dto.eventTime !== undefined) {
       data.event_time = EventsService.buildEventTime(dto.eventTime);
-      data.status = Event_status.Pending;
+      // Set to Pending if not already set by disapproved check
+      if (!isDisapproved) {
+        data.status = Event_status.Pending;
+      }
     }
 
     return this.prisma.event.update({
@@ -220,6 +236,24 @@ export class EventsService {
     });
 
     return { success: true };
+  }
+
+  async resubmitEvent(ownerId: number, eventId: number) {
+    const event = await this.ensureOwnerEvent(ownerId, eventId);
+
+    if (event.status !== Event_status.Disapproved) {
+      throw new BadRequestException(
+        'Only disapproved events can be resubmitted for approval',
+      );
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data: {
+        status: Event_status.Pending,
+        disapproval_reason: null,
+      },
+    });
   }
 
   async listPendingEvents(query: AdminEventsQueryDto) {
