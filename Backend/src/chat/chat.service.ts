@@ -16,13 +16,23 @@ export class ChatService {
         'with content:',
         content,
       );
-      return await this.prisma.chatMessage.create({
+      const newMessage = await this.prisma.chatMessage.create({
         data: {
           chat_group_id: chat_group_id,
           sender_id: sender_id,
           content: content,
         },
       });
+      await this.prisma.chatGroupMember.updateMany({
+        where: {
+          chat_group_id: chat_group_id,
+          user_id: sender_id ,
+        },
+        data: {
+          last_read_message_id: newMessage.message_id
+        }
+      })
+      return newMessage;
     } catch (error) {
       console.error('Error saving message:', error);
       throw error;
@@ -38,9 +48,9 @@ export class ChatService {
       return await this.prisma.chatMessage.findMany({
         where: {
           chat_group_id: chat_group_id,
-          message_id: before_cursor ? { lt: before_cursor } : undefined,
+          message_id: { gt: before_cursor ?? 0 },
         },
-        orderBy: { message_id: 'desc' },
+        orderBy: { message_id: 'asc' },
         take: limit,
       });
     } catch (error) {

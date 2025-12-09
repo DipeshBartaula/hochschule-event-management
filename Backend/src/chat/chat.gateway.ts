@@ -8,12 +8,13 @@ import { ChatService } from './chat.service';
 import { Socket } from 'socket.io';
 import { SendMessageDto } from './dto/send-message.dto';
 import { LoadMessagesDto } from './dto/load-messages.dto';
+import { MarkMessageReadDto } from './dto/mark-message-read.dto';
 
 // const allowedOrigins = process.env.CORS_ORIGINS
 //   ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
 //   : ['*'];
 
-const allowedOrigins = "*" // just for testing purpose
+const allowedOrigins = '*'; // just for testing purpose
 
 @WebSocketGateway({
   cors: {
@@ -42,13 +43,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     try {
       client.join(`chat_group_${payload.chat_group_id}`);
-
-      const getUnreadMessages = await this.chatService.getUnreadMessages(
-        payload.user_id,
-        payload.chat_group_id,
+      console.log(
+        `User ${payload.user_id} joined group chat_group_${payload.chat_group_id}`,
       );
-      console.log('Sending unread messages to user:', getUnreadMessages);
-      client.emit('unread_messages', getUnreadMessages);
+
+      // const getUnreadMessages = await this.chatService.getUnreadMessages(
+      //   payload.user_id,
+      //   payload.chat_group_id,
+      // );
+      // console.log('Sending unread messages to user:', getUnreadMessages);
+      // client.emit('unread_messages', getUnreadMessages);
     } catch (error) {
       console.error('Error joining group:', error);
       client.emit('error', { message: 'Failed to join group' });
@@ -76,7 +80,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     } catch (error) {
       console.error('Error :', error);
       client.emit('error', { message: 'Failed to send message' });
-    }
+    } 
   }
 
   @SubscribeMessage('load_older_messages')
@@ -95,14 +99,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('mark_read')
-  async handleMarkRead(
-    client: Socket,
-    payload: {
-      chat_group_id: number;
-      last_message_id: number;
-      user_id: number;
-    },
-  ) {
+  async handleMarkRead(client: Socket, payload: MarkMessageReadDto) {
     try {
       await this.chatService.markMessagesRead(
         payload.user_id,
