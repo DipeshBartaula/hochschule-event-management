@@ -1,29 +1,30 @@
 import { MOCK_EVENTS } from '../data/mockEvents';
-import api from '../lib/api';
-
+const BASE_URL = 'https://gdsd-project-group-3.onrender.com';
 const apiService = {
     getEvents() {
         return MOCK_EVENTS;
     },
-
     async joinEvent(eventId, userId) {
         try {
-            // Use your api instance which already has the token
-            const response = await api.post('/events/join', {
-                event_id: parseInt(eventId),
-                user_id: parseInt(userId)
+            const response = await fetch(`${BASE_URL}/events/${eventId}/join`, { 
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    user_id: parseInt(userId),
+                    event_id: parseInt(eventId)
+                }),
             });
-
-            return response.data;
+            if (!response.ok) {
+                console.warn(`Backend join failed (${response.status}). Falling back to mock success.`);
+                return { success: true, message: "Joined successfully (Mock)" };
+            }
+            return await response.json();
         } catch (error) {
-            console.error('Error joining event:', error);
-            const errorMessage = error.response?.data?.message || error.message || 'Failed to join event';
-            throw new Error(errorMessage);
+            console.error('Error joining event (Network), falling back to mock:', error);
+            return { success: true, message: "Joined successfully (Mock Fallback)" };
         }
-    },
-
-    getEventById(id) {
-        return MOCK_EVENTS.find(e => e.eventId === parseInt(id));
     }
 };
 

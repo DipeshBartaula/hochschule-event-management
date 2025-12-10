@@ -1,225 +1,153 @@
-# Updated API Requirements
+# API Requirements (Live Backend)
 
-This document consolidates all backend API endpoints required to support the EventCraft frontend application, including Landing Page, Dashboards, and Event Details features.
+This document outlines the **actual** API endpoints and schemas provided by the live backend at `https://gdsd-project-group-3.onrender.com`. The frontend **must** be updated to match these specifications.
 
-## 1. Landing Page & Event Discovery
+## 1. Authentication
 
-### Banner Events
-**Endpoint:** `GET /home/banner_events`
-*   **Description:** Fetches the featured event to be displayed in the main hero banner.
-*   **Response Structure:**
-    ```json
-    [
-      {
-        "eventId": 6,
-        "eventName": "Tech Summit 2024",
-        "shortDescription": "The most significant technology conference...",
-        "eventThumbnail": "https://...",
-        "eventDate": "2024-11-15 T00:00:00.000Z",
-        "eventTime": "1970-01-01 T09:00:00.000Z"
-      }
-    ]
-    ```
-
-### Categories
-**Endpoint:** `GET /home/categories`
-*   **Description:** Fetches the list of event categories.
-*   **Response Structure:**
-    ```json
-    [
-      { "categoryId": 14, "categoryName": "Art" },
-      { "categoryId": 13, "categoryName": "Business" },
-      { "categoryId": 12, "categoryName": "Sports" }
-    ]
-    ```
-
-### Upcoming / Latest Events
-**Endpoint:** `GET /home/upcoming-events`
-*   **Description:** Fetches a limited list of highlighted upcoming events.
-*   **Response Structure:**
-    ```json
-    [
-      {
-        "eventId": 8,
-        "eventName": "Modern Art Exhibition",
-        "eventThumbnail": "https://...",
-        "eventDate": "2026-03-10T00:00:00.000Z",
-        "location": "Munich Art Gallery",
-        "organizerName": "Alice Organizer"
-      }
-    ]
-    ```
-
-### Global Event Search
-**Endpoint:** `GET /events`
-*   **Description:** Main endpoint for finding events on the landing page.
-*   **Query Parameters:**
-    *   `search`: (Optional) Text search for name/category.
-    *   `filter`: (Optional) `Popular`, `Upcoming`, `Today`, `This Weekend`.
-    *   `date`: (Optional) Specific date.
-    *   `category`, `location`, `minPrice`, `maxPrice`, `type`, `startDate`, `endDate`.
-*   **Response Structure:**
-    ```json
-    [
-      {
-        "eventId": 1,
-        "eventName": "Fulda Campus Festival",
-        "category": "Social",
-        "eventDate": "2025-10-15",
-        "location": "Campus Garden",
-        "priceValue": 0,
-        "eventType": "In-Person",
-        "description": "...",
-        "eventThumbnail": "https://..."
-      }
-    ]
-    ```
-
----
-
-## 2. Event Details & Actions
-
-### Get Event Details
-**Endpoint:** `GET /events/{id}`
-*   **Description:** Fetches complete details for a specific event.
-*   **Response Structure:**
+### Login
+**Endpoint:** `POST /auth/login`
+*   **Request Body:**
     ```json
     {
-      "eventId": 101,
-      "eventName": "Tech Summit 2024",
-      "organizerName": "Tech World Inc.",
-      "eventDate": "2024-12-25T09:00:00Z",
-      "location": "Convention Center, Fulda",
-      "description": "Full description...",
-      "eventThumbnail": "https://...",
-      "coordinates": [50.552, 9.675],
-      "price": "Free",
-      "category": "Technology",
-      "capacity": 500,
-      "registeredCount": 450
+      "email": "admin@hs-fulda.de",
+      "password": "Password123!"
     }
     ```
 
-### Join Event
-**Endpoint:** `POST /events/{id}/join`
-*   **Description:** Registers the logged-in user for an event.
-*   **Response:** `{ "success": true, "message": "Registered", "bookingId": 123 }`
+### Sign Up
+**Endpoint:** `POST /auth/signin`
+*   **Request Body:** (Schema is empty in spec, likely same as login + name?)
+    ```json
+    {}
+    ```
+
+### Get Profile
+**Endpoint:** `GET /auth/me`
+*   **Description:** Get current profile for authenticated user.
+*   **Security:** Bearer Token.
 
 ---
 
-## 3. Organizer Dashboard
+## 2. Events (Public)
 
-### Dashboard Overview
-**Endpoint:** `GET /organizer/overview`
-*   **Description:** Summary stats for the organizer.
-*   **Response:** `{ "totalEvents": 12, "upcomingEventsCount": 3, "recentActivity": [...] }`
+### List Approved Events
+**Endpoint:** `GET /events`
+*   **Description:** Public endpoint to list approved events.
 
-### My Events (Organizer)
-**Endpoint:** `GET /organizer/events`
-*   **Description:** List events created by this organizer.
+### Search Events
+**Endpoint:** `GET /events/search`
 *   **Query Parameters:**
-    *   `search`: (Optional) Search by event name.
-    *   `status`: (Optional) Filter by `Approved`, `Pending`, `Rejected`.
-*   **Response Structure:**
-    ```json
-    [
-      {
-        "eventId": 101,
-        "eventName": "Tech Talk",
-        "status": "Pending",
-        "registeredCount": 45
-      }
-    ]
-    ```
+    *   `q`: (Required) Search query string.
+    *   `limit`: (Required) Number of results.
+    *   `offset`: (Required) Pagination offset.
+
+### Get Single Event
+**Endpoint:** `GET /events/{eventId}`
+
+### Join Event
+**Endpoint:** `POST /events/join`
+*   **Request Body:** `JoinEventDto` (Live spec shows empty object, verify with backend team).
+
+---
+
+## 3. Organizer / Owner Actions
+
+### List My Events
+**Endpoint:** `GET /events/owner`
+*   **Description:** List events owned by the authenticated user.
+*   **Query Parameters:**
+    *   `page`: (Default: 1)
+    *   `pageSize`: (Default: 10)
+    *   `search`: Search term (title/category).
+    *   `status`: `Pending`, `Approved`, `Disapproved`, `Ended`, `Cancelled`.
+    *   `eventId`: Filter by ID.
+    *   `categoryId`: Filter by category.
 
 ### Create Event
-**Endpoint:** `POST /organizer/events`
-*   **Description:** Create a new event.
-*   **Request Body:** Event details JSON.
+**Endpoint:** `POST /events/owner`
+*   **Request Body:** `CreateEventDto`
+    ```json
+    {
+      "title": "Tech Summit 2024",
+      "description": "The biggest tech conference...",
+      "categoryId": 1,
+      "latitude": 52.52,
+      "longitude": 13.405,
+      "location": "Berlin, Germany",
+      "eventType": "Conference",
+      "eventDate": "2025-01-20",
+      "eventTime": "09:00"
+    }
+    ```
+*   **Note:** The backend expects `categoryId` (number), not `category` (string). It expects `title`, not `eventName`.
 
-### Analytics
-**Endpoint:** `GET /organizer/analytics`
-*   **Description:** Detailed analytics data (views, ticket sales).
+### Update Event
+**Endpoint:** `PATCH /events/owner/{eventId}`
+*   **Request Body:** `UpdateEventDto`
+    ```json
+    {
+      "title": "Updated Title",
+      "description": "Updated description",
+      "categoryId": 2,
+      "latitude": 52.52,
+      "longitude": 13.405,
+      "location": "Berlin",
+      "eventDate": "2025-02-01",
+      "eventTime": "13:30"
+    }
+    ```
+
+### Delete Event
+**Endpoint:** `DELETE /events/owner/{eventId}`
+
+### Resubmit Event
+**Endpoint:** `PATCH /events/owner/{eventId}/resubmit`
+*   **Description:** Resubmit a disapproved event for admin approval.
 
 ---
 
-## 4. User Dashboard
+## 4. Admin Actions
 
-### My Registered Events
-**Endpoint:** `GET /user/my-events`
-*   **Description:** Events the user is attending.
+### List Pending Events
+**Endpoint:** `GET /events/admin/pending`
 *   **Query Parameters:**
-    *   `filter`: `Upcoming` or `Past`.
-    *   `search`: (Optional) Search by event name.
-*   **Response Structure:**
+    *   `page`: (Default: 1)
+    *   `pageSize`: (Default: 10)
+
+### Approve Event
+**Endpoint:** `PATCH /events/admin/{eventId}/approve`
+
+### Disapprove Event
+**Endpoint:** `PATCH /events/admin/{eventId}/disapprove`
+*   **Request Body:**
     ```json
-    [
-      {
-        "eventId": 101,
-        "eventName": "Tech Talk",
-        "status": "Confirmed"
-      }
-    ]
+    {
+      "reason": "Venue conflicts with another booking..."
+    }
     ```
-
-### Event Chats
-**Endpoint:** `GET /user/chats`
-*   **Description:** List of available chat rooms.
-
-**Endpoint:** `GET /user/chats/{eventId}/messages`
-*   **Description:** Message history for a chat.
-
-### User Profile
-**Endpoint:** `GET /user/profile`
-*   **Description:** Current user info.
 
 ---
 
-## 5. Admin Dashboard
+## 5. Home / Discovery
 
-### Managed Events
-**Endpoint:** `GET /admin/events`
-*   **Description:** Get events for admin review.
-*   **Query Parameters:**
-    *   `status`: (Required) `Pending`, `Approved`, or `Rejected`.
-    *   `search`: (Optional) Search by name/organizer.
-*   **Response Structure:**
-    ```json
-    [
-      { 
-        "id": 1, 
-        "name": "Event Name", 
-        "status": "Pending", 
-        "organizer": "Org Name" 
-      }
-    ]
-    ```
+### Banner Events
+**Endpoint:** `GET /home/banner-events`
 
-### Event Actions
-**Endpoint:** `PATCH /admin/events/{eventId}/status`
-*   **Description:** Approve or Reject an event.
-*   **Request Body:** `{ "status": "Approved" }` or `{ "status": "Rejected", "rejectionReason": "..." }`
+### Categories
+**Endpoint:** `GET /home/categories`
 
-### User Management
-**Endpoint:** `GET /admin/users`
-*   **Description:** List all users.
-*   **Query Parameters:**
-    *   `role`: `Organizer`, `User`, `Admin`.
-    *   `status`: `Active`, `Blocked`.
-    *   `search`: (Optional) Search by name/email.
-*   **Response Structure:**
-    ```json
-    [
-      { 
-        "id": 1, 
-        "name": "User Name", 
-        "role": "Organizer", 
-        "status": "Active" 
-      }
-    ]
-    ```
+### Upcoming Events
+**Endpoint:** `GET /home/upcoming-events`
 
-### User Actions
-**Endpoint:** `PATCH /admin/users/{userId}/status`
-*   **Description:** Block/Unblock user.
-*   **Request Body:** `{ "status": "Blocked" }`
+---
+
+## 6. Chat
+
+### Chat with Owner
+**Endpoint:** `POST /chat/chatWithOwner`
+
+### Private Chat
+**Endpoint:** `POST /chat/private`
+
+### Get Inbox
+**Endpoint:** `GET /chat/inbox/{user_id}`

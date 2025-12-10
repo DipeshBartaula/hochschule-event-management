@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import Logo from "../assets/logo-new.png";
 import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
-export default function Navbar({ setSearchQuery, showBrand = true }) {
+export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = true }) {
     const [open, setOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false); // user dropdown
     const menuRef = useRef(null);
@@ -50,6 +50,11 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
         navigate("/login", { replace: true });
         }
     };
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && onSearchSubmit) {
+            onSearchSubmit();
+        }
+    };
     return (
         <nav className="w-full border-b border-gray-300 flex justify-center bg-white">
             <div className="flex max-w-6xl w-[100%] items-center justify-between px-4 py-3 md:py-4">
@@ -86,6 +91,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                             placeholder="Search events..."
                             className="w-full rounded-full border border-gray-400 py-2 pl-10 pr-4 text-sm outline-none focus:border-black"
                             onChange={handleSearchChange}
+                            onKeyDown={handleKeyDown}
                         />
                     </div>
                 </div>
@@ -167,6 +173,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                                 placeholder="Search events..."
                                 className="w-full rounded-full border border-gray-400 py-2 pl-10 pr-4 text-sm outline-none focus:border-black"
                                 onChange={handleSearchChange}
+                                onKeyDown={handleKeyDown}
                             />
                         </div>
                     </div>

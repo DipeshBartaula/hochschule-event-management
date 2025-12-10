@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import apiService from '../services/api';
 import { FaFutbol, FaPalette, FaBriefcase, FaUsers, FaTools, FaStore, FaCalendarAlt, FaMapMarkerAlt, FaSearch } from 'react-icons/fa';
 const fallbackCategories = [
     { name: 'Sports', icon: <FaFutbol />, id: 'sports' },
@@ -31,9 +32,7 @@ const CategorySection = ({
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await fetch('http://localhost:8080/home/categories');
-                if (!response.ok) throw new Error('Failed to fetch categories');
-                const data = await response.json();
+                const data = await apiService.getCategories();
                 if (data && data.length > 0) {
                     const mappedCategories = data.map(cat => ({
                         id: cat.categoryId,

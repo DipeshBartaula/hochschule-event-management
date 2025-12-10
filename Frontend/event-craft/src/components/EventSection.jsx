@@ -16,7 +16,10 @@ const EventSection = ({
     advancedFilters,
     setAdvancedFilters
 }) => {
-    const { events } = useEvents();
+    const { events, loading } = useEvents();
+    if (loading) {
+        return <div className="text-center py-10">Loading events...</div>;
+    }
     const [internalActiveFilter, setInternalActiveFilter] = useState('All');
     const effectiveActiveFilter = setActiveFilter ? activeFilter : internalActiveFilter;
     const [currentIndex, setCurrentIndex] = useState(0);

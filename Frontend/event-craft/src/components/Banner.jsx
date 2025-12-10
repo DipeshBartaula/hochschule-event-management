@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import apiService from '../services/api';
 import BannerImage from '../assets/banner.jpg'
 export default function Banner({ onDiscoverEvents }) {
   const [bannerEvent, setBannerEvent] = useState(null);
@@ -6,14 +7,13 @@ export default function Banner({ onDiscoverEvents }) {
   useEffect(() => {
     const fetchBannerData = async () => {
       try {
-        const response = await fetch('http://localhost:8080/home/banner_events');
-        if (!response.ok) throw new Error('Network response was not ok');
-        const data = await response.json();
+        setLoading(true);
+        const data = await apiService.getBannerEvents();
         if (data && data.length > 0) {
           setBannerEvent(data[0]);
         }
       } catch (error) {
-        console.log("Using default banner (Backend might be offline):", error);
+        console.log("Using default banner (Backend might be offline or empty):", error);
       } finally {
         setLoading(false);
       }

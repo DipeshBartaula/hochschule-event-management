@@ -14,6 +14,7 @@ import TicketVerifier from '../components/dashboard/OrganizerTicketVerifier';
 import InboxView from '../features/chat/components/InboxView';
 import ChatView from '../features/chat/components/ChatView';
 
+import { FaQrcode } from 'react-icons/fa';
 const OrganizerDashboard = () => {
     const location = useLocation();
     const { user } = useAuth();
@@ -57,9 +58,7 @@ const OrganizerDashboard = () => {
     };
 
     const handleDeleteEvent = (eventId) => {
-        if (window.confirm("Are you sure you want to delete this event?")) {
-            deleteEvent(eventId);
-        }
+        deleteEvent(eventId);
     };
 
     const handleMenuClick = (viewId) => {
@@ -83,7 +82,6 @@ const OrganizerDashboard = () => {
         event.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         event.category.toLowerCase().includes(searchTerm.toLowerCase())
     );
-
     const renderContent = () => {
         switch (activeView) {
             case 'dashboard':
