@@ -13,14 +13,50 @@ const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const event = apiService.getEventById(id);
-    const [activeView, setActiveView] = useState("home");
+    const [activeView, setActiveView] = useState("event-details");
     const [chatLoading, setChatLoading] = useState(false);
     const { user } = useAuth();
 
-    // Get sidebar items from centralized config based on user role
     const sidebarItems = getSidebarItems(user);
 
-    // Handler for chatting with event owner
+    // Handle sidebar navigation - navigate to appropriate dashboard
+    const handleSidebarNavigation = (viewId) => {
+        console.log('Navigating to:', viewId, 'User role:', user?.role);
+        
+        // If item has a path (like home, login, signup), navigate directly
+        const item = sidebarItems.find(i => i.id === viewId);
+        if (item?.path) {
+            navigate(item.path);
+            return;
+        }
+
+        // Otherwise, navigate to appropriate dashboard with the view
+        if (!user) {
+            navigate('/');
+            return;
+        }
+
+        const userRole = user.role;
+
+        switch (userRole) {
+            case 'Admin':
+                navigate('/admin-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            case 'EventOwner':
+                navigate('/organizer-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            case 'Participant':
+                navigate('/user-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            default:
+                navigate('/');
+                break;
+        }
+    };
+
     const handleChatWithOwner = async () => {
         if (!user) {
             alert('Please login to chat with the event owner');
@@ -56,13 +92,16 @@ const EventDetails = () => {
 
             console.log('Chat group created successfully:', chatGroup);
 
-            navigate(`/chat/${chatGroup.chat_group_id}`, {
+            // Navigate to user dashboard with chat data
+            navigate('/user-dashboard', {
                 state: {
-                    chatType: 'private',
-                    chatGroupId: chatGroup.chat_group_id,
-                    eventId: eventId,
-                    recipientName: event.organizerName || 'Event Owner',
-                    eventName: event.eventName,
+                    activeView: 'private-chat',
+                    chatData: {
+                        chatGroupId: chatGroup.chat_group_id,
+                        chatType: 'private',
+                        recipientName: event.organizerName || 'Event Owner',
+                        eventName: event.eventName,
+                    }
                 },
             });
         } catch (error) {
@@ -74,14 +113,26 @@ const EventDetails = () => {
     };
 
     if (!event) {
-        return <div className="flex items-center justify-center h-screen">Event not found</div>;
+        return (
+            <div className="flex items-center justify-center h-screen">
+                <div className="text-center">
+                    <h2 className="text-2xl font-semibold text-gray-900 mb-2">Event not found</h2>
+                    <button 
+                        onClick={() => navigate('/')}
+                        className="text-green-600 hover:text-green-700 underline"
+                    >
+                        Go back to home
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     return (
         <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
             <Sidebar
                 activeView={activeView}
-                setActiveView={setActiveView}
+                setActiveView={handleSidebarNavigation}
                 menuItems={sidebarItems}
             />
 
@@ -102,26 +153,28 @@ const EventDetails = () => {
                             </div>
 
                             <div className="md:w-1/2 relative pt-2">
-                                {/* Chat icon button */}
-                                <div className="absolute top-0 right-0">
-                                    <button
-                                        onClick={handleChatWithOwner}
-                                        disabled={chatLoading}
-                                        className={`transition-all duration-200${
-                                            chatLoading
-                                                ? ' opacity-50 cursor-not-allowed'
-                                                : ' hover:opacity-70 cursor-pointer'
-                                        }`}
-                                        aria-label="Chat with event owner"
-                                        title="Chat with event owner"
-                                    >
-                                        {chatLoading ? (
-                                            <div className="animate-spin h-7 w-7 border-2 border-black border-t-transparent rounded-full"></div>
-                                        ) : (
-                                            <FaComments size={28} className="text-black" />
-                                        )}
-                                    </button>
-                                </div>
+                                {/* Chat icon button - only for logged in users */}
+                                {user && (
+                                    <div className="absolute top-0 right-0">
+                                        <button
+                                            onClick={handleChatWithOwner}
+                                            disabled={chatLoading}
+                                            className={`transition-all duration-200 ${
+                                                chatLoading
+                                                    ? 'opacity-50 cursor-not-allowed'
+                                                    : 'hover:opacity-70 cursor-pointer'
+                                            }`}
+                                            aria-label="Chat with event owner"
+                                            title="Chat with event owner"
+                                        >
+                                            {chatLoading ? (
+                                                <div className="animate-spin h-7 w-7 border-2 border-black border-t-transparent rounded-full"></div>
+                                            ) : (
+                                                <FaComments size={28} className="text-black" />
+                                            )}
+                                        </button>
+                                    </div>
+                                )}
 
                                 <h2 className="text-4xl font-light text-gray-900 mb-2">{event.eventName}</h2>
                                 <div className="mb-4">

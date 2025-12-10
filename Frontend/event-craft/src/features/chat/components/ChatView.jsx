@@ -16,8 +16,8 @@ const ChatView = ({ user, chatData, onBack }) => {
     chatService.connect();
 
     chatService.joinGroup({
-        userId: user.user_id,
-        groupId: parseInt(chatGroupId),
+      userId: user.user_id,
+      groupId: parseInt(chatGroupId),
     });
 
     chatService.load_older_messages({
@@ -26,7 +26,6 @@ const ChatView = ({ user, chatData, onBack }) => {
       limit: 50,
     });
 
-    // handle incoming messages
     const handleNewMessage = (message) => {
       console.log("New message received from socket:", message);
 
@@ -38,7 +37,6 @@ const ChatView = ({ user, chatData, onBack }) => {
         });
       }
 
-      // Check if message already exists (to avoid duplicates from optimistic update)
       setMessages((prev) => {
         const exists = prev.some(
           (msg) =>
@@ -47,7 +45,6 @@ const ChatView = ({ user, chatData, onBack }) => {
         );
 
         if (exists) {
-          // Update the temporary message with real data
           return prev.map((msg) =>
             msg.tempId === message.tempId ? { ...message, sent: true } : msg
           );
@@ -57,14 +54,13 @@ const ChatView = ({ user, chatData, onBack }) => {
       });
     };
 
-    // handle unread messages
     const handleUnreadMessages = (unreadMessages) => {
       console.log("Unread messages received:", unreadMessages);
       setMessages(unreadMessages.map((msg) => ({ ...msg, sent: true })));
       if (unreadMessages.length > 0) {
         chatService.markRead({
           groupId: parseInt(chatGroupId),
-          lastMessageId: unreadMessages[unreadMessages.length-1]?.message_id,
+          lastMessageId: unreadMessages[unreadMessages.length - 1]?.message_id,
           userId: user.user_id,
         });
       }
@@ -96,22 +92,18 @@ const ChatView = ({ user, chatData, onBack }) => {
     const tempId = `temp_${Date.now()}_${Math.random()}`;
     const messageContent = newMessage.trim();
 
-    // Optimistic update - Add message immediately to UI
     const optimisticMessage = {
       tempId: tempId,
-      message_id: tempId, // Temporary ID
+      message_id: tempId,
       content: messageContent,
       sender_id: user.user_id,
       chat_group_id: parseInt(chatGroupId),
       timestamp: new Date().toISOString(),
       created_at: new Date().toISOString(),
-      sent: false, // Mark as not confirmed yet
+      sent: false,
     };
 
-    // Add to messages immediately
     setMessages((prev) => [...prev, optimisticMessage]);
-
-    // Clear input
     setNewMessage("");
 
     chatService.sendMessage({
@@ -119,8 +111,6 @@ const ChatView = ({ user, chatData, onBack }) => {
       content: messageContent,
       senderId: user.user_id,
     });
-
-    setNewMessage("");
   };
 
   const formatTime = (timestamp) => {
@@ -148,9 +138,9 @@ const ChatView = ({ user, chatData, onBack }) => {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
       {/* Chat Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0 rounded-t-lg">
         <div className="flex items-center gap-4">
           <button
             onClick={goBackToInbox}
@@ -169,8 +159,8 @@ const ChatView = ({ user, chatData, onBack }) => {
         </div>
       </div>
 
-      {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50">
+      {/* Messages Container - This is where the scroll should be */}
+      <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
@@ -220,8 +210,8 @@ const ChatView = ({ user, chatData, onBack }) => {
         )}
       </div>
 
-      {/* Message Input */}
-      <div className="bg-white border-t border-gray-200 px-6 py-4">
+      {/* Message Input - Fixed at bottom */}
+      <div className="bg-white border-t border-gray-200 px-6 py-4 flex-shrink-0 rounded-b-lg">
         <form onSubmit={handleSendMessage} className="flex gap-2">
           <input
             type="text"

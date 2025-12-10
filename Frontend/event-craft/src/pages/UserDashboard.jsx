@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaCoffee, FaUserFriends } from "react-icons/fa";
 import { getSidebarItems } from "../config/sidebarConfig";
 import EventChatView from "../features/events/components/EventChatView";
@@ -8,15 +8,32 @@ import { useAuth } from "../context/AuthProvider";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
-
+import { useLocation } from "react-router-dom";
 
 const UserDashboard = () => {
-    const [activeView, setActiveView] = useState("my-events");
-    const [activeChatData, setActiveChatData] = useState(null);
-    const [selectedEvent, setSelectedEvent] = useState(null);
+    const location = useLocation();
     const { user } = useAuth();
+    
+    // Get initial state from navigation or default
+    const [activeView, setActiveView] = useState(
+        location.state?.activeView || "my-events"
+    );
+    const [activeChatData, setActiveChatData] = useState(
+        location.state?.chatData || null
+    );
+    const [selectedEvent, setSelectedEvent] = useState(null);
 
     const userMenuItems = getSidebarItems(user);
+
+    // Update state when navigating from other pages (like EventDetails)
+    useEffect(() => {
+        if (location.state?.activeView) {
+            setActiveView(location.state.activeView);
+        }
+        if (location.state?.chatData) {
+            setActiveChatData(location.state.chatData);
+        }
+    }, [location.state]);
 
     const handleOpenPrivateChat = (chatData) => {
         setActiveChatData(chatData);
@@ -108,7 +125,7 @@ const UserDashboard = () => {
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
                 <DashboardHeader user={user} />
                 <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-5xl mx-auto">{renderContent()}</div>
+                    <div className="max-w-5xl mx-auto h-full">{renderContent()}</div>
                 </div>
             </main>
         </div>

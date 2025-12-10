@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaPlusCircle, FaHome, FaCalendarAlt, FaChartBar, FaComments, FaSearch } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
 import Sidebar from '../components/dashboard/Sidebar';
@@ -13,15 +13,26 @@ import { path } from 'framer-motion/client';
 import { getSidebarItems } from '../config/sidebarConfig';
 import InboxView from '../features/chat/components/InboxView';
 import ChatView from '../features/chat/components/ChatView';
+import { useLocation } from 'react-router-dom';
 
 const OrganizerDashboard = () => {
-    const [activeView, setActiveView] = useState('dashboard');
+    const location = useLocation();
+    const { user } = useAuth();
+    
+    const [activeView, setActiveView] = useState(
+        location.state?.activeView || 'dashboard'
+    );
     const [activeChatData, setActiveChatData] = useState(null);
     const { events, addEvent } = useEvents();
-    const { user } = useAuth()
 
-    // sidebar menu items based on user role
     const organizerMenuItems = getSidebarItems(user);
+
+    // Update state when navigating from other pages
+    useEffect(() => {
+        if (location.state?.activeView) {
+            setActiveView(location.state.activeView);
+        }
+    }, [location.state]);
 
     const handleCreateEvent = (formData) => {
         const newEvent = {
@@ -32,7 +43,7 @@ const OrganizerDashboard = () => {
             price: formData.price || 'Free',
         };
         addEvent(newEvent);
-
+        setActiveView('my-events');
     };
 
     const handleOpenChat = (chatData) => {
@@ -45,7 +56,6 @@ const OrganizerDashboard = () => {
         setActiveView("inbox");
     };
 
-    // render content based on active view
     const renderContent = () => {
         switch (activeView) {
             case 'dashboard':
@@ -76,12 +86,12 @@ const OrganizerDashboard = () => {
     };
 
     return (
-        <div className="flex h-full bg-gray-50 font-sans text-gray-900">
+        <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
             <Sidebar activeView={activeView} setActiveView={setActiveView} menuItems={organizerMenuItems} />
-            <main className="flex-1 flex flex-col h-full overflow-hidden">
+            <main className="flex-1 flex flex-col h-screen overflow-hidden">
                 <DashboardHeader user={user} />
                 <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-7xl mx-auto">
+                    <div className="max-w-7xl mx-auto h-full">
                         {renderContent()}
                     </div>
                 </div>
