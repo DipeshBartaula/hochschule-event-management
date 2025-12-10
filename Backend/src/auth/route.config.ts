@@ -26,6 +26,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/home/banner-events', method: 'get', public: true },
   { path: '/home/categories', method: 'get', public: true },
   { path: '/home/upcoming-events', method: 'get', public: true },
+  { path: '/filter/options', method: 'get', public: true },
+  { path: '/filter/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'get', public: true },
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },

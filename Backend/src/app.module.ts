@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { HomeModule } from './home/home.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RouteRolesGuard } from './auth/route-roles.guard';
+import { FilterModule } from './filter/filter.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { RouteRolesGuard } from './auth/route-roles.guard';
     ChatModule,
     AuthModule,
     HomeModule,
+    FilterModule
   ],
   controllers: [AppController],
   providers: [
@@ -35,4 +37,4 @@ import { RouteRolesGuard } from './auth/route-roles.guard';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }
