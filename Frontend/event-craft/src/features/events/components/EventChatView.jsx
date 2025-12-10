@@ -20,7 +20,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
         const initChat = async () => {
             try {
                 console.log('Initializing chat for event:', eventId, 'user:', user.user_id);
-                
+
                 // Connect to socket
                 chatService.connect();
 
@@ -46,21 +46,21 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 const handleNewMessage = (message) => {
                     console.log('New message received:', message);
                     clearTimeout(loadingTimeout);
-                    
+
                     setMessages((prev) => {
-                        const exists = prev.some(msg => 
-                            (msg.tempId && msg.tempId === message.tempId) || 
+                        const exists = prev.some(msg =>
+                            (msg.tempId && msg.tempId === message.tempId) ||
                             (msg.message_id && msg.message_id === message.message_id)
                         );
-                        
+
                         if (exists) {
-                            return prev.map(msg => 
-                                msg.tempId === message.tempId 
-                                    ? { ...message, sent: true } 
+                            return prev.map(msg =>
+                                msg.tempId === message.tempId
+                                    ? { ...message, sent: true }
                                     : msg
                             );
                         }
-                        
+
                         return [...prev, { ...message, sent: true }];
                     });
                     setLoading(false);
@@ -69,7 +69,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 const handleUnreadMessages = (unreadMessages) => {
                     console.log('Unread messages received:', unreadMessages);
                     clearTimeout(loadingTimeout);
-                    
+
                     if (Array.isArray(unreadMessages)) {
                         setMessages(unreadMessages.map(msg => ({ ...msg, sent: true })));
                     } else {
@@ -115,7 +115,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
 
     const handleSendMessage = (e) => {
         e.preventDefault();
-        
+
         if (!newMessage.trim()) return;
 
         const tempId = `temp_${Date.now()}_${Math.random()}`;
@@ -149,10 +149,10 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
             if (!timestamp) return '';
             const date = new Date(timestamp);
             if (isNaN(date.getTime())) return '';
-            
+
             const hours = date.getHours().toString().padStart(2, '0');
             const minutes = date.getMinutes().toString().padStart(2, '0');
-            
+
             return `${hours}:${minutes}`;
         } catch (error) {
             return '';
@@ -180,7 +180,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
             </div>
 
             {/* Messages Container */}
-            <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
+            {/* <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
                         <div className="text-center">
@@ -235,6 +235,79 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                                                     <span className={`text-xs ${
                                                         isOwnMessage ? 'text-green-100' : 'text-gray-500'
                                                     }`}>
+                                                        {formatTime(messageTime)}
+                                                    </span>
+                                                )}
+                                                {isOwnMessage && !msg.sent && (
+                                                    <span className="text-xs text-green-100">⏳</span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                        <div ref={messagesEndRef} />
+                    </div>
+                )}
+            </div> */}
+            <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
+                {loading ? (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="text-center">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-2"></div>
+                            <p className="text-sm text-gray-500">Loading messages...</p>
+                        </div>
+                    </div>
+                ) : error ? (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="text-center">
+                            <p className="text-red-600 mb-2">Error loading chat</p>
+                            <p className="text-sm text-gray-500">{error}</p>
+                            <button
+                                onClick={() => window.location.reload()}
+                                className="mt-4 px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="flex items-center justify-center h-full">
+                        <p className="text-gray-500">No messages yet. Start the conversation!</p>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {messages.map((msg, index) => {
+                            const isOwnMessage = msg.sender_id === user.user_id;
+                            const messageTime = msg.timestamp || msg.created_at;
+
+                            // Show sender name for group chats
+                            const prevMsg = index > 0 ? messages[index - 1] : null;
+                            const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
+
+                            return (
+                                <div
+                                    key={msg.message_id || msg.tempId}
+                                    className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
+                                >
+                                    <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
+                                        {showSenderName && (
+                                            <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">
+                                                {msg.sender_name || 'Unknown User'}
+                                            </span>
+                                        )}
+                                        <div
+                                            className={`px-4 py-2 rounded-lg shadow-sm ${isOwnMessage
+                                                    ? 'bg-green-500 text-white'
+                                                    : 'bg-white text-gray-900 border border-gray-200'
+                                                }`}
+                                        >
+                                            <p className="text-sm break-words">{msg.content}</p>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                {messageTime && formatTime(messageTime) && (
+                                                    <span className={`text-xs ${isOwnMessage ? 'text-green-100' : 'text-gray-500'
+                                                        }`}>
                                                         {formatTime(messageTime)}
                                                     </span>
                                                 )}

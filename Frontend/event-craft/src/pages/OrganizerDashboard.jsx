@@ -28,7 +28,6 @@ const OrganizerDashboard = () => {
 
     const organizerMenuItems = getSidebarItems(user);
 
-    // Update state when navigating from other pages
     useEffect(() => {
         if (location.state?.activeView) {
             setActiveView(location.state.activeView);
@@ -37,11 +36,9 @@ const OrganizerDashboard = () => {
 
     const handleCreateEvent = (formData) => {
         if (editingEvent) {
-            // Update existing event
             updateEvent({ ...editingEvent, ...formData });
             setEditingEvent(null);
         } else {
-            // Create new event
             const newEvent = {
                 eventName: formData.eventName,
                 category: formData.category,
@@ -82,7 +79,6 @@ const OrganizerDashboard = () => {
         setActiveView("inbox");
     };
 
-    // Filter events based on search term
     const filteredEvents = events.filter(event =>
         event.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         event.category.toLowerCase().includes(searchTerm.toLowerCase())
@@ -145,19 +141,25 @@ const OrganizerDashboard = () => {
 
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
+            {/* Sidebar - Fixed */}
             <Sidebar 
                 activeView={activeView} 
                 setActiveView={handleMenuClick} 
                 menuItems={organizerMenuItems} 
             />
-            <main className="flex-1 flex flex-col h-screen overflow-hidden">
+
+            {/* Main Content Area */}
+            <main className="flex-1 flex flex-col h-full overflow-hidden">
+                {/* Header - Fixed at top */}
                 <DashboardHeader 
                     user={user} 
                     searchTerm={searchTerm} 
                     onSearchChange={setSearchTerm} 
                 />
-                <div className="flex-1 overflow-hidden p-8">
-                    <div className="max-w-7xl mx-auto h-full">
+
+                {/* Scrollable Content Area */}
+                <div className="flex-1 overflow-y-auto p-8">
+                    <div className="max-w-5xl mx-auto h-full">
                         {renderContent()}
                     </div>
                 </div>
