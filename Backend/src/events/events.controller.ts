@@ -5,7 +5,8 @@ import {
   Get,
   HttpStatus,
   Param,
-  Post, Query,
+  Post,
+  Query,
   StreamableFile,
   Header,
   ParseIntPipe,
@@ -13,7 +14,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
-import {JoinEventDto} from './dto/join-event.dto';
+import { JoinEventDto } from './dto/join-event.dto';
 import { AiService } from './ai.service';
 import type { Request } from 'express';
 import type { SafeUser } from '../users/users.service';
@@ -66,7 +67,7 @@ export class EventsController {
       body.category,
       body.description,
     );
-    
+
     return new StreamableFile(imageBuffer);
   }
 
@@ -165,22 +166,21 @@ export class EventsController {
   }
 
   @Post('join')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Event Participant: join new event (status registered)',
+  })
   async joinevent(@Body() joinEventDto: JoinEventDto) {
-    try {
-      const result = await this.eventsService.joinevent(
-        joinEventDto.user_id,
-        joinEventDto.event_id,
-      );
-      return {
-        success: true,
-        message: 'Successfully joined the event',
-        data: result,
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message,
-      }
-    }
+    return this.eventsService.joinevent(
+      joinEventDto.user_id,
+      joinEventDto.event_id,
+    );
+  }
+
+  @Post('validate-qr')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Validate QR code for event check-in' })
+  async validateQRCode(@Body() body: { qrToken: string }) {
+    return this.eventsService.validateQRCode(body.qrToken);
   }
 }
