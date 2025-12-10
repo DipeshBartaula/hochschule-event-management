@@ -1,32 +1,30 @@
 import { MOCK_EVENTS } from '../data/mockEvents';
+import api from '../lib/api';
+
 const apiService = {
     getEvents() {
         return MOCK_EVENTS;
     },
+
     async joinEvent(eventId, userId) {
         try {
-            const response = await fetch('http://localhost:8080/events/join', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    event_id: parseInt(eventId),
-                    user_id: parseInt(userId)
-                }),
+            // Use your api instance which already has the token
+            const response = await api.post('/events/join', {
+                event_id: parseInt(eventId),
+                user_id: parseInt(userId)
             });
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to join event');
-            }
-            return await response.json();
+
+            return response.data;
         } catch (error) {
             console.error('Error joining event:', error);
-            throw error;
+            const errorMessage = error.response?.data?.message || error.message || 'Failed to join event';
+            throw new Error(errorMessage);
         }
     },
+
     getEventById(id) {
         return MOCK_EVENTS.find(e => e.eventId === parseInt(id));
     }
 };
+
 export default apiService;

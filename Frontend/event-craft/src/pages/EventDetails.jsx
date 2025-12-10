@@ -1,27 +1,121 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import apiService from '../services/api';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import Sidebar from '../components/dashboard/Sidebar';
-import { FaComments, FaStar, FaInfoCircle, FaBan } from 'react-icons/fa';
+import { FaComments, FaStar, FaInfoCircle, FaBan, FaHome, FaList, FaSearch, FaSignInAlt, FaUserPlus } from 'react-icons/fa';
 import EventMap from '../components/EventMap';
 import { useAuth } from '../context/AuthProvider';
 import chatService from '../features/chat/api/chatService';
 import { getSidebarItems } from '../config/sidebarConfig';
 import JoinEventForm from '../components/dashboard/JoinEventForm';
+
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const event = apiService.getEventById(id);
-    const [activeView, setActiveView] = useState("home");
+    const { user } = useAuth();
+    
+    const [activeView, setActiveView] = useState("event-details");
+    const [chatLoading, setChatLoading] = useState(false);
     const [showJoinModal, setShowJoinModal] = useState(false);
-    const sidebarItems = [
-        { id: "home", label: "Home", icon: <FaHome />, path: "/" },
-        { id: "categories", label: "Event Categories", icon: <FaList />, path: "/" },
-        { id: "search", label: "Search for Events", icon: <FaSearch />, path: "/" },
-        { id: "login", label: "Login", icon: <FaSignInAlt />, path: "/login" },
-        { id: "signup", label: "Sign Up", icon: <FaUserPlus />, path: "/signup" },
-    ];
+
+    // Get sidebar items based on user
+    const sidebarItems = getSidebarItems(user);
+
+    // Handle sidebar navigation - navigate to appropriate dashboard
+    const handleSidebarNavigation = (viewId) => {
+        console.log('Navigating to:', viewId, 'User role:', user?.role);
+        
+        // If item has a path (like home, login, signup), navigate directly
+        const item = sidebarItems.find(i => i.id === viewId);
+        if (item?.path) {
+            navigate(item.path);
+            return;
+        }
+
+        // Otherwise, navigate to appropriate dashboard with the view
+        if (!user) {
+            navigate('/');
+            return;
+        }
+
+        const userRole = user.role;
+
+        switch (userRole) {
+            case 'Admin':
+                navigate('/admin-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            case 'EventOwner':
+                navigate('/organizer-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            case 'Participant':
+                navigate('/user-dashboard', { state: { activeView: viewId } });
+                break;
+            
+            default:
+                navigate('/');
+                break;
+        }
+    };
+
+    const handleChatWithOwner = async () => {
+        if (!user) {
+            alert('Please login to chat with the event owner');
+            navigate('/login');
+            return;
+        }
+
+        const userId = user.user_id;
+        
+        if (!userId) {
+            console.error('User ID not found. User object:', user);
+            alert('User information is incomplete. Please login again.');
+            navigate('/login');
+            return;
+        }
+
+        try {
+            setChatLoading(true);
+            
+            const senderId = parseInt(userId);
+            const eventId = parseInt(id);
+
+            console.log('Starting chat - Sender ID:', senderId, 'Event ID:', eventId);
+
+            if (isNaN(senderId) || isNaN(eventId)) {
+                throw new Error('Invalid user or event ID');
+            }
+            
+            const chatGroup = await chatService.startPrivateChatWithOwner({
+                senderId: senderId,
+                eventId: eventId,
+            });
+
+            console.log('Chat group created successfully:', chatGroup);
+
+            // Navigate to user dashboard with chat data
+            navigate('/user-dashboard', {
+                state: {
+                    activeView: 'private-chat',
+                    chatData: {
+                        chatGroupId: chatGroup.chat_group_id,
+                        chatType: 'private',
+                        recipientName: event.organizerName || 'Event Owner',
+                        eventName: event.eventName,
+                    }
+                },
+            });
+        } catch (error) {
+            console.error('Failed to start chat:', error);
+            alert(error.message || 'Failed to start chat. Please try again.');
+        } finally {
+            setChatLoading(false);
+        }
+    };
+
     if (!event) {
         return (
             <div className="flex items-center justify-center h-screen">
@@ -37,6 +131,7 @@ const EventDetails = () => {
             </div>
         );
     }
+
     return (
         <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
             <Sidebar
@@ -98,6 +193,7 @@ const EventDetails = () => {
                                         <FaStar key={i} size={18} />
                                     ))}
                                 </div>
+
                                 <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-gray-700 mb-8">
                                     <div>
                                         <p className="font-medium text-gray-900 mb-1">Date:</p>
@@ -117,6 +213,7 @@ const EventDetails = () => {
                                         <span>No Special Arrangements</span>
                                     </div>
                                 </div>
+
                                 <button
                                     onClick={() => setShowJoinModal(true)}
                                     className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
@@ -147,7 +244,8 @@ const EventDetails = () => {
                     </div>
                 </div>
             </main>
-            {}
+
+            {/* Join Event Modal */}
             {showJoinModal && (
                 <JoinEventForm
                     onClose={() => setShowJoinModal(false)}
@@ -157,4 +255,5 @@ const EventDetails = () => {
         </div>
     );
 };
+
 export default EventDetails;

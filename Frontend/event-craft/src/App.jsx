@@ -11,12 +11,8 @@ import LoginPage from './pages/LoginPage';
 import { ToastContainer } from 'react-toastify';
 import RequireAuth from './components/RequireAuth';
 import RequireRole from './components/RequireRole';
-import DashboardAdmin from './pages/DashboardAdmin';
 import AttendanceList from './components/dashboard/AttendanceList';
-import PrivateChat from './pages/raw_pages/PrivateChat';
-import InboxPage from './pages/raw_pages/InboxPage';
-import JoinEventForm from './components/dashboard/JoinEventForm';
-import AdminDashboard from './pages/AdminDashboard'; 
+import AdminDashboard from './pages/AdminDashboard';
 function App() {
   return (
     <EventProvider>
@@ -44,11 +40,11 @@ function App() {
         <Route path="/user-dashboard/chat" element={<EventsWithChat />} />
         <Route path="/login" element={<LoginPage />} />
         <Route
-          path="/dashboard/admin"
+          path="/admin-dashboard"
           element={
             <RequireAuth>
               <RequireRole allowed="Admin">
-                <DashboardAdmin />
+                <AdminDashboard />
               </RequireRole>
             </RequireAuth>
           }

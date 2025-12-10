@@ -51,8 +51,8 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
         }
     };
     return (
-        <nav className="w-full border-b border-gray-300 bg-white">
-            <div className="flex max-w-full w-[100%] items-center justify-between px-4 py-3 md:py-4">
+        <nav className="w-full border-b border-gray-300 flex justify-center bg-white">
+            <div className="flex max-w-6xl w-[100%] items-center justify-between px-4 py-3 md:py-4">
                 <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
                     {showBrand && (
                         <a href="/" className="cursor-pointer"><img src={Logo} alt="EventCraft Logo" className="w-[100%] h-15 block" /></a>
