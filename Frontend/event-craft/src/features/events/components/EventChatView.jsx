@@ -294,7 +294,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                                     <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
                                         {showSenderName && (
                                             <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">
-                                                {msg.sender_name || 'Unknown User'}
+                                                {msg.User.full_name || 'Unknown User'}
                                             </span>
                                         )}
                                         <div
