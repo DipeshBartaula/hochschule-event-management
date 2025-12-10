@@ -1,5 +1,4 @@
 import React from 'react';
-
 const Footer = () => {
     return (
         <footer className="w-full px-4 pb-8">
@@ -9,5 +8,4 @@ const Footer = () => {
         </footer>
     );
 };
-
 export default Footer;

@@ -92,7 +92,6 @@ const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
         </aside>
     );
 };
-
 export default Sidebar;
 
 

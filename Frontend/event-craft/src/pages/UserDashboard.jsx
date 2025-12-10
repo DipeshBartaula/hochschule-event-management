@@ -9,7 +9,6 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
 import { useLocation } from "react-router-dom";
-
 const UserDashboard = () => {
     const location = useLocation();
     const { user } = useAuth();
@@ -96,6 +95,7 @@ const UserDashboard = () => {
                     <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
                 );
 
+                return <MyEventsList userId={1} searchTerm={searchTerm} />;
             case "coffee":
                 return (
                     <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -103,7 +103,6 @@ const UserDashboard = () => {
                         <p className="text-lg">Coffee Buddies coming soon…</p>
                     </div>
                 );
-
             default:
                 return (
                     <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -113,7 +112,6 @@ const UserDashboard = () => {
                 );
         }
     };
-
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
             <Sidebar
@@ -131,5 +129,4 @@ const UserDashboard = () => {
         </div>
     );
 };
-
 export default UserDashboard;

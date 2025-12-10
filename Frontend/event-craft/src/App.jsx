@@ -4,8 +4,7 @@ import LandingPage from './pages/LandingPage';
 import EventDetails from './pages/EventDetails';
 import UserDashboard from './pages/UserDashboard';
 import OrganizerDashboard from './pages/OrganizerDashboard';
-// import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Route, Routes } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { EventProvider } from './context/EventContext';
 import EventsWithChat from './features/events/pages/EventWithChat'
 import LoginPage from './pages/LoginPage';
@@ -16,7 +15,8 @@ import DashboardAdmin from './pages/DashboardAdmin';
 import AttendanceList from './components/dashboard/AttendanceList';
 import PrivateChat from './pages/raw_pages/PrivateChat';
 import InboxPage from './pages/raw_pages/InboxPage';
-
+import JoinEventForm from './components/dashboard/JoinEventForm';
+import AdminDashboard from './pages/AdminDashboard'; 
 function App() {
   return (
     <EventProvider>
@@ -64,5 +64,4 @@ function App() {
 
   );
 }
-
 export default App

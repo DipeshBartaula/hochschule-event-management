@@ -1,0 +1,56 @@
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\CategorySection.jsx:66
+  Line: <div className={`w-20 h-20 md:w-24 md:h-24 rounded-full border flex items-center justify-center text-3xl transition-all duration-300 shadow-sm ${activeFilter === cat.name
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\CategorySection.jsx:69
+  Line: }`}>
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\CategorySection.jsx:72
+  Line: <span className={`text-sm md:text-base font-medium transition-colors ${activeFilter === cat.name ? 'text-black' : 'text-gray-500 group-hover:text-black'
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\CategorySection.jsx:73
+  Line: }`}>
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\EventSection.jsx:99
+  Line: className={`text-sm md:text-base font-medium transition-colors ${effectiveActiveFilter === filter
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\EventSection.jsx:102
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:25
+  Line: className={`block h-[2px] w-4 bg-black transform transition-all duration-300 ${open ? "translate-y-[6px] rotate-45" : ""
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:26
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:29
+  Line: className={`mt-1 block h-[2px] w-4 bg-black transform transition-all duration-300 ${open ? "opacity-0" : "opacity-100"
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:30
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:33
+  Line: className={`mt-1 block h-[2px] w-4 bg-black transform transition-all duration-300 ${open ? "-translate-y-[6px] -rotate-45" : ""
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:34
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:65
+  Line: <div className={`md:hidden border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\Navbar.jsx:66
+  Line: ${open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"}`}>
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\admin\UsersManagement.jsx:26
+  Line: className={`pb-3 text-sm font-bold capitalize transition-colors ${usersTab === tab
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\admin\UsersManagement.jsx:29
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\admin\UsersManagement.jsx:56
+  Line: className={`text-sm font-medium underline ${user.status === 'Active' ? 'text-gray-900 hover:text-red-600' : 'text-green-600 hover:text-green-800'
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\admin\UsersManagement.jsx:57
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\dashboard\MyEventsList.jsx:80
+  Line: className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\dashboard\MyEventsList.jsx:82
+  Line: )}`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\dashboard\Sidebar.jsx:28
+  Line: className={`w-full flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors border-l-4 ${activeView === item.id
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\components\dashboard\Sidebar.jsx:31
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:12
+  Line: className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:13
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:22
+  Line: className={`rounded-2xl px-3 py-2 text-sm shadow-sm ${isMe
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:25
+  Line: }`}
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:33
+  Line: className={`mt-0.5 text-[10px] text-slate-400 ${isMe ? "text-right" : "text-left"
+Potential BROKEN line (odd backticks) in d:\gdsd-project-group-3\Frontend\event-craft\src\features\chat\components\MessageList.jsx:34
+  Line: }`}

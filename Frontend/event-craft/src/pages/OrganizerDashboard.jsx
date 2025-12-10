@@ -23,8 +23,9 @@ const OrganizerDashboard = () => {
         location.state?.activeView || 'dashboard'
     );
     const [activeChatData, setActiveChatData] = useState(null);
-    const { events, addEvent } = useEvents();
-
+    const [searchTerm, setSearchTerm] = useState('');
+    const [editingEvent, setEditingEvent] = useState(null);
+    const { events, addEvent, updateEvent, deleteEvent } = useEvents();
     const organizerMenuItems = getSidebarItems(user);
 
     // Update state when navigating from other pages
@@ -33,8 +34,41 @@ const OrganizerDashboard = () => {
             setActiveView(location.state.activeView);
         }
     }, [location.state]);
-
     const handleCreateEvent = (formData) => {
+        if (editingEvent) {
+            updateEvent({ ...editingEvent, ...formData });
+            setEditingEvent(null);
+        } else {
+            const newEvent = {
+                eventName: formData.eventName,
+                category: formData.category,
+                eventDate: formData.eventDate,
+                location: formData.location,
+                price: formData.price || 'Free',
+            };
+            addEvent(newEvent);
+        }
+        setActiveView('my-events');
+    };
+    const handleEditEvent = (event) => {
+        setEditingEvent(event);
+        setActiveView('create-event');
+    };
+    const handleDeleteEvent = (eventId) => {
+        if (window.confirm("Are you sure you want to delete this event?")) {
+            deleteEvent(eventId);
+        }
+    };
+    const handleMenuClick = (viewId) => {
+        if (viewId === 'create-event' && activeView !== 'create-event') {
+            setEditingEvent(null);
+        }
+        setActiveView(viewId);
+    };
+    const filteredEvents = events.filter(event =>
+        event.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        event.category.toLowerCase().includes(searchTerm.toLowerCase())
+    );
         const newEvent = {
             eventName: formData.eventName,
             category: formData.category,
@@ -59,11 +93,26 @@ const OrganizerDashboard = () => {
     const renderContent = () => {
         switch (activeView) {
             case 'dashboard':
-                return <DashboardOverview events={events} />;
+                return <DashboardOverview events={filteredEvents} />;
             case 'my-events':
-                return <OrganizerEvents events={events} onCreateClick={() => setActiveView('create-event')} />;
+                return (
+                    <OrganizerEvents
+                        events={filteredEvents}
+                        onCreateClick={() => {
+                            setEditingEvent(null);
+                            setActiveView('create-event');
+                        }}
+                        onEditClick={handleEditEvent}
+                        onDeleteClick={handleDeleteEvent}
+                    />
+                );
             case 'create-event':
-                return <CreateEventForm onSubmit={handleCreateEvent} />;
+                return (
+                    <CreateEventForm
+                        onSubmit={handleCreateEvent}
+                        initialData={editingEvent}
+                    />
+                );
             case 'verify-tickets':
                 return <TicketVerifier />;
             case 'analytics':
@@ -84,12 +133,11 @@ const OrganizerDashboard = () => {
                 return <div className="p-12 text-center text-gray-500">Work in Progress</div>;
         }
     };
-
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
-            <Sidebar activeView={activeView} setActiveView={setActiveView} menuItems={organizerMenuItems} />
+            <Sidebar activeView={activeView} setActiveView={handleMenuClick} menuItems={organizerMenuItems} />
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader user={user} />
+                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-7xl mx-auto h-full">
                         {renderContent()}
@@ -99,5 +147,4 @@ const OrganizerDashboard = () => {
         </div>
     );
 };
-
 export default OrganizerDashboard;

@@ -1,10 +1,8 @@
 import React from "react";
 import { useEvents } from "../../context/EventContext";
-
-const MyEventsList = ({ userId, onOpenEventChat }) => {
-  const { events } = useEvents();
+const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
+  const { events, joinedEvents } = useEvents();
   const [filter, setFilter] = React.useState("Upcoming");
-
   const pastEvents = [
     {
       id: 999,
@@ -19,9 +17,16 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     },
   ];
 
-  const displayedEvents =
-    filter === "Upcoming" ? events.slice(0, 3) : pastEvents;
+  const filteredBySearch = (list) => {
+    if (!searchTerm) return list || [];
+    return (list || []).filter(e =>
+      e.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (e.location && e.location.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  };
 
+  const displayedEvents =
+    filter === "Upcoming" ? filteredBySearch(joinedEvents) : filteredBySearch(pastEvents);
   const getStatusColor = (status) => {
     switch (status) {
       case "Confirmed":
@@ -36,13 +41,11 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
         return "bg-blue-100 text-blue-800";
     }
   };
-
   const handleOpenChat = (event) => {
     if (onOpenEventChat) {
       onOpenEventChat(event);
     }
   };
-
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
       <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
@@ -67,7 +70,6 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
           </div>
         </div>
       </div>
-
       <div className="space-y-4">
         {displayedEvents.length === 0 ? (
           <div className="text-center py-12 text-gray-500">
@@ -120,5 +122,4 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     </div>
   );
 };
-
 export default MyEventsList;

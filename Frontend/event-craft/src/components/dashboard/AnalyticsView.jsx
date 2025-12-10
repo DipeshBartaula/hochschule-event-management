@@ -1,6 +1,5 @@
 import React from 'react';
 import StatCard from './StatCard';
-
 const AnalyticsView = () => {
     return (
         <>
@@ -8,13 +7,11 @@ const AnalyticsView = () => {
                 <h2 className="text-2xl font-bold">Analytics & Insights</h2>
                 <p className="text-gray-500">Track your event performance and revenue.</p>
             </div>
-
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <StatCard label="Total Revenue" value="$12,500" trend="+15%" positive={true} />
                 <StatCard label="Tickets Sold" value="850" trend="+8%" positive={true} />
                 <StatCard label="Page Views" value="45.2k" trend="+22%" positive={true} />
             </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="bg-white p-8 rounded-[2rem] border border-gray-200 shadow-sm">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Revenue Overview (Last 6 Months)</h3>
@@ -43,7 +40,6 @@ const AnalyticsView = () => {
                         ))}
                     </div>
                 </div>
-
                 <div className="bg-white p-8 rounded-[2rem] border border-gray-200 shadow-sm flex flex-col">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Sales by Category</h3>
                     <div className="flex-1 flex items-center justify-center relative">
@@ -82,5 +78,4 @@ const AnalyticsView = () => {
         </>
     );
 };
-
 export default AnalyticsView;

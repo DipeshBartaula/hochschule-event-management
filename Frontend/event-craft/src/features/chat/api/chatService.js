@@ -1,6 +1,5 @@
 import api from "../../../lib/api";
 import { socket } from "../../../lib/socket";
-
 const chatService = {
   connect() {
     if (!socket.connected) {
@@ -15,7 +14,6 @@ const chatService = {
       socket.disconnect();
     }
   },
-
   joinGroup({ userId, groupId }) {
     console.log("Joining group", groupId, "as", userId);
     socket.emit("join_group", {
@@ -40,23 +38,18 @@ const chatService = {
   offLoadingMessages(callback) {
     socket.off("older_messages", callback);
   },
-
   onNewMessage(callback) {
     socket.on("new_message", callback);
   },
-
   offNewMessage(callback) {
     socket.off("new_message", callback);
   },
-
   onUnreadMessages(callback) {
     socket.on("unread_messages", callback);
   },
-
   offUnreadMessages(callback) {
     socket.off("unread_messages", callback);
   },
-
   markRead({ groupId, lastMessageId, userId }) {
     socket.emit("mark_read", {
       chat_group_id: groupId,
@@ -64,7 +57,6 @@ const chatService = {
       user_id: userId,
     });
   },
-
   sendMessage({ groupId, content, senderId }) {
     console.log("Sending message", { groupId, content, senderId });
     socket.emit("send_message", {
@@ -112,6 +104,4 @@ const chatService = {
   },
 
 };
-
 export default chatService;
-

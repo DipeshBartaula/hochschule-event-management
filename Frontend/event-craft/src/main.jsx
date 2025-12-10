@@ -5,7 +5,6 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import { AttendanceProvider } from './context/AttendanceContext.jsx'
-
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <div className="flex flex-col h-screen overflow-hidden">

@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import EventCard from './EventCard';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
-
 const filters = ['All', 'Popular', 'Upcoming', 'Today', 'This Weekend'];
-
 const EventSection = ({
     searchQuery = '',
     activeFilter = 'All',
@@ -19,13 +17,10 @@ const EventSection = ({
     setAdvancedFilters
 }) => {
     const { events } = useEvents();
-
     const [internalActiveFilter, setInternalActiveFilter] = useState('All');
     const effectiveActiveFilter = setActiveFilter ? activeFilter : internalActiveFilter;
-
     const [currentIndex, setCurrentIndex] = useState(0);
     const itemsPerPage = 3;
-
     const handleFilterClick = (filter) => {
         if (setActiveFilter) {
             setActiveFilter(filter);
@@ -34,7 +29,6 @@ const EventSection = ({
         }
         setCurrentIndex(0);
     };
-
     const clearFilters = () => {
         if (setSelectedDate) setSelectedDate('');
         if (setSelectedCategory) setSelectedCategory('');
@@ -48,14 +42,11 @@ const EventSection = ({
         });
         setCurrentIndex(0);
     };
-
     const categories = [...new Set(events.map(e => e.category))];
     const locations = [...new Set(events.map(e => e.location))];
-
     const filteredEvents = events.filter((event) => {
         const matchesSearch = event.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             event.category.toLowerCase().includes(searchQuery.toLowerCase());
-
         let matchesTabFilter = true;
         if (effectiveActiveFilter === 'All') {
             matchesTabFilter = true;
@@ -70,42 +61,32 @@ const EventSection = ({
         } else {
             matchesTabFilter = event.category === effectiveActiveFilter;
         }
-
         const matchesDate = selectedDate ? event.eventDate === selectedDate : true;
         const matchesCategory = selectedCategory ? event.category === selectedCategory : true;
         const matchesLocation = selectedLocation ? event.location.toLowerCase().includes(selectedLocation.toLowerCase()) : true;
-
         let matchesPrice = true;
         if (advancedFilters?.minPrice) matchesPrice = matchesPrice && (event.priceValue >= parseFloat(advancedFilters.minPrice));
         if (advancedFilters?.maxPrice) matchesPrice = matchesPrice && (event.priceValue <= parseFloat(advancedFilters.maxPrice));
-
         let matchesEventType = true;
         if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') {
             matchesEventType = event.eventType === advancedFilters.eventType;
         }
-
         let matchesDateRange = true;
         if (advancedFilters?.dateRange?.start) matchesDateRange = matchesDateRange && (event.eventDate >= advancedFilters.dateRange.start);
         if (advancedFilters?.dateRange?.end) matchesDateRange = matchesDateRange && (event.eventDate <= advancedFilters.dateRange.end);
-
-
         return matchesSearch && matchesTabFilter && matchesDate && matchesCategory && matchesLocation && matchesPrice && matchesEventType && matchesDateRange;
     });
-
     const nextSlide = () => {
         if (currentIndex + itemsPerPage < filteredEvents.length) {
             setCurrentIndex(currentIndex + 1);
         }
     };
-
     const prevSlide = () => {
         if (currentIndex > 0) {
             setCurrentIndex(currentIndex - 1);
         }
     };
-
     const visibleEvents = filteredEvents.slice(currentIndex, currentIndex + itemsPerPage);
-
     return (
         <section className="py-8 px-4">
             <div className="max-w-6xl mx-auto">
@@ -124,7 +105,6 @@ const EventSection = ({
                             </button>
                         ))}
                     </div>
-
                     {(selectedDate || selectedCategory || selectedLocation || effectiveActiveFilter !== 'All') && (
                         <button
                             onClick={clearFilters}
@@ -134,7 +114,6 @@ const EventSection = ({
                         </button>
                     )}
                 </div>
-
                 <div className="relative">
                     <button
                         onClick={prevSlide}
@@ -143,7 +122,6 @@ const EventSection = ({
                     >
                         <FaChevronLeft size={20} />
                     </button>
-
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         {visibleEvents.length > 0 ? (
                             visibleEvents.map((event) => (
@@ -156,7 +134,6 @@ const EventSection = ({
                             </div>
                         )}
                     </div>
-
                     <button
                         onClick={nextSlide}
                         disabled={currentIndex + itemsPerPage >= filteredEvents.length}
@@ -165,7 +142,6 @@ const EventSection = ({
                         <FaChevronRight size={20} />
                     </button>
                 </div>
-
                 <div className="flex justify-center gap-2 mt-8">
                     {filteredEvents.length > itemsPerPage && Array.from({ length: Math.ceil((filteredEvents.length - itemsPerPage) + 1) }).map((_, idx) => (
                         <span
@@ -178,5 +154,4 @@ const EventSection = ({
         </section >
     );
 };
-
 export default EventSection;

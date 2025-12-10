@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaPlusCircle, FaArrowRight } from 'react-icons/fa';
-
-const CreateEventForm = ({ onSubmit }) => {
-    const [formData, setFormData] = useState({
+const CreateEventForm = ({ onSubmit, initialData }) => {
+    const defaultData = {
         eventName: '',
         description: '',
         category: 'Sports',
@@ -14,21 +13,26 @@ const CreateEventForm = ({ onSubmit }) => {
         specialArrangements: 'None',
         maxParticipants: '',
         price: ''
-    });
-
+    };
+    const [formData, setFormData] = useState(defaultData);
+    useEffect(() => {
+        if (initialData) {
+            setFormData(initialData);
+        } else {
+            setFormData(defaultData);
+        }
+    }, [initialData]);
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
-
     const handleSubmit = (e) => {
         e.preventDefault();
         onSubmit(formData);
     };
-
     return (
         <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6">Create New Event</h2>
+            <h2 className="text-2xl font-bold mb-6">{initialData ? 'Edit Event' : 'Create New Event'}</h2>
             <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="md:col-span-2 space-y-6">
@@ -44,7 +48,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 required
                             />
                         </div>
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Event Description</label>
                             <textarea
@@ -57,7 +60,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 required
                             ></textarea>
                         </div>
-
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
@@ -90,7 +92,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 />
                             </div>
                         </div>
-
                         <div className="grid grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-bold text-gray-700 mb-2">Start Time</label>
@@ -115,7 +116,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 />
                             </div>
                         </div>
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Location</label>
                             <input
@@ -129,7 +129,6 @@ const CreateEventForm = ({ onSubmit }) => {
                             />
                         </div>
                     </div>
-
                     <div className="space-y-6">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
@@ -138,11 +137,9 @@ const CreateEventForm = ({ onSubmit }) => {
                                 <span className="text-sm font-medium">Click to upload</span>
                             </div>
                         </div>
-
                         <button type="button" className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
                             <span>✨</span> Generate with AI
                         </button>
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Pets Allowed</label>
                             <div className="relative">
@@ -158,7 +155,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
                             </div>
                         </div>
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Special Arrangements</label>
                             <div className="relative">
@@ -175,7 +171,6 @@ const CreateEventForm = ({ onSubmit }) => {
                                 <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
                             </div>
                         </div>
-
                         <div className="grid grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-bold text-gray-700 mb-2">Max Participants</label>
@@ -200,9 +195,8 @@ const CreateEventForm = ({ onSubmit }) => {
                                 />
                             </div>
                         </div>
-
                         <button type="submit" className="w-full py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
-                            Submit for Approval
+                            {initialData ? 'Update Event' : 'Submit for Approval'}
                         </button>
                     </div>
                 </div>
@@ -210,5 +204,4 @@ const CreateEventForm = ({ onSubmit }) => {
         </div>
     );
 };
-
 export default CreateEventForm;

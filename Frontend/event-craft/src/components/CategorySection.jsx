@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { FaFutbol, FaPalette, FaBriefcase, FaUsers, FaTools, FaStore, FaCalendarAlt, FaMapMarkerAlt, FaSearch } from 'react-icons/fa';
-
 const fallbackCategories = [
     { name: 'Sports', icon: <FaFutbol />, id: 'sports' },
     { name: 'Arts', icon: <FaPalette />, id: 'arts' },
@@ -9,7 +8,6 @@ const fallbackCategories = [
     { name: 'Workshops', icon: <FaTools />, id: 'workshops' },
     { name: 'Fairs', icon: <FaStore />, id: 'fairs' },
 ];
-
 const iconMapping = {
     'Sports': <FaFutbol />,
     'Arts': <FaPalette />,
@@ -20,7 +18,6 @@ const iconMapping = {
     'Fairs': <FaStore />,
     'Music': <FaUsers />,
 };
-
 const CategorySection = ({
     activeFilter,
     setActiveFilter,
@@ -31,14 +28,12 @@ const CategorySection = ({
 }) => {
     const locations = ['City Stadium', 'Convention Center', 'Central Park', 'Tech Hub', 'Grand Hotel'];
     const [categories, setCategories] = useState([]);
-
     useEffect(() => {
         const fetchCategories = async () => {
             try {
                 const response = await fetch('http://localhost:8080/home/categories');
                 if (!response.ok) throw new Error('Failed to fetch categories');
                 const data = await response.json();
-
                 if (data && data.length > 0) {
                     const mappedCategories = data.map(cat => ({
                         id: cat.categoryId,
@@ -54,17 +49,13 @@ const CategorySection = ({
                 setCategories(fallbackCategories);
             }
         };
-
         fetchCategories();
     }, []);
-
     const displayCategories = categories.length > 0 ? categories : fallbackCategories;
-
     return (
         <section className="py-12 px-4">
             <div className="max-w-6xl mx-auto">
                 <h2 className="text-3xl font-bold text-center mb-10">Explore Categories</h2>
-
                 <div className="flex flex-wrap justify-center gap-8 md:gap-12 mb-16">
                     {displayCategories.map((cat) => (
                         <div
@@ -85,10 +76,8 @@ const CategorySection = ({
                         </div>
                     ))}
                 </div>
-
                 <div className="max-w-5xl mx-auto">
                     <div className="bg-white rounded-[32px] shadow-xl border border-gray-100 p-4 flex flex-col lg:flex-row items-center gap-4 lg:gap-0 lg:divide-x divide-gray-100">
-
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaCalendarAlt size={18} />
@@ -114,7 +103,6 @@ const CategorySection = ({
                                 </div>
                             </div>
                         </div>
-
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaMapMarkerAlt size={18} />
@@ -130,7 +118,6 @@ const CategorySection = ({
                                 />
                             </div>
                         </div>
-
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <span className="font-bold text-lg">$</span>
@@ -156,7 +143,6 @@ const CategorySection = ({
                                 </div>
                             </div>
                         </div>
-
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="flex flex-col flex-1">
                                 <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
@@ -171,7 +157,6 @@ const CategorySection = ({
                                 </select>
                             </div>
                         </div>
-
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
@@ -184,5 +169,4 @@ const CategorySection = ({
         </section>
     );
 };
-
 export default CategorySection;
