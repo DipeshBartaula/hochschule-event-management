@@ -58,6 +58,10 @@ export const ROUTE_CONFIG: RouteConfig[] = [
     roles: [User_role.EventOwner],
   },
 
+  // Organizer Dashboard Routes
+  { path: '/organizer/overview', method: 'get', roles: [User_role.EventOwner] },
+  { path: '/organizer/events', method: 'get', roles: [User_role.EventOwner] },
+
   // Admin routes
   {
     path: '/events/admin/pending',

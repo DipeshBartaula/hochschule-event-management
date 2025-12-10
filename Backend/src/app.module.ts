@@ -12,6 +12,7 @@ import { HomeModule } from './home/home.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RouteRolesGuard } from './auth/route-roles.guard';
 import { FilterModule } from './filter/filter.module';
+import { OrganizerModule } from './organizer/organizer.module';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { FilterModule } from './filter/filter.module';
     ChatModule,
     AuthModule,
     HomeModule,
-    FilterModule
+    FilterModule,
+    OrganizerModule,
   ],
   controllers: [AppController],
   providers: [

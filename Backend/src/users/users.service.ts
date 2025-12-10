@@ -57,19 +57,16 @@ export class UsersService {
     query: { filter?: 'Upcoming' | 'Past'; search?: string },
   ) {
     const now = new Date();
-
-    // Determine date filter based on 'Upcoming' or 'Past'
     let dateFilter = {};
     if (query.filter === 'Upcoming') dateFilter = { gte: now };
     if (query.filter === 'Past') dateFilter = { lt: now };
 
-    // Determine search filter
     const searchFilter = query.search ? { contains: query.search } : undefined;
 
     const participations = await this.prisma.participation.findMany({
       where: {
         user_id: userId,
-        status: { in: ['Registered', 'Attended'] }, // Only show valid registrations
+        status: { in: ['Registered', 'Attended'] },
         Event: {
           event_date: dateFilter,
           title: searchFilter,
@@ -83,11 +80,10 @@ export class UsersService {
       },
     });
 
-    // Format the response
     return participations.map((p) => ({
       eventId: p.Event.event_id,
       eventName: p.Event.title,
-      status: 'Confirmed', // We treat Registered/Attended as confirmed
+      status: 'Confirmed',
     }));
   }
 
@@ -103,7 +99,6 @@ export class UsersService {
   }
 
   async getChatMessages(userId: number, eventId: number) {
-    // 1. Find the chat group for this event
     const chatGroup = await this.prisma.chatGroup.findFirst({
       where: {
         event_id: eventId,
@@ -115,7 +110,6 @@ export class UsersService {
       throw new NotFoundException('Chat group not found for this event');
     }
 
-    // 2. Verify user is a member of this chat group
     const membership = await this.prisma.chatGroupMember.findUnique({
       where: {
         chat_group_id_user_id: {
@@ -129,8 +123,6 @@ export class UsersService {
       throw new ForbiddenException('You are not a member of this chat');
     }
 
-    // 3. Get messages (reusing existing service method or calling Prisma directly if service doesn't have exact match)
-    // ChatService.getRecentMessages takes chat_group_id
-    return this.chatService.getRecentMessages(chatGroup.chat_group_id, undefined, 50); // Limit 50 for now
+    return this.chatService.getRecentMessages(chatGroup.chat_group_id, undefined, 50);
   }
 }
