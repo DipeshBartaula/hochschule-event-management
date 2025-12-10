@@ -6,9 +6,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 export class ChatService {
   constructor(private prisma: PrismaService) {}
 
-  async saveMessage(chat_group_id:number,
-          sender_id: number,
-          content: string) {
+  async saveMessage(chat_group_id: number, sender_id: number, content: string) {
     try {
       console.log(
         'Saving message for sender:',
@@ -26,12 +24,12 @@ export class ChatService {
       await this.prisma.chatGroupMember.updateMany({
         where: {
           chat_group_id: chat_group_id,
-          user_id: sender_id ,
+          user_id: sender_id,
         },
         data: {
-          last_read_message_id: newMessage.message_id
-        }
-      })
+          last_read_message_id: newMessage.message_id,
+        },
+      });
       return newMessage;
     } catch (error) {
       console.error('Error saving message:', error);
@@ -45,14 +43,15 @@ export class ChatService {
     limit?: number,
   ) {
     try {
-      return await this.prisma.chatMessage.findMany({
+      const messages = await this.prisma.chatMessage.findMany({
         where: {
           chat_group_id: chat_group_id,
-          message_id: { gt: before_cursor ?? 0 },
+          message_id: before_cursor ? { lt: before_cursor } : undefined,
         },
-        orderBy: { message_id: 'asc' },
+        orderBy: { message_id: 'desc' },
         take: limit,
       });
+      return messages.reverse();
     } catch (error) {
       console.error('Error fetching recent messages:', error);
       throw error;
@@ -122,7 +121,6 @@ export class ChatService {
   }
 
   async privateChat(sender_id: number, receiver_id: number) {
-
     if (sender_id === receiver_id) {
       throw new Error('Cannot create private chat with oneself');
     }
