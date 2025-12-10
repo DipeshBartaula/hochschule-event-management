@@ -21,7 +21,7 @@ export class EventsService {
   constructor(
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
-  ) {}
+  ) { }
 
   private static buildEventTime(time: string): Date {
     const normalized = time.length === 5 ? `${time}:00` : time;
@@ -403,5 +403,43 @@ export class EventsService {
     } catch (error) {
       throw new Error(error.message);
     }
+  }
+
+  async getEventDetails(eventId: number) {
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+      include: {
+        User: {
+          select: { full_name: true },
+        },
+        Category: {
+          select: { name: true },
+        },
+        EventMedia: {
+          where: { media_type: 'Image' },
+          take: 1,
+        },
+        EventSummary: {
+          select: { total_registered: true },
+        },
+      },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return {
+      eventId: event.event_id,
+      eventName: event.title,
+      organizerName: event.User.full_name,
+      eventDate: event.event_date,
+      location: event.location,
+      description: event.description,
+      eventThumbnail: event.EventMedia[0]?.file_path || '',
+      coordinates: [event.latitude, event.longitude],
+      category: event.Category.name,
+      registeredCount: event.EventSummary?.total_registered || 0,
+    };
   }
 }

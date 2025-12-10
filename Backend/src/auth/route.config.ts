@@ -21,6 +21,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/events', method: 'get', public: true },
   { path: '/events/search', method: 'get', public: true },
   { path: '/events/:eventId', method: 'get', public: true },
+  { path: '/events/details/:eventId', method: 'get', public: true },
   { path: '/events/generate-banner', method: 'post', public: true },
   { path: '/auth/login', method: 'post', public: true },
   { path: '/home/banner-events', method: 'get', public: true },
