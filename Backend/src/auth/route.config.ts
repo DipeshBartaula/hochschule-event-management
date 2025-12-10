@@ -33,6 +33,12 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },
 
+  // User Dashboard routes (Authenticated)
+  { path: '/users/my-events', method: 'get' },
+  { path: '/users/chats', method: 'get' },
+  { path: '/users/chats/:eventId/messages', method: 'get' },
+  { path: '/users/profile', method: 'get' },
+
   // Event Owner routes
   { path: '/events/owner', method: 'get', roles: [User_role.EventOwner] },
   { path: '/events/owner', method: 'post', roles: [User_role.EventOwner] },
