@@ -1,10 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
+import { FaQrcode } from "react-icons/fa";
+import TicketModal from "./TicketModal";
 const MyEventsList = ({ userId = 1, searchTerm = '' }) => {
   const navigate = useNavigate();
   const { events, joinedEvents } = useEvents();
   const [filter, setFilter] = React.useState("Upcoming");
+  const [selectedTicketEvent, setSelectedTicketEvent] = React.useState(null);
   const pastEvents = [
     {
       eventId: 999,
@@ -17,7 +20,6 @@ const MyEventsList = ({ userId = 1, searchTerm = '' }) => {
       status: "Completed",
     },
   ];
-
   const filteredBySearch = (list) => {
     if (!searchTerm) return list || [];
     return (list || []).filter(e =>
@@ -25,7 +27,6 @@ const MyEventsList = ({ userId = 1, searchTerm = '' }) => {
       (e.location && e.location.toLowerCase().includes(searchTerm.toLowerCase()))
     );
   };
-
   const displayedEvents =
     filter === "Upcoming" ? filteredBySearch(joinedEvents) : filteredBySearch(pastEvents);
   const getStatusColor = (status) => {
@@ -107,17 +108,31 @@ const MyEventsList = ({ userId = 1, searchTerm = '' }) => {
                   </p>
                 </div>
               </div>
-              <button
-                className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
-                onClick={() => handleOpenChat(event.eventId)}
-              >
-                Click here for group chat
-              </button>
+              <div className="flex flex-col md:flex-row gap-3">
+                <button
+                  className="px-6 py-2 border border-black text-black font-bold rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                  onClick={() => setSelectedTicketEvent(event)}
+                >
+                  <FaQrcode /> View Ticket
+                </button>
+                <button
+                  className="px-6 py-2 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap"
+                  onClick={() => handleOpenChat(event.eventId)}
+                >
+                  Group Chat
+                </button>
+              </div>
             </div>
           ))
         )}
       </div>
-    </div>
+      <TicketModal
+        isOpen={!!selectedTicketEvent}
+        onClose={() => setSelectedTicketEvent(null)}
+        event={selectedTicketEvent}
+        attendeeName="Mr. User"
+      />
+    </div >
   );
 };
 export default MyEventsList;

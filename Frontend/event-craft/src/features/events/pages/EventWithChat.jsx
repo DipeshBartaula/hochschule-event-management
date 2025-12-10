@@ -23,7 +23,21 @@ export default function EventsWithChat() {
     "3": { id: 3, name: "User 3" },
   };
   const { id: userId, name: userName } = userConfigs[userKey];
-  const events = apiService.getEvents();
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const data = await apiService.getAllEvents();
+        setEvents(data);
+      } catch (error) {
+        console.error("Failed to fetch events for chat:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [activeView, setActiveView] = useState("event-chats");
   const userMenuItems = [

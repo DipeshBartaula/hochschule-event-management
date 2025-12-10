@@ -7,12 +7,64 @@ import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaComments, FaStar, FaInfoCircle
 import EventMap from '../components/EventMap';
 import { FaHome, FaCoffee } from "react-icons/fa";
 import JoinEventForm from '../components/dashboard/JoinEventForm';
+const LoginPromptModal = ({ onClose, onLogin }) => (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all scale-100">
+            <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <FaUser className="text-2xl text-gray-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Account Required</h3>
+                <p className="text-gray-600">
+                    You need to log in or sign up to join this event. Joining allows you to receive updates and connect with organizers.
+                </p>
+            </div>
+            <div className="flex flex-col gap-3">
+                <button
+                    onClick={onLogin}
+                    className="w-full py-3 px-4 bg-black text-white rounded-lg font-bold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
+                >
+                    <FaSignInAlt /> Log In / Sign Up
+                </button>
+                <button
+                    onClick={onClose}
+                    className="w-full py-3 px-4 bg-white text-gray-700 border border-gray-300 rounded-lg font-bold hover:bg-gray-50 transition-colors"
+                >
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+);
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const event = apiService.getEventById(id);
+    const [event, setEvent] = useState(null);
+    const [loading, setLoading] = useState(true);
+    React.useEffect(() => {
+        const fetchEvent = async () => {
+            try {
+                const data = await apiService.getEventById(id);
+                setEvent(data);
+            } catch (error) {
+                console.error("Failed to fetch event details", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchEvent();
+    }, [id]);
+    const userRole = 'Guest';
+    const handleJoinClick = () => {
+        if (userRole === 'Guest') {
+            setShowLoginPrompt(true);
+        } else {
+            setShowJoinModal(true);
+        }
+    };
     const [activeView, setActiveView] = useState("home");
     const [showJoinModal, setShowJoinModal] = useState(false);
+    const [showLoginPrompt, setShowLoginPrompt] = useState(false);
     const sidebarItems = [
         { id: "home", label: "Home", icon: <FaHome />, path: "/" },
         { id: "categories", label: "Event Categories", icon: <FaList />, path: "/" },
@@ -20,6 +72,9 @@ const EventDetails = () => {
         { id: "login", label: "Login", icon: <FaSignInAlt />, path: "/login" },
         { id: "signup", label: "Sign Up", icon: <FaUserPlus />, path: "/signup" },
     ];
+    if (loading) {
+        return <div className="flex items-center justify-center h-screen">Loading...</div>;
+    }
     if (!event) {
         return <div className="flex items-center justify-center h-screen">Event not found</div>;
     }
@@ -31,7 +86,7 @@ const EventDetails = () => {
                 menuItems={sidebarItems}
             />
             <main className="flex-1 flex flex-col h-full overflow-hidden">
-                <DashboardHeader user="Guest" />
+                <DashboardHeader user={userRole} />
                 <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
                     <div className="max-w-6xl mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
                         <div className="flex flex-col md:flex-row gap-8 mb-8">
@@ -78,7 +133,7 @@ const EventDetails = () => {
                                     </div>
                                 </div>
                                 <button
-                                    onClick={() => setShowJoinModal(true)}
+                                    onClick={handleJoinClick}
                                     className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
                                 >
                                     Join Event
@@ -105,11 +160,20 @@ const EventDetails = () => {
                     </div>
                 </div>
             </main>
-            {}
+            { }
             {showJoinModal && (
                 <JoinEventForm
                     onClose={() => setShowJoinModal(false)}
                     event={event}
+                />
+            )}
+            {showLoginPrompt && (
+                <LoginPromptModal
+                    onClose={() => setShowLoginPrompt(false)}
+                    onLogin={() => {
+                        setShowLoginPrompt(false);
+                        setShowJoinModal(true);
+                    }}
                 />
             )}
         </div>

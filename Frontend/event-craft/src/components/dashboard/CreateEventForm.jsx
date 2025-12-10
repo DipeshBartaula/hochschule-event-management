@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaPlusCircle, FaArrowRight } from 'react-icons/fa';
 const CreateEventForm = ({ onSubmit, initialData }) => {
     const defaultData = {
@@ -12,9 +12,12 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         petsAllowed: 'No',
         specialArrangements: 'None',
         maxParticipants: '',
-        price: ''
+        price: '',
+        image: null,
+        eventThumbnail: null
     };
     const [formData, setFormData] = useState(defaultData);
+    const fileInputRef = useRef(null);
     useEffect(() => {
         if (initialData) {
             setFormData(initialData);
@@ -25,6 +28,13 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+            setFormData(prev => ({ ...prev, eventThumbnail: imageUrl }));
+        }
     };
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -132,9 +142,25 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                     <div className="space-y-6">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
-                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50">
-                                <FaPlusCircle size={32} className="mb-2" />
-                                <span className="text-sm font-medium">Click to upload</span>
+                            <div
+                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 relative overflow-hidden"
+                                onClick={() => fileInputRef.current.click()}
+                            >
+                                {formData.eventThumbnail ? (
+                                    <img src={formData.eventThumbnail} alt="Event Preview" className="absolute inset-0 w-full h-full object-cover" />
+                                ) : (
+                                    <>
+                                        <FaPlusCircle size={32} className="mb-2" />
+                                        <span className="text-sm font-medium">Click to upload</span>
+                                    </>
+                                )}
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    className="hidden"
+                                    accept="image/*"
+                                    onChange={handleImageUpload}
+                                />
                             </div>
                         </div>
                         <button type="button" className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">

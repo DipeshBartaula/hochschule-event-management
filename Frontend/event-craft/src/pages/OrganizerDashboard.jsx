@@ -7,6 +7,7 @@ import CreateEventForm from '../components/dashboard/CreateEventForm';
 import AnalyticsView from '../components/dashboard/AnalyticsView';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import OrganizerEvents from '../components/dashboard/OrganizerEvents';
+import { FaQrcode } from 'react-icons/fa';
 const OrganizerDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard');
     const [searchTerm, setSearchTerm] = useState('');
@@ -40,9 +41,7 @@ const OrganizerDashboard = () => {
         setActiveView('create-event');
     };
     const handleDeleteEvent = (eventId) => {
-        if (window.confirm("Are you sure you want to delete this event?")) {
-            deleteEvent(eventId);
-        }
+        deleteEvent(eventId);
     };
     const handleMenuClick = (viewId) => {
         if (viewId === 'create-event' && activeView !== 'create-event') {
@@ -54,7 +53,6 @@ const OrganizerDashboard = () => {
         event.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         event.category.toLowerCase().includes(searchTerm.toLowerCase())
     );
-
     const renderContent = () => {
         switch (activeView) {
             case 'dashboard':

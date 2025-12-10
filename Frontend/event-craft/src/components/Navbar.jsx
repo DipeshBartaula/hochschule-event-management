@@ -2,11 +2,16 @@ import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Logo from "../assets/logo-new.png";
-export default function Navbar({ setSearchQuery, showBrand = true }) {
+export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = true }) {
     const [open, setOpen] = useState(false);
     const handleSearchChange = (e) => {
         if (setSearchQuery) {
             setSearchQuery(e.target.value);
+        }
+    };
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && onSearchSubmit) {
+            onSearchSubmit();
         }
     };
     return (
@@ -45,6 +50,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                             placeholder="Search events..."
                             className="w-full rounded-full border border-gray-400 py-2 pl-10 pr-4 text-sm outline-none focus:border-black"
                             onChange={handleSearchChange}
+                            onKeyDown={handleKeyDown}
                         />
                     </div>
                 </div>
@@ -75,6 +81,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                                 placeholder="Search events..."
                                 className="w-full rounded-full border border-gray-400 py-2 pl-10 pr-4 text-sm outline-none focus:border-black"
                                 onChange={handleSearchChange}
+                                onKeyDown={handleKeyDown}
                             />
                         </div>
                     </div>

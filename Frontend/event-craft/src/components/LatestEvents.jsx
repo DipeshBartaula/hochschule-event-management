@@ -1,4 +1,5 @@
 import React from 'react';
+import apiService from '../services/api';
 import { FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
 const events = [
     {
@@ -65,9 +66,7 @@ const LatestEvents = () => {
     React.useEffect(() => {
         const fetchUpcomingEvents = async () => {
             try {
-                const response = await fetch('http://localhost:8080/home/upcoming-events');
-                if (!response.ok) throw new Error('Network response was not ok');
-                const data = await response.json();
+                const data = await apiService.getUpcomingEvents();
                 const eventsArray = Array.isArray(data) ? data : [data];
                 setUpcomingEvents(eventsArray);
             } catch (error) {

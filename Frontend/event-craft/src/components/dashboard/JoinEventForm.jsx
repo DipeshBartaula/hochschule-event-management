@@ -30,10 +30,16 @@ const JoinEventForm = (props) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
+    const [qrCodeValue, setQrCodeValue] = useState(null);
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await apiService.joinEvent(eventDetails.eventId, 1); 
+            const response = await apiService.joinEvent(eventDetails.eventId, 1);
+            if (response && response.qrCode) {
+                setQrCodeValue(response.qrCode);
+            } else if (response && response.data && response.data.qrCode) {
+                setQrCodeValue(response.data.qrCode);
+            }
             if (joinEvent) {
                 joinEvent(eventDetails);
             }
@@ -54,7 +60,7 @@ const JoinEventForm = (props) => {
                 useCORS: true,
                 backgroundColor: '#ffffff',
                 scale: 2,
-                logging: true, 
+                logging: true,
                 allowTaint: true,
             });
             const data = canvas.toDataURL('image/png');
@@ -166,7 +172,14 @@ const JoinEventForm = (props) => {
                             <p className="text-sm mb-6 text-center" style={{ color: '#6b7280' }}>Scan at the entrance</p>
                             <div className="p-4 rounded-xl mb-6" style={{ backgroundColor: '#ffffff', border: '2px dashed #d1d5db' }}>
                                 <QRCodeCanvas
-                                    value="TICKET-XYZ-123456789" 
+                                    value={qrCodeValue || JSON.stringify({
+                                        type: 'ACCESS_TICKET',
+                                        valid: true,
+                                        attendeeName: `${formData.firstName} ${formData.lastName}` || "John Doe",
+                                        eventName: eventDetails.eventName || "Sample Event",
+                                        eventId: eventDetails.eventId ?? 2,
+                                        checkedInAt: new Date().toLocaleTimeString()
+                                    })}
                                     size={192}
                                     level="H"
                                 />
