@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+
 @Controller('home')
 export class HomeController {
     @Get('banner_events')
@@ -14,6 +15,7 @@ export class HomeController {
             }
         ];
     }
+
     @Get('categories')
     getCategories() {
         return [
@@ -39,6 +41,7 @@ export class HomeController {
             }
         ];
     }
+
     @Get('upcoming-events')
     getUpcomingEvents() {
         return [

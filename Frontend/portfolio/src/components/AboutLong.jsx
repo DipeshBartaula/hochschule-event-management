@@ -3,16 +3,11 @@ import { motion } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import ProfileImage from "../assets/long.jpeg";
 import { Link } from "react-router-dom";
-
 const AboutLong = () => {
     return (
         <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-gray-100 font-sans relative">
-
-            
-
-            {/* Main Content Wrapper (added pt-20 to prevent overlap) */}
+            {}
             <div className="px-6 pt-20 pb-16">
-
                 <div className="max-w-5xl mx-auto mb-8 text-center">
                     <Link
                         to="/"
@@ -21,9 +16,8 @@ const AboutLong = () => {
                         ← Back to Home
                     </Link>
                 </div>
-
                 <div className="max-w-5xl mx-auto space-y-16">
-                    {/* Header Start */}
+                    {}
                     <motion.header
                         className="flex flex-col md:flex-row items-center justify-center gap-8 text-center"
                         initial={{ opacity: 0, y: -40 }}
@@ -71,9 +65,8 @@ const AboutLong = () => {
                             </div>
                         </div>
                     </motion.header>
-                    {/* Header End */}
-
-                    {/* Body */}
+                    {}
+                    {}
                     {[
                         {
                             title: "Profile",
@@ -191,8 +184,7 @@ Hi, my name is Long, and I am a back-end software developer with 2.5 years of ex
                             {section.content}
                         </motion.section>
                     ))}
-
-                    {/* Footer (kept, empty) */}
+                    {}
                     <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800">
                     </footer>
                 </div>
@@ -200,5 +192,4 @@ Hi, my name is Long, and I am a back-end software developer with 2.5 years of ex
         </div>
     )
 }
-
 export default AboutLong;

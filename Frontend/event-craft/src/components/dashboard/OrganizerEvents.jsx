@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaPlusCircle, FaEllipsisV, FaCalendarAlt, FaEdit, FaTrash } from 'react-icons/fa';
-
-const OrganizerEvents = ({ events, onCreateClick }) => {
+const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick }) => {
     return (
         <>
             <div className="flex justify-between items-center mb-6">
@@ -41,10 +40,16 @@ const OrganizerEvents = ({ events, onCreateClick }) => {
                         </Link>
                         <div className="px-5 pb-5">
                             <div className="flex gap-2 pt-4 border-t border-gray-100">
-                                <button className="flex-1 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                                <button
+                                    onClick={() => onEditClick(event)}
+                                    className="flex-1 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 rounded-lg flex items-center justify-center gap-2 transition-colors"
+                                >
                                     <FaEdit /> Edit
                                 </button>
-                                <button className="flex-1 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                                <button
+                                    onClick={() => onDeleteClick(event.eventId)}
+                                    className="flex-1 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg flex items-center justify-center gap-2 transition-colors"
+                                >
                                     <FaTrash /> Delete
                                 </button>
                             </div>
@@ -55,5 +60,4 @@ const OrganizerEvents = ({ events, onCreateClick }) => {
         </>
     );
 };
-
 export default OrganizerEvents;

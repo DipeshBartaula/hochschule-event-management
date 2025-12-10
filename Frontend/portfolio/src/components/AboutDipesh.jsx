@@ -3,15 +3,10 @@ import { motion } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import ProfileImage from "../assets/dipesh.jpeg";
 import { Link } from "react-router-dom";
-
 const AboutDipesh = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-gray-100 font-sans relative">
-
-      
-
       <div className="px-6 pt-20 pb-16">
-
         <div className="max-w-5xl mx-auto mb-8 text-center">
           <Link
             to="/"
@@ -20,9 +15,8 @@ const AboutDipesh = () => {
             ← Back to Home
           </Link>
         </div>
-
         <div className="max-w-5xl mx-auto space-y-16">
-          {/* Header Start */}
+          {}
           <motion.header
             className="flex flex-col md:flex-row items-center justify-center gap-8 text-center"
             initial={{ opacity: 0, y: -40 }}
@@ -37,7 +31,6 @@ const AboutDipesh = () => {
               />
               <div className="absolute inset-0 rounded-full bg-indigo-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
             </div>
-
             <div>
               <h1 className="text-4xl md:text-5xl font-extrabold text-white">
                 Dipesh Bartaula
@@ -52,9 +45,8 @@ const AboutDipesh = () => {
               </div>
             </div>
           </motion.header>
-          {/* Header End */}
-
-          {/* Body */}
+          {}
+          {}
           {[
             {
               title: "Profile",
@@ -154,14 +146,11 @@ const AboutDipesh = () => {
               {section.content}
             </motion.section>
           ))}
-
-          {/* ✅ Footer (unchanged, no removal, no text) */}
+          {}
           <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800"></footer>
-
         </div>
       </div>
     </div>
   );
 };
-
 export default AboutDipesh;

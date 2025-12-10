@@ -1,5 +1,4 @@
 import React from 'react';
-
 const StatCard = ({ label, value, trend, positive }) => (
     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
         <p className="text-sm text-gray-500 font-medium mb-1">{label}</p>
@@ -9,5 +8,4 @@ const StatCard = ({ label, value, trend, positive }) => (
         </span>
     </div>
 );
-
 export default StatCard;

@@ -1,21 +1,17 @@
 import { useState } from "react";
-
 export default function MessageInput({ onSend }) {
   const [text, setText] = useState("");
-
   const handleSend = () => {
     if (!text.trim()) return;
     onSend(text.trim());
     setText("");
   };
-
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
-
   return (
     <div className="flex items-center gap-2">
       <textarea

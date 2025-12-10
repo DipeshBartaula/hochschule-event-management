@@ -3,17 +3,12 @@ import { motion } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import ProfileImage from "../assets/zia.jpg";
 import { Link } from "react-router-dom";
-
 export default function AboutZia() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-gray-100 font-sans relative">
-
-      
-
-      {/* Main Content Wrapper (added spacing to avoid overlap) */}
+      {}
       <div className="px-6 pt-20 pb-16">
-
-        {/* Back to Home Button */}
+        {}
         <div className="max-w-5xl mx-auto text-center mb-10">
           <Link
             to="/"
@@ -22,10 +17,8 @@ export default function AboutZia() {
             ← Back to Home
           </Link>
         </div>
-
         <div className="max-w-5xl mx-auto space-y-16">
-
-          {/* Header Section */}
+          {}
           <motion.header
             className="flex flex-col md:flex-row items-center justify-center gap-12 text-center md:text-left"
             initial={{ opacity: 0, y: -40 }}
@@ -40,7 +33,6 @@ export default function AboutZia() {
               />
               <div className="absolute inset-0 rounded-full bg-indigo-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
             </div>
-
             <div className="max-w-xl">
               <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight">
                 Zia Rasheed Ahmed
@@ -48,7 +40,6 @@ export default function AboutZia() {
               <p className="text-lg text-indigo-400 mt-2 font-medium">
                 Software Engineer
               </p>
-
               <div className="flex justify-center md:justify-start gap-6 mt-5 text-gray-400">
                 <a href="mailto:zia.rasheed.ahmed573@gmail.com" className="hover:text-indigo-400 transition">
                   <FaEnvelope size={22} />
@@ -62,8 +53,7 @@ export default function AboutZia() {
               </div>
             </div>
           </motion.header>
-
-          {/* Dynamic Sections */}
+          {}
           {[
             {
               title: "Profile",
@@ -171,10 +161,8 @@ export default function AboutZia() {
               {section.content}
             </motion.section>
           ))}
-
-          {/* Footer (line removed as requested) */}
+          {}
           <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800"></footer>
-
         </div>
       </div>
     </div>

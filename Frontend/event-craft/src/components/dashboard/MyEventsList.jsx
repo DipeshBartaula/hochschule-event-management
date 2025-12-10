@@ -1,12 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
-
-const MyEventsList = ({ userId = 1 }) => {
+const MyEventsList = ({ userId = 1, searchTerm = '' }) => {
   const navigate = useNavigate();
-  const { events } = useEvents();
+  const { events, joinedEvents } = useEvents();
   const [filter, setFilter] = React.useState("Upcoming");
-
   const pastEvents = [
     {
       eventId: 999,
@@ -20,9 +18,16 @@ const MyEventsList = ({ userId = 1 }) => {
     },
   ];
 
-  const displayedEvents =
-    filter === "Upcoming" ? events.slice(0, 3) : pastEvents;
+  const filteredBySearch = (list) => {
+    if (!searchTerm) return list || [];
+    return (list || []).filter(e =>
+      e.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (e.location && e.location.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  };
 
+  const displayedEvents =
+    filter === "Upcoming" ? filteredBySearch(joinedEvents) : filteredBySearch(pastEvents);
   const getStatusColor = (status) => {
     switch (status) {
       case "Confirmed":
@@ -37,11 +42,9 @@ const MyEventsList = ({ userId = 1 }) => {
         return "bg-blue-100 text-blue-800";
     }
   };
-
   const handleOpenChat = (eventId) => {
     navigate(`/user-dashboard/chat?user=${userId}&eventId=${eventId}`);
   };
-
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
       <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
@@ -66,52 +69,55 @@ const MyEventsList = ({ userId = 1 }) => {
           </div>
         </div>
       </div>
-
       <div className="space-y-4">
-        {displayedEvents.map((event) => (
-          <div
-            key={event.eventId}
-            className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow"
-          >
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-1">
-                <h3 className="font-bold text-lg text-gray-900">
-                  {event.eventName}
-                </h3>
-                <span
-                  className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(
-                    event.status || "Confirmed"
-                  )}`}
-                >
-                  {event.status || "Confirmed"}
-                </span>
-              </div>
-              <div className="text-sm text-gray-600 mt-1 space-y-1">
-                <p>
-                  <span className="font-medium">Organizer:</span>{" "}
-                  {event.organizerName || "Mr. Organizer"}
-                </p>
-                <p>
-                  <span className="font-medium">Location:</span>{" "}
-                  {event.location}
-                </p>
-                <p>
-                  <span className="font-medium">Date:</span> {event.eventDate}
-                </p>
-              </div>
-            </div>
-
-            <button
-              className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
-              onClick={() => handleOpenChat(event.eventId)}
-            >
-              Click here for group chat
-            </button>
+        {displayedEvents.length === 0 ? (
+          <div className="text-center py-10 text-gray-500">
+            <p>No events found. Join some events to see them here!</p>
           </div>
-        ))}
+        ) : (
+          displayedEvents.map((event) => (
+            <div
+              key={event.eventId}
+              className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow"
+            >
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-1">
+                  <h3 className="font-bold text-lg text-gray-900">
+                    {event.eventName}
+                  </h3>
+                  <span
+                    className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(
+                      event.status || "Confirmed"
+                    )}`}
+                  >
+                    {event.status || "Confirmed"}
+                  </span>
+                </div>
+                <div className="text-sm text-gray-600 mt-1 space-y-1">
+                  <p>
+                    <span className="font-medium">Organizer:</span>{" "}
+                    {event.organizerName || "Mr. Organizer"}
+                  </p>
+                  <p>
+                    <span className="font-medium">Location:</span>{" "}
+                    {event.location}
+                  </p>
+                  <p>
+                    <span className="font-medium">Date:</span> {event.eventDate}
+                  </p>
+                </div>
+              </div>
+              <button
+                className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
+                onClick={() => handleOpenChat(event.eventId)}
+              >
+                Click here for group chat
+              </button>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
 };
-
 export default MyEventsList;

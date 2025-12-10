@@ -1,14 +1,11 @@
 import React from "react";
 export default function MessageList({ messages, currentUserId }) {
   const safeMessages = Array.isArray(messages) ? messages : [];
-
   return (
-
     <div className="space-y-2">
       {safeMessages.map((m, index) => {
         const isMe = m.senderId === currentUserId;
         const key = `${m.id ?? "noid"}-${index}`;
-
         return (
           <div
             key={key}
@@ -20,7 +17,6 @@ export default function MessageList({ messages, currentUserId }) {
                 {m.senderName?.[0] ?? "U"}
               </div>
             )}
-
             <div className="max-w-[70%]">
               <div
                 className={`rounded-2xl px-3 py-2 text-sm shadow-sm ${isMe
@@ -45,4 +41,3 @@ export default function MessageList({ messages, currentUserId }) {
     </div>
   );
 }
-

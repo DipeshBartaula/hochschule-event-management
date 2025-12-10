@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import ProfileImage from "../assets/venkat.jpeg";
-
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.6 } },
@@ -11,15 +10,11 @@ const fadeUp = {
 const fadeStagger = {
   animate: { transition: { staggerChildren: 0.15 } },
 };
-
 export default function AboutVenkat() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-gray-100 font-sans relative">
-
-      
-
       <div className="px-6 pt-20 pb-12">
-        {/* Back to Home */}
+        {}
         <div className="max-w-5xl mx-auto mb-8 text-center">
           <Link
             to="/"
@@ -28,9 +23,8 @@ export default function AboutVenkat() {
             ← Back to Home
           </Link>
         </div>
-
         <div className="max-w-5xl mx-auto space-y-16">
-          {/* Header */}
+          {}
           <motion.header
             variants={fadeStagger}
             initial="initial"
@@ -45,7 +39,6 @@ export default function AboutVenkat() {
               />
               <div className="absolute inset-0 rounded-full bg-indigo-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
             </motion.div>
-
             <motion.div variants={fadeUp}>
               <h1 className="text-4xl md:text-5xl font-extrabold text-white">
                 Venkat Bhavan Tati
@@ -53,7 +46,6 @@ export default function AboutVenkat() {
               <p className="text-lg text-indigo-400 mt-1 font-medium">
                 Master’s Student | Frontend Developer
               </p>
-
               <div className="flex justify-center gap-6 mt-4 text-gray-400">
                 <a
                   href="mailto:venkatbhavan@gmail.com"
@@ -80,8 +72,7 @@ export default function AboutVenkat() {
               </div>
             </motion.div>
           </motion.header>
-
-          {/* Sections */}
+          {}
           {[
             {
               title: "Profile",
@@ -169,21 +160,18 @@ export default function AboutVenkat() {
               title: "Projects",
               content: (
                 <ul className="list-disc ml-6 space-y-4 text-gray-300">
-
                   <li>
                     <span className="font-semibold text-indigo-400">
                       Dual-Stage Deep Learning Framework for Violence Detection:
                     </span>{" "}
                     Developed a real-time violence detection model using <strong>Faster R-CNN</strong> and <strong>MobileNet V2</strong>, achieving <strong>96.3% testing accuracy</strong>.
                   </li>
-
                   <li>
                     <span className="font-semibold text-indigo-400">
                       Cloud-Based Web Application Deployment:
                     </span>{" "}
                     Designed and deployed a cloud-native web application using <strong>AWS, Docker, and CI/CD automation</strong>.
                   </li>
-
                 </ul>
               ),
             },
@@ -203,12 +191,9 @@ export default function AboutVenkat() {
               {section.content}
             </motion.section>
           ))}
-
-          {/* ✅ Footer Added */}
+          {}
           <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800">
-            
           </footer>
-
         </div>
       </div>
     </div>

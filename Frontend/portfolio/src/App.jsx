@@ -6,12 +6,10 @@ import AboutDipesh from './components/AboutDipesh'
 import AboutLong from './components/AboutLong'
 import AboutAreeb from './components/AboutAreeb'
 import AboutVenkat from './components/AboutVenkat'
-
 function App() {
-
   return (
     <>
-    {/* <AboutZia/> */}
+    {}
       <Routes>
         <Route path='/' element={<AboutUs/>}/>
         <Route path='/about-zia' element={<AboutZia/>}/>
@@ -24,5 +22,4 @@ function App() {
     </>
   )
 }
-
 export default App

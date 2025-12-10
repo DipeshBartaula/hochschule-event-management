@@ -4,7 +4,6 @@ import MessageInput from "./MessageInput";
 import chatService from "../api/chatService";
 import eventService from "../../events/api/eventService";
 import apiService from "../../../services/api";
-
 function mapServerMessage(msg) {
   return {
     id: msg.message_id ?? msg.chatId ?? msg.id,
@@ -15,28 +14,22 @@ function mapServerMessage(msg) {
     createdAt: msg.created_at ?? msg.timestamp,
   };
 }
-
 export default function EventChat({ eventId, userId, userName }) {
   const [messages, setMessages] = useState([]);
   const currentUserId = userId;
   const currentUserName = userName;
   const event = apiService.getEventById(eventId);
-
   useEffect(() => {
     if (!eventId || !currentUserId) return;
-
     chatService.connect();
     chatService.joinGroup({ userId: currentUserId, groupId: eventId });
-
     setMessages([]);
-
     const handleNew = (raw) => {
       console.log("NEW_MESSAGE raw from server:", raw);
       const msg = mapServerMessage(raw);
       console.log("Mapped:", msg);
       setMessages((prev) => [...(prev || []), msg]);
     };
-
     const handleUnread = (data) => {
       console.log("UNREAD_MESSAGES raw:", data);
       const list = Array.isArray(data) ? data : [];
@@ -46,7 +39,6 @@ export default function EventChat({ eventId, userId, userName }) {
         return mm;
       });
       setMessages((prev) => [...mapped, ...(prev || [])]);
-
       if (list.length > 0) {
         const last = list[list.length - 1];
         chatService.markRead({
@@ -56,23 +48,19 @@ export default function EventChat({ eventId, userId, userName }) {
         });
       }
     };
-
     chatService.onNewMessage(handleNew);
     chatService.onUnreadMessages(handleUnread);
-
     return () => {
       chatService.offNewMessage(handleNew);
       chatService.offUnreadMessages(handleUnread);
     };
   }, [eventId, currentUserId]);
-
   const handleSend = (text) => {
     chatService.sendMessage({
       groupId: eventId,
       content: text,
       senderId: currentUserId,
     });
-
     setMessages((prev) => [
       ...(prev || []),
       {
@@ -85,7 +73,6 @@ export default function EventChat({ eventId, userId, userName }) {
       },
     ]);
   };
-
   return (
     <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 bg-white/80 backdrop-blur">
@@ -103,15 +90,12 @@ export default function EventChat({ eventId, userId, userName }) {
           Group chat
         </span>
       </div>
-
       <div className="flex-1 bg-slate-50 px-4 py-3 overflow-y-auto">
         <MessageList messages={messages} currentUserId={currentUserId} />
       </div>
-
       <div className="border-t border-slate-200 bg-white px-3 py-2">
         <MessageInput onSend={handleSend} />
       </div>
     </div>
   );
 }
-

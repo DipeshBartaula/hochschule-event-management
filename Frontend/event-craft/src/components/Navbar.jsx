@@ -2,16 +2,13 @@ import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Logo from "../assets/logo-new.png";
-
 export default function Navbar({ setSearchQuery, showBrand = true }) {
     const [open, setOpen] = useState(false);
-
     const handleSearchChange = (e) => {
         if (setSearchQuery) {
             setSearchQuery(e.target.value);
         }
     };
-
     return (
         <nav className="w-full border-b border-gray-300 bg-white">
             <div className="flex max-w-full w-[100%] items-center justify-between px-4 py-3 md:py-4">
@@ -37,9 +34,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                                 }`}
                         />
                     </button>
-
                 </div>
-
                 <div className="hidden flex-1 justify-center md:flex">
                     <div className="relative w-full max-w-md">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -53,11 +48,12 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                         />
                     </div>
                 </div>
-
                 <div className="hidden items-center gap-6 text-sm md:flex">
-
                     <Link to="/organizer-dashboard" className="hover:underline cursor-pointer font-bold text-black">
                         Organizer
+                    </Link>
+                    <Link to="/admin-dashboard" className="hover:underline cursor-pointer font-bold text-black">
+                        Admin
                     </Link>
                     <Link to="/user-dashboard" className="hover:underline cursor-pointer font-bold text-black">
                         User
@@ -66,7 +62,6 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                     <button className="hover:underline cursor-pointer">Signup</button>
                 </div>
             </div>
-
             <div className={`md:hidden border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out
                 ${open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"}`}>
                 <div className="px-4 pb-4 pt-2">
@@ -83,11 +78,12 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                             />
                         </div>
                     </div>
-
                     <div className="flex flex-col gap-2 text-sm">
-
                         <Link to="/organizer-dashboard" className="w-full text-left hover:underline cursor-pointer font-bold">
                             Organizer Dashboard
+                        </Link>
+                        <Link to="/admin-dashboard" className="w-full text-left hover:underline cursor-pointer font-bold">
+                            Admin Dashboard
                         </Link>
                         <Link to="/user-dashboard" className="w-full text-left hover:underline cursor-pointer font-bold">
                             User Dashboard
