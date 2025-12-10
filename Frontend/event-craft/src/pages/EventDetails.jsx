@@ -12,7 +12,6 @@ import JoinEventForm from '../components/dashboard/JoinEventForm';
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const navigate = useNavigate();
     const event = apiService.getEventById(id);
     const [activeView, setActiveView] = useState("home");
     const [showJoinModal, setShowJoinModal] = useState(false);
@@ -40,7 +39,6 @@ const EventDetails = () => {
     }
     return (
         <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
-        <div className="flex h-full overflow-hidden bg-white font-sans text-gray-900">
             <Sidebar
                 activeView={activeView}
                 setActiveView={handleSidebarNavigation}
