@@ -20,6 +20,7 @@ export class ChatService {
           sender_id: sender_id,
           content: content,
         },
+        include: {User: {select: {full_name: true}}}
       });
       await this.prisma.chatGroupMember.updateMany({
         where: {
@@ -48,6 +49,7 @@ export class ChatService {
           chat_group_id: chat_group_id,
           message_id: before_cursor ? { lt: before_cursor } : undefined,
         },
+        include: {User: {select: {full_name: true}}},
         orderBy: { message_id: 'desc' },
         take: limit,
       });
