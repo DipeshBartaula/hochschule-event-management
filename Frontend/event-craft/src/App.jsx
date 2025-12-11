@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React from 'react'
 import './App.css'
 import LandingPage from './pages/LandingPage';
 import EventDetails from './pages/EventDetails';
@@ -19,6 +19,9 @@ import AdminEventDetails from './pages/AdminEventDetails';
 import AdminApprovedEvents from './pages/AdminApprovedEvents';
 import AdminRejectedEvents from './pages/AdminRejectedEvents';
 import AdminEventView from './pages/AdminEventView';
+import AdminChangesRequested from './pages/AdminChangesRequested';
+import AdminUsersList from './pages/AdminUsersList';
+import AdminUserProfile from './pages/AdminUserProfile';
 
 function App() {
   return (
@@ -63,37 +66,63 @@ function App() {
             }
           />
 
+          <Route path="/admin/pending-events" element={
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminPendingEvents />
+              </RequireRole>
+            </RequireAuth>
+          } />
+
+          <Route path="/admin/changes-requested" element={
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminChangesRequested />
+              </RequireRole>
+            </RequireAuth>
+          } />
+
+          <Route path="/admin/users" element={
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminUsersList />
+              </RequireRole>
+            </RequireAuth>
+          } />
+
+          <Route path="/admin/users/:userId/profile" element={
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminUserProfile />
+              </RequireRole>
+            </RequireAuth>
+          } />
+
           <Route path="/admin/approved-events" element={
-              <RequireAuth>
-                <RequireRole allowed="Admin">
-                  <AdminApprovedEvents />
-                </RequireRole>
-              </RequireAuth>
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminApprovedEvents />
+              </RequireRole>
+            </RequireAuth>
           } />
 
           <Route path="/admin/rejected-events" element={
-                          <RequireAuth>
-                <RequireRole allowed="Admin">
-            <AdminRejectedEvents />
-                            </RequireRole>
-              </RequireAuth>
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminRejectedEvents />
+              </RequireRole>
+            </RequireAuth>
           } />
 
-          <Route path="/admin/pending-events" element={
-                          <RequireAuth>
-                <RequireRole allowed="Admin">
-            <AdminPendingEvents />
-                            </RequireRole>
-              </RequireAuth>
-          } />
           <Route path="/admin/events/:id" element={
-                          <RequireAuth>
-                <RequireRole allowed="Admin">
-            <AdminEventDetails />
-                            </RequireRole>
-              </RequireAuth>
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminEventDetails />
+              </RequireRole>
+            </RequireAuth>
           } />
-        <Route path="/admin/events/:id/view" element={<AdminEventView />} />
+
+          <Route path="/admin/events/:id/view" element={<AdminEventView />} />
 
         </Routes>
       {/* </Router> */}

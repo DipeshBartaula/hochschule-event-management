@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaTimesCircle, FaClock, FaCheckCircle } from "react-icons/fa";
+import { FaTimesCircle, FaClock, FaCheckCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
 import * as api from "../lib/api";
 import { MOCK_EVENTS } from "../data/mockEvents";
 
@@ -21,8 +21,9 @@ export default function AdminRejectedEvents() {
       setLoading(true);
       try {
         if (typeof api.fetchEventsByStatus === "function") {
-          const data = await api.fetchEventsByStatus("Disapproved"); // adapt if your backend uses "rejected"
+          const data = await api.fetchEventsByStatus("Disapproved");
           if (!mounted) return;
+          // The data is now correctly extracted in the API function
           setEvents(Array.isArray(data) ? data : []);
           return;
         }
@@ -62,12 +63,14 @@ export default function AdminRejectedEvents() {
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar
-        activeView={"Disapproved"}
+        activeView={"rejected"}
         setActiveView={() => {}}
         menuItems={[
           { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-          { id: "Disapproved", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
+          { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
         ]}
       />
 
@@ -84,29 +87,50 @@ export default function AdminRejectedEvents() {
 
             <div className="grid gap-4">
               {events.map((ev) => (
-                <div key={ev.eventId} className="flex items-center gap-4 bg-white shadow-sm border rounded-md p-4">
-                  <img
-                    src={ev.eventThumbnail}
-                    alt={ev.eventName}
-                    className="w-40 h-28 object-cover rounded-md flex-shrink-0"
-                  />
-                  <div className="flex-1">
-                    <div className="text-lg font-semibold">{ev.eventName}</div>
-                    <div className="text-sm text-gray-500 mt-1">
-                      {ev.eventDate} • {ev.startTime} • {ev.location}
+                <div key={ev.event_id} className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
+                  <div className="absolute left-0 top-0 h-full w-1 bg-red-500" />
+                  <div className="ml-1 p-4 flex items-center gap-4">
+                    <img
+                      src={ev.eventThumbnail || '/placeholder-event.jpg'}
+                      alt={ev.title}
+                      className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+                    />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="text-lg font-semibold text-slate-900">{ev.title}</div>
+                        <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700">
+                          REJECTED
+                        </span>
+                      </div>
+                      <div className="text-sm text-slate-500 mb-2">
+                        {new Date(ev.event_date).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false
+                        })} • {ev.location}
+                      </div>
+                      <div className="text-sm text-slate-600 mb-2 line-clamp-2">
+                        {ev.description}
+                      </div>
+                      {ev.disapproval_reason && (
+                        <div className="text-sm text-red-700 p-3 bg-red-50 rounded-lg">
+                          <strong>Rejection Reason:</strong> {ev.disapproval_reason}
+                        </div>
+                      )}
                     </div>
-                    <div className="text-sm text-gray-600 mt-2 line-clamp-2">
-                      {ev.description}
-                    </div>
-                  </div>
 
-                  <div className="flex flex-col gap-2">
-                    <button
-                      onClick={() => nav(`/admin/events/${ev.event_id}/view`)}
-                      className="px-4 py-2 rounded-md border bg-white text-sm hover:bg-gray-50"
-                    >
-                      View
-                    </button>
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => nav(`/admin/events/${ev.event_id}/view`)}
+                        className="inline-flex items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                      >
+                        View Details
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

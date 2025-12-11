@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
 
 // Icons
 import { 
@@ -105,9 +105,11 @@ export default function AdminEventView() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         menuItems={[
-          { id: "pending-events", label: "Pending Events",icon: <FaClock />, path: "/admin/pending-events" },
-          { id: "approved", label: "Approved",icon: <FaCheckCircle />, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected",icon: <FaTimesCircle />, path: "/admin/rejected-events" },
+          { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
         ]}
       />
 
