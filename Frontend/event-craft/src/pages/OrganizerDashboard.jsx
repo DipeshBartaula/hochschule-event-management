@@ -18,7 +18,7 @@ const OrganizerDashboard = () => {
     const location = useLocation();
     const { user } = useAuth();
     const { events, addEvent, updateEvent, deleteEvent } = useEvents();
-    
+
     const [activeView, setActiveView] = useState(
         location.state?.activeView || 'dashboard'
     );
@@ -36,7 +36,13 @@ const OrganizerDashboard = () => {
 
     const handleCreateEvent = (formData) => {
         if (editingEvent) {
-            updateEvent({ ...editingEvent, ...formData });
+            // Ensure we keep the ID and other properties while overwriting with form data
+            const updatedEvent = {
+                ...editingEvent,
+                ...formData
+            };
+            console.log("Updating event:", updatedEvent);
+            updateEvent(updatedEvent);
             setEditingEvent(null);
         } else {
             const newEvent = {
@@ -45,6 +51,8 @@ const OrganizerDashboard = () => {
                 eventDate: formData.eventDate,
                 location: formData.location,
                 price: formData.price || 'Free',
+                // Add all other fields
+                ...formData
             };
             addEvent(newEvent);
         }
@@ -88,7 +96,7 @@ const OrganizerDashboard = () => {
         switch (activeView) {
             case 'dashboard':
                 return <DashboardOverview events={filteredEvents} />;
-            
+
             case 'my-events':
                 return (
                     <OrganizerEvents
@@ -101,7 +109,7 @@ const OrganizerDashboard = () => {
                         onDeleteClick={handleDeleteEvent}
                     />
                 );
-            
+
             case 'create-event':
                 return (
                     <CreateEventForm
@@ -109,27 +117,27 @@ const OrganizerDashboard = () => {
                         initialData={editingEvent}
                     />
                 );
-            
+
             case 'verify-tickets':
                 return <TicketVerifier />;
-            
+
             case 'analytics':
                 return <AnalyticsView />;
-            
+
             case 'inbox':
                 return <InboxView user={user} onOpenChat={handleOpenChat} />;
-            
+
             case 'chat':
                 return activeChatData ? (
                     <ChatView
-                        user={user} 
-                        chatData={activeChatData} 
-                        onBack={handleBackToInbox} 
+                        user={user}
+                        chatData={activeChatData}
+                        onBack={handleBackToInbox}
                     />
                 ) : (
                     <InboxView user={user} onOpenChat={handleOpenChat} />
                 );
-            
+
             default:
                 return (
                     <div className="p-12 text-center text-gray-500">
@@ -142,19 +150,19 @@ const OrganizerDashboard = () => {
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
             {/* Sidebar - Fixed */}
-            <Sidebar 
-                activeView={activeView} 
-                setActiveView={handleMenuClick} 
-                menuItems={organizerMenuItems} 
+            <Sidebar
+                activeView={activeView}
+                setActiveView={handleMenuClick}
+                menuItems={organizerMenuItems}
             />
 
             {/* Main Content Area */}
             <main className="flex-1 flex flex-col h-full overflow-hidden">
                 {/* Header - Fixed at top */}
-                <DashboardHeader 
-                    user={user} 
-                    searchTerm={searchTerm} 
-                    onSearchChange={setSearchTerm} 
+                <DashboardHeader
+                    user={user}
+                    searchTerm={searchTerm}
+                    onSearchChange={setSearchTerm}
                 />
 
                 {/* Scrollable Content Area */}

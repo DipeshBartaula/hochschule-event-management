@@ -141,11 +141,10 @@ const TicketVerifier = () => {
 
       {result && (
         <div
-          className={`mt-3 border rounded-lg p-4 text-sm ${
-            result.valid
+          className={`mt-3 border rounded-lg p-4 text-sm ${result.valid
               ? "border-emerald-400 bg-emerald-50"
               : "border-red-400 bg-red-50"
-          }`}
+            }`}
         >
           {result.valid ? (
             <>

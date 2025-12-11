@@ -12,8 +12,10 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         petsAllowed: 'No',
         specialArrangements: 'None',
         maxParticipants: '',
-        price: ''
+        price: '',
+        eventThumbnail: '' // Added default thumbnail field
     };
+    const fileInputRef = React.useRef(null);
     const [formData, setFormData] = useState(defaultData);
     useEffect(() => {
         if (initialData) {
@@ -29,6 +31,21 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         onSubmit(formData);
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setFormData(prev => ({ ...prev, eventThumbnail: reader.result }));
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const triggerFileInput = () => {
+        fileInputRef.current.click();
     };
     return (
         <div className="max-w-4xl mx-auto">
@@ -132,9 +149,34 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                     <div className="space-y-6">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
-                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50">
-                                <FaPlusCircle size={32} className="mb-2" />
-                                <span className="text-sm font-medium">Click to upload</span>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                className="hidden"
+                                accept="image/*"
+                            />
+                            <div
+                                onClick={triggerFileInput}
+                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden relative"
+                            >
+                                {formData.eventThumbnail ? (
+                                    <div className="w-full h-full relative group">
+                                        <img
+                                            src={formData.eventThumbnail}
+                                            alt="Event thumbnail"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <span className="text-white font-medium">Click to change</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <FaPlusCircle size={32} className="mb-2" />
+                                        <span className="text-sm font-medium">Click to upload</span>
+                                    </>
+                                )}
                             </div>
                         </div>
                         <button type="button" className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">

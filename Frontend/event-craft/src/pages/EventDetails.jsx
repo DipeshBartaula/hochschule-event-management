@@ -9,16 +9,20 @@ import { useAuth } from '../context/AuthProvider';
 import chatService from '../features/chat/api/chatService';
 import { getSidebarItems } from '../config/sidebarConfig';
 import JoinEventForm from '../components/dashboard/JoinEventForm';
+import LoginPromptModal from '../components/dashboard/LoginPromptModal';
+import { useEvents } from '../context/EventContext';
 
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const event = apiService.getEventById(id);
+    const { events } = useEvents(); // Get events from context
+    const event = events.find(e => e.eventId === parseInt(id)); // Find event from context
     const { user } = useAuth();
-    
+
     const [activeView, setActiveView] = useState("event-details");
     const [chatLoading, setChatLoading] = useState(false);
     const [showJoinModal, setShowJoinModal] = useState(false);
+    const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
     // Get sidebar items based on user
     const sidebarItems = getSidebarItems(user);
@@ -26,7 +30,7 @@ const EventDetails = () => {
     // Handle sidebar navigation - navigate to appropriate dashboard
     const handleSidebarNavigation = (viewId) => {
         console.log('Navigating to:', viewId, 'User role:', user?.role);
-        
+
         // If item has a path (like home, login, signup), navigate directly
         const item = sidebarItems.find(i => i.id === viewId);
         if (item?.path) {
@@ -46,15 +50,15 @@ const EventDetails = () => {
             case 'Admin':
                 navigate('/admin-dashboard', { state: { activeView: viewId } });
                 break;
-            
+
             case 'EventOwner':
                 navigate('/organizer-dashboard', { state: { activeView: viewId } });
                 break;
-            
+
             case 'Participant':
                 navigate('/user-dashboard', { state: { activeView: viewId } });
                 break;
-            
+
             default:
                 navigate('/');
                 break;
@@ -69,7 +73,7 @@ const EventDetails = () => {
         }
 
         const userId = user.user_id;
-        
+
         if (!userId) {
             console.error('User ID not found. User object:', user);
             alert('User information is incomplete. Please login again.');
@@ -79,7 +83,7 @@ const EventDetails = () => {
 
         try {
             setChatLoading(true);
-            
+
             const senderId = parseInt(userId);
             const eventId = parseInt(id);
 
@@ -88,7 +92,7 @@ const EventDetails = () => {
             if (isNaN(senderId) || isNaN(eventId)) {
                 throw new Error('Invalid user or event ID');
             }
-            
+
             const chatGroup = await chatService.startPrivateChatWithOwner({
                 senderId: senderId,
                 eventId: eventId,
@@ -121,7 +125,7 @@ const EventDetails = () => {
             <div className="flex items-center justify-center h-screen">
                 <div className="text-center">
                     <h2 className="text-2xl font-semibold text-gray-900 mb-2">Event not found</h2>
-                    <button 
+                    <button
                         onClick={() => navigate('/')}
                         className="text-green-600 hover:text-green-700 underline"
                     >
@@ -163,11 +167,10 @@ const EventDetails = () => {
                                         <button
                                             onClick={handleChatWithOwner}
                                             disabled={chatLoading}
-                                            className={`transition-all duration-200 ${
-                                                chatLoading
-                                                    ? 'opacity-50 cursor-not-allowed'
-                                                    : 'hover:opacity-70 cursor-pointer'
-                                            }`}
+                                            className={`transition-all duration-200 ${chatLoading
+                                                ? 'opacity-50 cursor-not-allowed'
+                                                : 'hover:opacity-70 cursor-pointer'
+                                                }`}
                                             aria-label="Chat with event owner"
                                             title="Chat with event owner"
                                         >
@@ -215,7 +218,13 @@ const EventDetails = () => {
                                 </div>
 
                                 <button
-                                    onClick={() => setShowJoinModal(true)}
+                                    onClick={() => {
+                                        if (!user) {
+                                            setShowLoginPrompt(true);
+                                            return;
+                                        }
+                                        setShowJoinModal(true);
+                                    }}
                                     className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
                                 >
                                     Join Event
@@ -250,6 +259,13 @@ const EventDetails = () => {
                 <JoinEventForm
                     onClose={() => setShowJoinModal(false)}
                     event={event}
+                />
+            )}
+
+            {/* Login Prompt Modal */}
+            {showLoginPrompt && (
+                <LoginPromptModal
+                    onClose={() => setShowLoginPrompt(false)}
                 />
             )}
         </div>

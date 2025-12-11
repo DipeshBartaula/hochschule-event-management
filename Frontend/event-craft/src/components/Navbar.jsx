@@ -4,23 +4,31 @@ import { Link } from "react-router-dom";
 import Logo from "../assets/logo-new.png";
 import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
-export default function Navbar({ setSearchQuery, showBrand = true }) {
+export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = true }) {
     const [open, setOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false); // user dropdown
     const menuRef = useRef(null);
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+
     const handleSearchChange = (e) => {
         if (setSearchQuery) {
             setSearchQuery(e.target.value);
         }
     };
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && onSearchSubmit) {
+            onSearchSubmit();
+        }
+    };
+
     useEffect(() => {
         function onDocClick(e) {
-        if (!menuRef.current) return;
-        if (!menuRef.current.contains(e.target)) {
-            setUserMenuOpen(false);
-        }
+            if (!menuRef.current) return;
+            if (!menuRef.current.contains(e.target)) {
+                setUserMenuOpen(false);
+            }
         }
         document.addEventListener("mousedown", onDocClick);
         return () => document.removeEventListener("mousedown", onDocClick);
@@ -33,9 +41,9 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
         const name = user.full_name || user.email || "";
         const parts = name.trim().split(/\s+/);
         const initials =
-        parts.length === 1
-            ? parts[0].slice(0, 1).toUpperCase()
-            : (parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)).toUpperCase();
+            parts.length === 1
+                ? parts[0].slice(0, 1).toUpperCase()
+                : (parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)).toUpperCase();
         return initials;
     })();
 
@@ -43,13 +51,14 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
         // close menus then logout
         setUserMenuOpen(false);
         try {
-        logout();
+            logout();
         } catch (err) {
-        // fallback: navigate to login anyway
-        console.error("logout error", err);
-        navigate("/login", { replace: true });
+            // fallback: navigate to login anyway
+            console.error("logout error", err);
+            navigate("/login", { replace: true });
         }
     };
+
     return (
         <nav className="w-full border-b border-gray-300 flex justify-center bg-white">
             <div className="flex max-w-6xl w-[100%] items-center justify-between px-4 py-3 md:py-4">
@@ -86,6 +95,7 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                             placeholder="Search events..."
                             className="w-full rounded-full border border-gray-400 py-2 pl-10 pr-4 text-sm outline-none focus:border-black"
                             onChange={handleSearchChange}
+                            onKeyDown={handleKeyDown}
                         />
                     </div>
                 </div>
@@ -101,56 +111,56 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                     </Link>
                     {/* <button className="hover:underline cursor-pointer">Login</button>
                     <button className="hover:underline cursor-pointer">Signup</button> */}
-{!user ? (
-            <>
-              <Link to="/login" className="hover:underline">Login</Link>
-              <Link to="/register" className="hover:underline">Signup</Link>
-            </>
-          ) : (
-            <>
-              {/* <Link to="/dashboard" className="hover:underline">Dashboard</Link> */}
+                    {!user ? (
+                        <>
+                            <Link to="/login" className="hover:underline">Login</Link>
+                            <Link to="/register" className="hover:underline">Signup</Link>
+                        </>
+                    ) : (
+                        <>
+                            {/* <Link to="/dashboard" className="hover:underline">Dashboard</Link> */}
 
-              {/* User avatar button */}
-              <div className="relative" ref={menuRef}>
-                <button
-                  onClick={() => setUserMenuOpen((s) => !s)}
-                  className="flex items-center gap-2 rounded-full px-2 py-1 hover:bg-gray-100 focus:outline-none"
-                  aria-haspopup="true"
-                  aria-expanded={userMenuOpen}
-                >
-                  <div className="h-8 w-8 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">
-                    {avatar}
-                  </div>
-                  <span className="hidden md:inline text-sm">{user.full_name || user.email}</span>
-                </button>
+                            {/* User avatar button */}
+                            <div className="relative" ref={menuRef}>
+                                <button
+                                    onClick={() => setUserMenuOpen((s) => !s)}
+                                    className="flex items-center gap-2 rounded-full px-2 py-1 hover:bg-gray-100 focus:outline-none"
+                                    aria-haspopup="true"
+                                    aria-expanded={userMenuOpen}
+                                >
+                                    <div className="h-8 w-8 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">
+                                        {avatar}
+                                    </div>
+                                    <span className="hidden md:inline text-sm">{user.full_name || user.email}</span>
+                                </button>
 
-                {/* Dropdown */}
-                {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 rounded-md bg-white border shadow-lg z-50">
-                    <div className="px-3 py-2 border-b text-sm text-gray-700">
-                      <div className="font-medium">{user.full_name || user.email}</div>
-                      <div className="text-xs text-gray-500">{user.role}</div>
-                    </div>
-                    <div className="flex flex-col py-1">
-                      <Link
-                        to="/profile"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="px-3 py-2 text-sm hover:bg-gray-100"
-                      >
-                        Profile
-                      </Link>
-                      <button
-                        onClick={handleLogout}
-                        className="text-left px-3 py-2 text-sm hover:bg-gray-100"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}        
+                                {/* Dropdown */}
+                                {userMenuOpen && (
+                                    <div className="absolute right-0 mt-2 w-48 rounded-md bg-white border shadow-lg z-50">
+                                        <div className="px-3 py-2 border-b text-sm text-gray-700">
+                                            <div className="font-medium">{user.full_name || user.email}</div>
+                                            <div className="text-xs text-gray-500">{user.role}</div>
+                                        </div>
+                                        <div className="flex flex-col py-1">
+                                            <Link
+                                                to="/profile"
+                                                onClick={() => setUserMenuOpen(false)}
+                                                className="px-3 py-2 text-sm hover:bg-gray-100"
+                                            >
+                                                Profile
+                                            </Link>
+                                            <button
+                                                onClick={handleLogout}
+                                                className="text-left px-3 py-2 text-sm hover:bg-gray-100"
+                                            >
+                                                Logout
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    )}
 
                 </div>
             </div>
@@ -184,24 +194,24 @@ export default function Navbar({ setSearchQuery, showBrand = true }) {
                         <button className="w-full text-left hover:underline cursor-pointer">Signup</button> */}
 
                         {!user ? (
-                    <>
-                        <Link to="/login" className="w-full text-left hover:underline">Login</Link>
-                        <Link to="/register" className="w-full text-left hover:underline">Signup</Link>
-                    </>
-                    ) : (
-                    <>
-                        <div className="flex items-center gap-3 px-2 py-2 border rounded">
-                        <div className="h-10 w-10 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">{avatar}</div>
-                        <div>
-                            <div className="font-medium">{user.full_name || user.email}</div>
-                            <div className="text-xs text-gray-500">{user.role}</div>
-                        </div>
-                        </div>
+                            <>
+                                <Link to="/login" className="w-full text-left hover:underline">Login</Link>
+                                <Link to="/register" className="w-full text-left hover:underline">Signup</Link>
+                            </>
+                        ) : (
+                            <>
+                                <div className="flex items-center gap-3 px-2 py-2 border rounded">
+                                    <div className="h-10 w-10 rounded-full bg-emerald-500 text-white grid place-items-center font-medium">{avatar}</div>
+                                    <div>
+                                        <div className="font-medium">{user.full_name || user.email}</div>
+                                        <div className="text-xs text-gray-500">{user.role}</div>
+                                    </div>
+                                </div>
 
-                        {/* <Link to="/dashboard" className="w-full text-left hover:underline">Dashboard</Link> */}
-                        <button onClick={handleLogout} className="w-full text-left hover:underline">Logout</button>
-                    </>
-                    )}
+                                {/* <Link to="/dashboard" className="w-full text-left hover:underline">Dashboard</Link> */}
+                                <button onClick={handleLogout} className="w-full text-left hover:underline">Logout</button>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>
