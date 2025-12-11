@@ -292,6 +292,8 @@ async function main() {
   console.log('Created additional users.');
 
   // Create more events with different statuses
+  
+  // Event with "Changes Requested" (Pending with disapproval_reason)
   const musicConcert = await prisma.event.create({
     data: {
       owner_id: owner2.user_id,
@@ -305,6 +307,7 @@ async function main() {
       event_date: new Date('2025-07-20T16:00:00Z'),
       event_time: new Date('1970-01-01T16:00:00Z'),
       status: 'Pending',
+      disapproval_reason: 'Please provide more details about the event location and add contact information.',
       EventActivity: {
         create: [
           {
@@ -327,6 +330,55 @@ async function main() {
         create: [
           { media_type: 'Poster', file_path: 'https://example.com/music-festival.jpg' },
           { media_type: 'Flyer', file_path: 'https://example.com/music-festival-flyer.jpg' },
+        ],
+      },
+    },
+  });
+
+  // Event with "Pending" status (null disapproval_reason)
+  const codingBootcamp = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Full-Stack Coding Bootcamp',
+      description: 'Intensive 3-day coding bootcamp covering frontend and backend development.',
+      category_id: categories[0].category_id, // Technology
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, IT Building, Room 101, Fulda, Germany',
+      event_type: 'Workshop',
+      event_date: new Date('2025-04-15T09:00:00Z'),
+      event_time: new Date('1970-01-01T09:00:00Z'),
+      status: 'Pending',
+      disapproval_reason: null, // This makes it a pure "pending" event
+      EventActivity: {
+        create: [
+          {
+            title: 'Frontend Development with React',
+            start_time: new Date('1970-01-01T09:00:00Z'),
+            end_time: new Date('1970-01-01T12:00:00Z'),
+            description: 'Learn modern React development techniques.',
+            speaker: 'Frontend Expert',
+          },
+          {
+            title: 'Backend APIs with Node.js',
+            start_time: new Date('1970-01-01T13:00:00Z'),
+            end_time: new Date('1970-01-01T16:00:00Z'),
+            description: 'Build RESTful APIs using Node.js and Express.',
+            speaker: 'Backend Developer',
+          },
+          {
+            title: 'Database Design Workshop',
+            start_time: new Date('1970-01-01T16:30:00Z'),
+            end_time: new Date('1970-01-01T18:00:00Z'),
+            description: 'Design efficient database schemas.',
+            speaker: 'Database Architect',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Poster', file_path: 'https://example.com/coding-bootcamp.jpg' },
+          { media_type: 'Image', file_path: 'https://example.com/bootcamp-brochure.jpg' },
         ],
       },
     },
@@ -370,7 +422,45 @@ async function main() {
       },
     },
   });
-  console.log('Created additional events.');
+
+  // Event with "Disapproved/Rejected" status
+  const controversialEvent = await prisma.event.create({
+    data: {
+      owner_id: owner2.user_id,
+      title: 'Controversial Debate Night',
+      description: 'Open debate on sensitive political topics.',
+      category_id: categories[2].category_id, // Business
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda Community Center, Fulda, Germany',
+      event_type: 'Discussion',
+      event_date: new Date('2025-06-10T19:00:00Z'),
+      event_time: new Date('1970-01-01T19:00:00Z'),
+      status: 'Disapproved',
+      disapproval_reason: 'Event content may be inappropriate for the university community and could lead to conflicts.',
+      EventActivity: {
+        create: [
+          {
+            title: 'Opening Statements',
+            start_time: new Date('1970-01-01T19:00:00Z'),
+            end_time: new Date('1970-01-01T19:30:00Z'),
+            description: 'Participants present their positions.',
+            speaker: 'Debate Moderator',
+          },
+        ],
+      },
+      EventMedia: {
+        create: [
+          { media_type: 'Flyer', file_path: 'https://example.com/debate-night.jpg' },
+        ],
+      },
+    },
+  });
+  console.log('Created additional events:');
+  console.log(`- Changes Requested: ${musicConcert.title} (Pending with feedback)`);
+  console.log(`- Pure Pending: ${codingBootcamp.title} (Pending, awaiting review)`);
+  console.log(`- Rejected: ${controversialEvent.title} (Disapproved)`);
+  console.log(`- Approved: ${techWorkshop.title} (Already approved)`);
 
   // 5. Create Event Chat Groups (one for each event, with owner as member)
   const chatGroup1 = await prisma.chatGroup.create({
