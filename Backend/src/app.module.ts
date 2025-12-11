@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -8,6 +9,8 @@ import { EventsModule } from './events/events.module';
 import { ChatModule } from './chat/chat.module';
 import { AuthModule } from './auth/auth.module';
 import { HomeModule } from './home/home.module';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { RouteRolesGuard } from './auth/route-roles.guard';
 
 @Module({
   imports: [
@@ -20,6 +23,16 @@ import { HomeModule } from './home/home.module';
     HomeModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard, // JWT authentication guard (global, but skips public routes)
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RouteRolesGuard, // Role-based authorization guard (global)
+    },
+  ],
 })
 export class AppModule {}

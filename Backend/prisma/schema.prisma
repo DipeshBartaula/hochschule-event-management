@@ -29,7 +29,7 @@ model ChatGroupMember {
   chat_group_id Int
   user_id       Int
   joined_at     DateTime  @default(now()) @db.Timestamp(0)
-  last_read_message_id BigInt?
+  last_read_message_id BigInt? 
   ChatGroup     ChatGroup @relation(fields: [chat_group_id], references: [chat_group_id], onDelete: Cascade)
   User          User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
 
@@ -58,9 +58,13 @@ model Event {
   event_date    DateTime        @db.Date
   event_id      Int             @id @default(autoincrement())
   event_time    DateTime        @db.Time(0)
+  latitude      Float           @db.Double
+  longitude     Float           @db.Double
   location      String          @db.VarChar(255)
+  event_type    String
   owner_id      Int
   status        Event_status    @default(Pending)
+  disapproval_reason String?    @db.Text
   title         String          @db.VarChar(255)
   ChatGroup     ChatGroup?
   Category      Category        @relation(fields: [category_id], references: [category_id])

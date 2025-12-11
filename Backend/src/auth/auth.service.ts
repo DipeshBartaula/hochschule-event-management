@@ -2,7 +2,9 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService, SafeUser } from '../users/users.service';
 import { User } from '@prisma/client';
-import { compare } from 'bcryptjs';
+import { User_role } from '@prisma/client';
+import { compare, hash } from 'bcryptjs';
+import { SigninDto } from './dto/signin.dto';
 
 @Injectable()
 export class AuthService {
@@ -54,6 +56,31 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
 
+    return safeUser;
+  }
+
+  async validateUserExits(email: string): Promise<boolean> {
+    const user = await this.usersService.findByEmail(email);
+    if (!!user) {
+      throw new UnauthorizedException('User already exist');
+    }
+    return !!user;
+  }
+
+  async signin(signinDto: SigninDto): Promise<SafeUser> {
+    const { email, password, full_name, phone_number, role } = signinDto;
+    const hashedPassword = await hash(password, 10);
+    const newUser = await this.usersService.createUser(
+      email,
+      hashedPassword,
+      full_name,
+      phone_number,
+      role,
+    );
+    const safeUser = this.usersService.sanitize(newUser);
+    if (!safeUser) {
+      throw new UnauthorizedException('Error creating user');
+    }
     return safeUser;
   }
 }
