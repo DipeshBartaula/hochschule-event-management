@@ -68,7 +68,6 @@ export class AuthService {
   }
 
   async signin(signinDto: SigninDto): Promise<SafeUser> {
-    console.log("in backend")
     const { email, password, full_name, phone_number, role } = signinDto;
     const hashedPassword = await hash(password, 10);
     const newUser = await this.usersService.createUser(
