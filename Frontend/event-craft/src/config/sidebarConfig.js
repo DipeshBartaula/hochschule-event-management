@@ -1,4 +1,4 @@
-import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog } from 'react-icons/fa';
+import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt } from 'react-icons/fa';
 
 export const sidebarConfig = {
     guest: [
@@ -25,13 +25,22 @@ export const sidebarConfig = {
         { id: 'inbox', label: 'Chats / Messages', icon: FaComments },
     ],
     
+    // admin: [
+    //     { id: 'dashboard', label: 'Dashboard', icon: FaHome },
+    //     { id: 'all-events', label: 'All Events', icon: FaCalendarAlt },
+    //     { id: 'all-users', label: 'All Users', icon: FaUsers },
+    //     { id: 'inbox', label: 'Messages', icon: FaComments },
+    //     { id: 'settings', label: 'Settings', icon: FaCog },
+    //     { id: 'analytics', label: 'System Analytics', icon: FaChartBar },
+    // ],
     admin: [
-        { id: 'dashboard', label: 'Dashboard', icon: FaHome },
-        { id: 'all-events', label: 'All Events', icon: FaCalendarAlt },
-        { id: 'all-users', label: 'All Users', icon: FaUsers },
-        { id: 'inbox', label: 'Messages', icon: FaComments },
-        { id: 'settings', label: 'Settings', icon: FaCog },
+        { id: 'pending', label: 'Pending Events', icon: FaList },
+        { id: 'approved', label: 'Approved Events', icon: FaCheckCircle },
+        { id: 'rejected', label: 'Rejected Events', icon: FaTimesCircle },
+        { id: 'users', label: 'Users Management', icon: FaUsers },
+        { id: 'categories', label: 'Categories', icon: FaTags },
         { id: 'analytics', label: 'System Analytics', icon: FaChartBar },
+        { id: 'logout', label: 'Log Out', icon: FaSignOutAlt, action: 'logout' },
     ],
 };
 

@@ -1,7 +1,7 @@
 export default function roleToPath(role) {
   switch (role) {
     case "Admin":
-      return "/dashboard/admin";
+      return "/admin-dashboard";
     case "EventOwner":
       return "/organizer-dashboard";
     case "Participant":
