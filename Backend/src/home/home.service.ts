@@ -76,7 +76,8 @@ export class HomeService {
                 eventThumbnail: e.EventMedia[0]?.file_path ?? null,
                 eventDate: e.event_date,
                 eventTime: e.event_time,
-                location: e.location,
+                latitude: e.latitude,
+                longitude: e.longitude,
                 organizerName: e.User.full_name,
             }))
         } catch(error) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Event, Prisma } from '@prisma/client';
-import { PorterStemmer } from 'natural';
+import * as natural from 'natural';
 import * as levenshtein from 'fast-levenshtein';
 
 export interface SearchOptions {
@@ -111,7 +111,7 @@ export class EventSearchEngine {
 
   // get root form of the word
   private stem(word: string): string {
-    const stemmedWord = PorterStemmer.stem(word);
+    const stemmedWord = natural.PorterStemmer.stem(word);
     console.log(stemmedWord);
     return stemmedWord;
   }
