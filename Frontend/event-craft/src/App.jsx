@@ -16,7 +16,7 @@ import AdminDashboard from './pages/AdminDashboard';
 function App() {
   return (
     <EventProvider>
-      {/* <Router> */}
+      {}
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/event/:id" element={<EventDetails />} />
@@ -49,12 +49,11 @@ function App() {
             </RequireAuth>
           }
         />
-        {/* <Route path="/chat/:chatGroupId" element={<PrivateChat />} />
-        <Route path="/inbox" element={<InboxPage />} /> */}
+        {}
 
 
       </Routes>
-      {/* </Router> */}
+      {}
       <ToastContainer position="top-right" />
     </EventProvider>
 

@@ -1,4 +1,6 @@
 import React, { createContext, useState, useContext } from 'react';
+import apiService from '../services/api';
+
 const EventContext = createContext();
 export const useEvents = () => useContext(EventContext);
 export const EventProvider = ({ children }) => {
@@ -18,6 +20,21 @@ export const EventProvider = ({ children }) => {
             return [];
         }
     });
+
+    React.useEffect(() => {
+        
+        const fetchEvents = async () => {
+            try {
+                const liveEvents = await apiService.getEvents();
+                if (liveEvents && liveEvents.length > 0) {
+                    setEvents(liveEvents);
+                }
+            } catch (error) {
+                console.error("Failed to sync with live API, using local data:", error);
+            }
+        };
+        fetchEvents();
+    }, []);
 
     React.useEffect(() => {
         try {

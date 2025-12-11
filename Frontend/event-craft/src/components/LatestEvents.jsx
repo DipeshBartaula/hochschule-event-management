@@ -58,6 +58,8 @@ const events = [
         description: 'Cheer for your favorite teams as they compete for the championship trophy.'
     },
 ];
+import apiService from '../services/api';
+
 const LatestEvents = () => {
     const [showAll, setShowAll] = React.useState(false);
     const [upcomingEvents, setUpcomingEvents] = React.useState([]);
@@ -65,13 +67,14 @@ const LatestEvents = () => {
     React.useEffect(() => {
         const fetchUpcomingEvents = async () => {
             try {
-                const response = await fetch('http://localhost:8080/home/upcoming-events');
-                if (!response.ok) throw new Error('Network response was not ok');
-                const data = await response.json();
+                
+                const data = await apiService.getEvents();
+                
+                
                 const eventsArray = Array.isArray(data) ? data : [data];
                 setUpcomingEvents(eventsArray);
             } catch (error) {
-                console.log("Using default events (Backend might be offline):", error);
+                console.log("Using default events (API Error):", error);
                 setUpcomingEvents(events);
             } finally {
                 setLoading(false);

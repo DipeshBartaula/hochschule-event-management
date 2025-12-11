@@ -15,8 +15,8 @@ import { useEvents } from '../context/EventContext';
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { events } = useEvents(); // Get events from context
-    const event = events.find(e => e.eventId === parseInt(id)); // Find event from context
+    const { events } = useEvents(); 
+    const event = events.find(e => e.eventId === parseInt(id)); 
     const { user } = useAuth();
 
     const [activeView, setActiveView] = useState("event-details");
@@ -24,21 +24,21 @@ const EventDetails = () => {
     const [showJoinModal, setShowJoinModal] = useState(false);
     const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
-    // Get sidebar items based on user
+    
     const sidebarItems = getSidebarItems(user);
 
-    // Handle sidebar navigation - navigate to appropriate dashboard
+    
     const handleSidebarNavigation = (viewId) => {
         console.log('Navigating to:', viewId, 'User role:', user?.role);
 
-        // If item has a path (like home, login, signup), navigate directly
+        
         const item = sidebarItems.find(i => i.id === viewId);
         if (item?.path) {
             navigate(item.path);
             return;
         }
 
-        // Otherwise, navigate to appropriate dashboard with the view
+        
         if (!user) {
             navigate('/');
             return;
@@ -100,7 +100,7 @@ const EventDetails = () => {
 
             console.log('Chat group created successfully:', chatGroup);
 
-            // Navigate to user dashboard with chat data
+            
             navigate('/user-dashboard', {
                 state: {
                     activeView: 'private-chat',
@@ -161,7 +161,7 @@ const EventDetails = () => {
                             </div>
 
                             <div className="md:w-1/2 relative pt-2">
-                                {/* Chat icon button - only for logged in users */}
+                                {}
                                 {user && (
                                     <div className="absolute top-0 right-0">
                                         <button
@@ -254,7 +254,7 @@ const EventDetails = () => {
                 </div>
             </main>
 
-            {/* Join Event Modal */}
+            {}
             {showJoinModal && (
                 <JoinEventForm
                     onClose={() => setShowJoinModal(false)}
@@ -262,7 +262,7 @@ const EventDetails = () => {
                 />
             )}
 
-            {/* Login Prompt Modal */}
+            {}
             {showLoginPrompt && (
                 <LoginPromptModal
                     onClose={() => setShowLoginPrompt(false)}

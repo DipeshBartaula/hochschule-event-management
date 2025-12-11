@@ -35,7 +35,7 @@ export const sidebarConfig = {
     ],
 };
 
-// Helper function to get sidebar items based on user role
+
 export const getSidebarItems = (user) => {
     if (!user) {
         return sidebarConfig.guest;

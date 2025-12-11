@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
 export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = true }) {
     const [open, setOpen] = useState(false);
-    const [userMenuOpen, setUserMenuOpen] = useState(false); // user dropdown
+    const [userMenuOpen, setUserMenuOpen] = useState(false); 
     const menuRef = useRef(null);
     const { user, logout } = useAuth();
     const navigate = useNavigate();
@@ -35,7 +35,7 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
     }, []);
 
 
-    // simple avatar with initials fallback
+    
     const avatar = (() => {
         if (!user) return null;
         const name = user.full_name || user.email || "";
@@ -48,12 +48,12 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
     })();
 
     const handleLogout = () => {
-        // close menus then logout
+        
         setUserMenuOpen(false);
         try {
             logout();
         } catch (err) {
-            // fallback: navigate to login anyway
+            
             console.error("logout error", err);
             navigate("/login", { replace: true });
         }
@@ -109,8 +109,7 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
                     <Link to="/user-dashboard" className="hover:underline cursor-pointer font-bold text-black">
                         User
                     </Link>
-                    {/* <button className="hover:underline cursor-pointer">Login</button>
-                    <button className="hover:underline cursor-pointer">Signup</button> */}
+                    {}
                     {!user ? (
                         <>
                             <Link to="/login" className="hover:underline">Login</Link>
@@ -118,9 +117,9 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
                         </>
                     ) : (
                         <>
-                            {/* <Link to="/dashboard" className="hover:underline">Dashboard</Link> */}
+                            {}
 
-                            {/* User avatar button */}
+                            {}
                             <div className="relative" ref={menuRef}>
                                 <button
                                     onClick={() => setUserMenuOpen((s) => !s)}
@@ -134,7 +133,7 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
                                     <span className="hidden md:inline text-sm">{user.full_name || user.email}</span>
                                 </button>
 
-                                {/* Dropdown */}
+                                {}
                                 {userMenuOpen && (
                                     <div className="absolute right-0 mt-2 w-48 rounded-md bg-white border shadow-lg z-50">
                                         <div className="px-3 py-2 border-b text-sm text-gray-700">
@@ -190,8 +189,7 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
                         <Link to="/user-dashboard" className="w-full text-left hover:underline cursor-pointer font-bold">
                             User Dashboard
                         </Link>
-                        {/* <button className="w-full text-left hover:underline cursor-pointer">Login</button>
-                        <button className="w-full text-left hover:underline cursor-pointer">Signup</button> */}
+                        {}
 
                         {!user ? (
                             <>
@@ -208,7 +206,7 @@ export default function Navbar({ setSearchQuery, onSearchSubmit, showBrand = tru
                                     </div>
                                 </div>
 
-                                {/* <Link to="/dashboard" className="w-full text-left hover:underline">Dashboard</Link> */}
+                                {}
                                 <button onClick={handleLogout} className="w-full text-left hover:underline">Logout</button>
                             </>
                         )}

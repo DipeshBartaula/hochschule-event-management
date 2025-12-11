@@ -13,7 +13,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         specialArrangements: 'None',
         maxParticipants: '',
         price: '',
-        eventThumbnail: '' // Added default thumbnail field
+        eventThumbnail: '' 
     };
     const fileInputRef = React.useRef(null);
     const [formData, setFormData] = useState(defaultData);

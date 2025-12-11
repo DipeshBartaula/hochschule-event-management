@@ -141,7 +141,7 @@ const ChatView = ({ user, chatData, onBack }) => {
 
   return (
     <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
-      {/* Chat Header */}
+      {}
       <div className="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0 rounded-t-lg">
         <div className="flex items-center gap-4">
           <button
@@ -161,7 +161,7 @@ const ChatView = ({ user, chatData, onBack }) => {
         </div>
       </div>
 
-      {/* Messages Container */}
+      {}
       <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -179,8 +179,8 @@ const ChatView = ({ user, chatData, onBack }) => {
               const isOwnMessage = msg.sender_id === user.user_id;
               const messageTime = msg.timestamp || msg.created_at;
               
-              // Check if we should show the sender name
-              // Show name if it's a different sender than the previous message
+              
+              
               const prevMsg = index > 0 ? messages[index - 1] : null;
               const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
@@ -192,14 +192,14 @@ const ChatView = ({ user, chatData, onBack }) => {
                   }`}
                 >
                   <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
-                    {/* Sender Name - only for received messages */}
+                    {}
                     {showSenderName && (
                       <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">
                         {msg.User.full_name || 'Unknown User'}
                       </span>
                     )}
                     
-                    {/* Message Bubble */}
+                    {}
                     <div
                       className={`px-4 py-2 rounded-lg shadow-sm ${
                         isOwnMessage
@@ -232,7 +232,7 @@ const ChatView = ({ user, chatData, onBack }) => {
         )}
       </div>
 
-      {/* Message Input */}
+      {}
       <div className="bg-white border-t border-gray-200 px-6 py-4 flex-shrink-0 rounded-b-lg">
         <form onSubmit={handleSendMessage} className="flex gap-2">
           <input

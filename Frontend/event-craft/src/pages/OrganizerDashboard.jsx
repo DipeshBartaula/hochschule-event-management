@@ -36,7 +36,7 @@ const OrganizerDashboard = () => {
 
     const handleCreateEvent = (formData) => {
         if (editingEvent) {
-            // Ensure we keep the ID and other properties while overwriting with form data
+            
             const updatedEvent = {
                 ...editingEvent,
                 ...formData
@@ -51,7 +51,7 @@ const OrganizerDashboard = () => {
                 eventDate: formData.eventDate,
                 location: formData.location,
                 price: formData.price || 'Free',
-                // Add all other fields
+                
                 ...formData
             };
             addEvent(newEvent);
@@ -149,23 +149,23 @@ const OrganizerDashboard = () => {
 
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
-            {/* Sidebar - Fixed */}
+            {}
             <Sidebar
                 activeView={activeView}
                 setActiveView={handleMenuClick}
                 menuItems={organizerMenuItems}
             />
 
-            {/* Main Content Area */}
+            {}
             <main className="flex-1 flex flex-col h-full overflow-hidden">
-                {/* Header - Fixed at top */}
+                {}
                 <DashboardHeader
                     user={user}
                     searchTerm={searchTerm}
                     onSearchChange={setSearchTerm}
                 />
 
-                {/* Scrollable Content Area */}
+                {}
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-5xl mx-auto h-full">
                         {renderContent()}

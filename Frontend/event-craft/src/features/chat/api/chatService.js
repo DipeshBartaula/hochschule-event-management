@@ -67,14 +67,14 @@ const chatService = {
   },
 
 
-  // For chatting with event owner (works for both Users and Admins)
+  
   async startPrivateChatWithOwner({ senderId, eventId }) {
     try {
       console.log('Starting chat with owner for event:', eventId, 'by user:', senderId);
       
       const response = await api.post('/chat/chatWithOwner', {
         sender_id: senderId,
-        receiver_id: eventId, // Backend will find owner from event ID
+        receiver_id: eventId, 
       });
 
       console.log('Chat created successfully:', response.data);
@@ -92,7 +92,7 @@ const chatService = {
     }
   },
 
-  // Get inbox for current user
+  
   async getUserInbox(userId) {
     try {
       const response = await api.get(`/chat/inbox/${userId}`);

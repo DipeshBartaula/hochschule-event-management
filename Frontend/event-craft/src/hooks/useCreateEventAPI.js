@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import api from '../lib/api';
 
-// Category mapping helper
+
 const getCategoryId = (categoryName) => {
     const categories = {
         'Sports': 1,
@@ -25,7 +25,7 @@ export const useCreateEventAPI = () => {
         setSuccess(false);
 
         try {
-            // Your api instance already has the token set
+            
             const response = await api.post('/events/owner', {
                 title: eventData.eventName,
                 description: eventData.description,

@@ -66,7 +66,7 @@ const EventDetailsView = ({ event, user }) => {
             navigate('/login');
             return;
         }
-        // Add your join event logic here
+        
         console.log('Joining event:', event.id);
         alert('Event join functionality coming soon!');
     };
@@ -74,7 +74,7 @@ const EventDetailsView = ({ event, user }) => {
     return (
         <div className="max-w-6xl mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
             <div className="flex flex-col md:flex-row gap-8 mb-8">
-                {/* Event Image */}
+                {}
                 <div className="md:w-1/2">
                     <div className="rounded-[2rem] overflow-hidden h-80 w-full shadow-sm">
                         <img
@@ -85,9 +85,9 @@ const EventDetailsView = ({ event, user }) => {
                     </div>
                 </div>
 
-                {/* Event Details */}
+                {}
                 <div className="md:w-1/2 relative pt-2">
-                    {/* Chat Button */}
+                    {}
                     {user && (
                         <div className="absolute top-0 right-0">
                             <button
@@ -119,14 +119,14 @@ const EventDetailsView = ({ event, user }) => {
                         </span>
                     </div>
 
-                    {/* Rating */}
+                    {}
                     <div className="flex gap-1 mb-6 text-black">
                         {[...Array(4)].map((_, i) => (
                             <FaStar key={i} size={18} />
                         ))}
                     </div>
 
-                    {/* Event Info Grid */}
+                    {}
                     <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-gray-700 mb-8">
                         <div>
                             <p className="font-medium text-gray-900 mb-1">Date:</p>
@@ -147,7 +147,7 @@ const EventDetailsView = ({ event, user }) => {
                         </div>
                     </div>
 
-                    {/* Join Button */}
+                    {}
                     <button 
                         onClick={handleJoinEvent}
                         className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
@@ -157,9 +157,9 @@ const EventDetailsView = ({ event, user }) => {
                 </div>
             </div>
 
-            {/* Description and Map Section */}
+            {}
             <div className="flex flex-col md:flex-row gap-8">
-                {/* Description */}
+                {}
                 <div className="md:w-1/2 border border-gray-200 p-6 rounded-lg">
                     <h3 className="text-lg font-normal mb-4 text-gray-800">Description:</h3>
                     <p className="text-sm text-gray-600 leading-relaxed">
@@ -167,7 +167,7 @@ const EventDetailsView = ({ event, user }) => {
                     </p>
                 </div>
 
-                {/* Map */}
+                {}
                 <div className="md:w-1/2">
                     <div className="w-full h-full min-h-[250px] bg-gray-100 rounded-lg overflow-hidden relative z-0">
                         <EventMap

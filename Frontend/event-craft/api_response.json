@@ -1,0 +1,20 @@
+{
+  "description": "Hands-on workshop on modern web development technologies.",
+  "category_id": 1,
+  "created_at": "2025-12-10T22:39:29.000Z",
+  "event_date": "2025-03-10T00:00:00.000Z",
+  "event_id": 6,
+  "event_time": "1970-01-01T10:00:00.000Z",
+  "latitude": 50.5558,
+  "longitude": 9.6808,
+  "location": "Fulda University, Computer Science Building, Fulda, Germany",
+  "event_type": "Workshop",
+  "owner_id": 2,
+  "status": "Approved",
+  "disapproval_reason": null,
+  "title": "Web Development Workshop",
+  "Category": {
+    "category_id": 1,
+    "name": "Technology"
+  }
+}

@@ -42,7 +42,7 @@ export default function EventsWithChat() {
             case "event-chats":
                 return (
                     <div className="flex h-[calc(100vh-160px)] gap-4">
-                        {/* Event List Sidebar */}
+                        {}
                         <div className="w-1/3 bg-white rounded-lg border border-gray-200 p-4 overflow-y-auto">
                             <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                 My Events
@@ -54,7 +54,7 @@ export default function EventsWithChat() {
                             />
                         </div>
 
-                        {/* Event Chat Area */}
+                        {}
                         <div className="flex-1">
                             {selectedEvent ? (
                                 <EventChatView

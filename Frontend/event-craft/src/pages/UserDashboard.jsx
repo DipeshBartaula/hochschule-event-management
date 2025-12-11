@@ -12,8 +12,8 @@ import { useLocation } from "react-router-dom";
 const UserDashboard = () => {
     const location = useLocation();
     const { user } = useAuth();
-    
-    // Get initial state from navigation or default
+
+
     const [activeView, setActiveView] = useState(
         location.state?.activeView || "my-events"
     );
@@ -21,10 +21,11 @@ const UserDashboard = () => {
         location.state?.chatData || null
     );
     const [selectedEvent, setSelectedEvent] = useState(null);
+    const [searchTerm, setSearchTerm] = useState("");
 
     const userMenuItems = getSidebarItems(user);
 
-    // Update state when navigating from other pages (like EventDetails)
+
     useEffect(() => {
         if (location.state?.activeView) {
             setActiveView(location.state.activeView);
@@ -63,6 +64,7 @@ const UserDashboard = () => {
                     <MyEventsList
                         userId={user?.user_id}
                         onOpenEventChat={handleOpenEventChat}
+                        searchTerm={searchTerm}
                     />
                 );
 
@@ -78,6 +80,7 @@ const UserDashboard = () => {
                     <MyEventsList
                         userId={user?.user_id}
                         onOpenEventChat={handleOpenEventChat}
+                        searchTerm={searchTerm}
                     />
                 );
 
@@ -121,7 +124,7 @@ const UserDashboard = () => {
             />
 
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader user={user} />
+                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="max-w-5xl mx-auto h-full">{renderContent()}</div>
                 </div>

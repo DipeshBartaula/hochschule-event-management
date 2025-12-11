@@ -36,7 +36,7 @@ const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
                 </Link>
             </div>
 
-            {/* Navigation Menu */}
+            {}
             <nav className="flex-1 py-6 overflow-y-auto min-h-0">
                 <ul className="space-y-1">
                     {menuItems.map((item) => {
@@ -79,7 +79,7 @@ const Sidebar = ({ activeView, setActiveView, menuItems = [] }) => {
                 </ul>
             </nav>
 
-            {/* Logout Button */}
+            {}
             <div className="border-t border-gray-100 flex-shrink-0">
                 <button
                     onClick={handleLogout}

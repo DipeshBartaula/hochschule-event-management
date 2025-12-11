@@ -94,7 +94,7 @@ const PrivateChat = () => {
                 return '';
             }
             
-            // Format as HH:MM (24-hour format)
+            
             const hours = date.getHours().toString().padStart(2, '0');
             const minutes = date.getMinutes().toString().padStart(2, '0');
             
@@ -117,7 +117,7 @@ const PrivateChat = () => {
                 <DashboardHeader user={user} />
 
                 <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-                    {/* Chat Header */}
+                    {}
                     <div className="bg-white border-b border-gray-200 px-6 py-4">
                         <div className="flex items-center gap-4">
                             <button
@@ -139,7 +139,7 @@ const PrivateChat = () => {
                         </div>
                     </div>
 
-                    {/* Messages Container */}
+                    {}
                     <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50">
                         {loading ? (
                             <div className="flex items-center justify-center h-full">
@@ -154,7 +154,7 @@ const PrivateChat = () => {
                                 {messages.map((msg) => {
                                     const isOwnMessage = msg.sender_id === user.user_id;
                                     
-                                    // Use 'timestamp' field from backend (fallback to created_at)
+                                    
                                     const messageTime = msg.timestamp || msg.created_at;
                                     
                                     return (
@@ -186,7 +186,7 @@ const PrivateChat = () => {
                         )}
                     </div>
 
-                    {/* Message Input */}
+                    {}
                     <div className="bg-white border-t border-gray-200 px-6 py-4">
                         <form onSubmit={handleSendMessage} className="flex gap-2">
                             <input

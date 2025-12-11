@@ -13,20 +13,20 @@ const LoginPromptModal = ({ onClose }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-8 flex flex-col items-center animate-fadeIn cursor-default" onClick={(e) => e.stopPropagation()}>
 
-                {/* Icon Circle */}
+                {}
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6 text-gray-700">
                     <FaUser size={28} />
                 </div>
 
-                {/* Title */}
+                {}
                 <h2 className="text-2xl font-bold text-gray-900 mb-3 text-center">Account Required</h2>
 
-                {/* Description */}
+                {}
                 <p className="text-center text-gray-600 mb-8 leading-relaxed">
                     You need to log in or sign up to join this event. Joining allows you to receive updates and connect with organizers.
                 </p>
 
-                {/* Buttons */}
+                {}
                 <div className="w-full flex flex-col gap-3">
                     <button
                         onClick={handleLogin}

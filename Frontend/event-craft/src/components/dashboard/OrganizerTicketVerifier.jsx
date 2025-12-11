@@ -18,7 +18,7 @@ const mockVerifyTicket = async (code, extra = {}) => {
 };
 
 const TicketVerifier = () => {
-  const [mode, setMode] = useState(null); // "scan" | "manual" | null
+  const [mode, setMode] = useState(null); 
   const [lastCode, setLastCode] = useState("");
   const [manualCode, setManualCode] = useState("");
   const [result, setResult] = useState(null);
@@ -58,7 +58,7 @@ const TicketVerifier = () => {
 
   const handleManualSubmit = (e) => {
     e.preventDefault();
-    // for now, attach a dummy eventId & attendee for manual
+    
     verifyCode(manualCode, { eventId: 2, attendeeName: "Manual Attendee" });
   };
 

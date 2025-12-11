@@ -12,7 +12,7 @@ const JoinEventForm = (props) => {
     const [searchParams] = useSearchParams();
     const eventId = searchParams.get('eventId');
     const { joinEvent } = useEvents();
-    const { user } = useAuth(); // Get authenticated user
+    const { user } = useAuth(); 
     
     const [eventDetails, setEventDetails] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -43,7 +43,7 @@ const JoinEventForm = (props) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Check if user is logged in
+        
         if (!user || !user.user_id) {
             alert('Please login to join events');
             navigate('/login');
@@ -53,7 +53,7 @@ const JoinEventForm = (props) => {
         setLoading(true);
 
         try {
-            // Use authenticated user's ID
+            
             await apiService.joinEvent(eventDetails.eventId, user.user_id);
             
             if (joinEvent) {
@@ -226,7 +226,7 @@ const JoinEventForm = (props) => {
                 </div>
             </form>
 
-            {/* Success Modal with Ticket */}
+            {}
             {showSuccessModal && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative flex flex-col items-center animate-in fade-in zoom-in duration-300">

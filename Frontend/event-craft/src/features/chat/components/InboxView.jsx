@@ -14,7 +14,7 @@ const InboxView = ({ user, onOpenChat }) => {
     }, [user]);
 
 
-    // Implement function to load inbox conversations
+    
     const loadInbox = async () => {
         try {
             setLoading(true);
@@ -38,7 +38,7 @@ const InboxView = ({ user, onOpenChat }) => {
         }
     };
 
-    // Handle opening a chat conversation
+    
     const handleOpenChat = (conversation) => {
         try {
             const isPrivate = conversation.type === 'Private';
@@ -59,7 +59,7 @@ const InboxView = ({ user, onOpenChat }) => {
         }
     };
 
-    // Format timestamp to readable string
+    
     const formatTime = (timestamp) => {
         try {
             if (!timestamp) return '';
@@ -83,7 +83,7 @@ const InboxView = ({ user, onOpenChat }) => {
         }
     };
 
-    // safeString utility to avoid rendering issues
+    
     const safeString = (value, fallback = '') => {
         if (value === null || value === undefined) return fallback;
         if (typeof value === 'string') return value;

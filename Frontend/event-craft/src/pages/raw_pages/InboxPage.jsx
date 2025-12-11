@@ -148,7 +148,7 @@ const InboxPage = () => {
                                         
                                         const displayName = safeString(conv.title, isPrivate ? 'Private Chat' : 'Group Chat');
                                         
-                                        // Handle last_message object or string
+                                        
                                         let lastMessage = 'No messages yet';
                                         let lastMessageTime = conv.created_at;
                                         
