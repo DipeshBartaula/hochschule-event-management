@@ -21,13 +21,13 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
             try {
                 console.log('Initializing chat for event:', eventId, 'user:', user.user_id);
 
-
+                // Connect to socket
                 chatService.connect();
 
-
+                // Small delay to ensure connection
                 await new Promise(resolve => setTimeout(resolve, 100));
 
-
+                // Join group only once
                 if (!hasJoinedRef.current) {
                     chatService.joinGroup({
                         userId: user.user_id,
@@ -36,20 +36,11 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                     hasJoinedRef.current = true;
                 }
 
-                
-                const localMsgs = chatService.getMessages(parseInt(eventId));
-                if (localMsgs && localMsgs.length > 0) {
-                    setMessages(localMsgs.map(m => ({ ...m, sent: true })));
-                    setLoading(false);
-                }
-
-
+                // Set a timeout to stop loading if no response
                 const loadingTimeout = setTimeout(() => {
-                    if (messages.length === 0) {
-                        console.log('Loading timeout - setting empty messages');
-                        setMessages([]);
-                        setLoading(false);
-                    }
+                    console.log('Loading timeout - setting empty messages');
+                    setMessages([]);
+                    setLoading(false);
                 }, 5000);
 
                 const handleNewMessage = (message) => {
@@ -170,7 +161,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
 
     return (
         <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
-            { }
+            {/* Chat Header */}
             <div className="bg-white border-b border-gray-200 px-6 py-4 rounded-t-lg flex-shrink-0">
                 <div className="flex items-center gap-4">
                     <button
@@ -188,8 +179,78 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 </div>
             </div>
 
-            { }
-            { }
+            {/* Messages Container */}
+            {/* <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
+                {loading ? (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="text-center">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-2"></div>
+                            <p className="text-sm text-gray-500">Loading messages...</p>
+                        </div>
+                    </div>
+                ) : error ? (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="text-center">
+                            <p className="text-red-600 mb-2">Error loading chat</p>
+                            <p className="text-sm text-gray-500">{error}</p>
+                            <button 
+                                onClick={() => window.location.reload()}
+                                className="mt-4 px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="flex items-center justify-center h-full">
+                        <p className="text-gray-500">No messages yet. Start the conversation!</p>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {messages.map((msg) => {
+                            const isOwnMessage = msg.sender_id === user.user_id;
+                            const messageTime = msg.timestamp || msg.created_at;
+                            
+                            return (
+                                <div
+                                    key={msg.message_id || msg.tempId}
+                                    className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
+                                >
+                                    <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
+                                        {!isOwnMessage && (
+                                            <span className="text-xs text-gray-500 mb-1 ml-1">
+                                                {msg.sender_name || 'Unknown User'}
+                                            </span>
+                                        )}
+                                        <div
+                                            className={`px-4 py-2 rounded-lg shadow-sm ${
+                                                isOwnMessage
+                                                    ? 'bg-green-500 text-white'
+                                                    : 'bg-white text-gray-900 border border-gray-200'
+                                            }`}
+                                        >
+                                            <p className="text-sm break-words">{msg.content}</p>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                {messageTime && formatTime(messageTime) && (
+                                                    <span className={`text-xs ${
+                                                        isOwnMessage ? 'text-green-100' : 'text-gray-500'
+                                                    }`}>
+                                                        {formatTime(messageTime)}
+                                                    </span>
+                                                )}
+                                                {isOwnMessage && !msg.sent && (
+                                                    <span className="text-xs text-green-100">⏳</span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                        <div ref={messagesEndRef} />
+                    </div>
+                )}
+            </div> */}
             <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
@@ -221,7 +282,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                             const isOwnMessage = msg.sender_id === user.user_id;
                             const messageTime = msg.timestamp || msg.created_at;
 
-
+                            // Show sender name for group chats
                             const prevMsg = index > 0 ? messages[index - 1] : null;
                             const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
@@ -238,8 +299,8 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                                         )}
                                         <div
                                             className={`px-4 py-2 rounded-lg shadow-sm ${isOwnMessage
-                                                ? 'bg-green-500 text-white'
-                                                : 'bg-white text-gray-900 border border-gray-200'
+                                                    ? 'bg-green-500 text-white'
+                                                    : 'bg-white text-gray-900 border border-gray-200'
                                                 }`}
                                         >
                                             <p className="text-sm break-words">{msg.content}</p>
@@ -264,7 +325,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 )}
             </div>
 
-            { }
+            {/* Message Input */}
             <div className="bg-white border-t border-gray-200 px-6 py-4 rounded-b-lg flex-shrink-0">
                 <form onSubmit={handleSendMessage} className="flex gap-2">
                     <input
