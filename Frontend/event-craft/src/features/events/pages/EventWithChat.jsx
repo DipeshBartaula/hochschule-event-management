@@ -13,10 +13,11 @@ import EventChat from "../../chat/components/EventChat";
 import apiService from "../../../services/api";
 import Sidebar from "../../../components/dashboard/Sidebar";
 import DashboardHeader from "../../../components/dashboard/DashboardHeader";
-
+import { useAuth } from "../../../context/AuthProvider";
 export default function EventsWithChat() {
   const location = useLocation();
   const navigate = useNavigate();
+  const {user} = useAuth()
 
   const search = new URLSearchParams(location.search);
 
@@ -81,7 +82,7 @@ export default function EventsWithChat() {
               <div className="space-y-3 overflow-y-auto md:flex-1">
                 <EventList events={events} onOpenChat={handleOpenChat} />
               </div>
-            </div>
+          </div>
 
             {/* Right: chat area */}
             <div className="w-full flex-1 p-3 md:p-4 md:w-3/5 lg:w-2/3 bg-slate-50">
@@ -129,7 +130,7 @@ export default function EventsWithChat() {
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={userName} />
+        <DashboardHeader user = {user} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">{renderContent()}</div>
         </div>
