@@ -5,7 +5,8 @@ import {
   Get,
   HttpStatus,
   Param,
-  Post, Query,
+  Post,
+  Query,
   StreamableFile,
   Header,
   ParseIntPipe,
@@ -204,23 +205,22 @@ export class EventsController {
   }
 
   @Post('join')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Event Participant: join new event (status registered)',
+  })
   @Public()
   async joinevent(@Body() joinEventDto: JoinEventDto) {
-    try {
-      const result = await this.eventsService.joinevent(
-        joinEventDto.user_id,
-        joinEventDto.event_id,
-      );
-      return {
-        success: true,
-        message: 'Successfully joined the event',
-        data: result,
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message,
-      }
-    }
+    return this.eventsService.joinevent(
+      joinEventDto.user_id,
+      joinEventDto.event_id,
+    );
+  }
+
+  @Post('validate-qr')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Validate QR code for event check-in' })
+  async validateQRCode(@Body() body: { qrToken: string }) {
+    return this.eventsService.validateQRCode(body.qrToken);
   }
 }
