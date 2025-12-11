@@ -22,12 +22,22 @@ export const EventProvider = ({ children }) => {
     });
 
     React.useEffect(() => {
-        
         const fetchEvents = async () => {
             try {
                 const liveEvents = await apiService.getEvents();
                 if (liveEvents && liveEvents.length > 0) {
-                    setEvents(liveEvents);
+                    setEvents(prev => {
+                        
+                        
+                        const localEvents = prev.filter(local =>
+                            local.isLocal ||
+                            local.eventId > 1000000 ||
+                            !liveEvents.some(live => live.eventId === local.eventId)
+                        );
+
+                        
+                        return [...liveEvents, ...localEvents];
+                    });
                 }
             } catch (error) {
                 console.error("Failed to sync with live API, using local data:", error);
@@ -69,7 +79,7 @@ export const EventProvider = ({ children }) => {
     };
     const addEvent = (newEvent) => {
         setEvents(prevEvents => [
-            { ...newEvent, eventId: prevEvents.length + 1, status: 'Pending' },
+            { ...newEvent, eventId: Date.now(), status: 'Pending', isLocal: true },
             ...prevEvents
         ]);
     };

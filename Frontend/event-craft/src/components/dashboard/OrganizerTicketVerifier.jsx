@@ -5,20 +5,32 @@ import { useNavigate } from "react-router-dom";
 
 const mockVerifyTicket = async (code, extra = {}) => {
   await new Promise((r) => setTimeout(r, 500));
-  if (code === "VALID123") {
+
+  let parsedData = {};
+  try {
+    parsedData = JSON.parse(code);
+  } catch (e) {
+    
+  }
+
+  
+  
+  
+  if (code === "VALID123" || parsedData.ticketCode || (extra.eventId && extra.attendeeName)) {
     return {
       valid: true,
-      attendeeName: extra.attendeeName || "John Doe",
-      eventName: "Sample Event",
-      eventId: extra.eventId ?? 2,
+      attendeeName: parsedData.attendeeName || extra.attendeeName || "John Doe",
+      eventName: parsedData.eventName || "Sample Event",
+      eventId: parsedData.eventId || extra.eventId || 2,
       checkedInAt: new Date().toLocaleTimeString(),
+      code: parsedData.ticketCode || code
     };
   }
   return { valid: false };
 };
 
 const TicketVerifier = () => {
-  const [mode, setMode] = useState(null); 
+  const [mode, setMode] = useState(null);
   const [lastCode, setLastCode] = useState("");
   const [manualCode, setManualCode] = useState("");
   const [result, setResult] = useState(null);
@@ -58,7 +70,7 @@ const TicketVerifier = () => {
 
   const handleManualSubmit = (e) => {
     e.preventDefault();
-    
+
     verifyCode(manualCode, { eventId: 2, attendeeName: "Manual Attendee" });
   };
 
@@ -142,8 +154,8 @@ const TicketVerifier = () => {
       {result && (
         <div
           className={`mt-3 border rounded-lg p-4 text-sm ${result.valid
-              ? "border-emerald-400 bg-emerald-50"
-              : "border-red-400 bg-red-50"
+            ? "border-emerald-400 bg-emerald-50"
+            : "border-red-400 bg-red-50"
             }`}
         >
           {result.valid ? (

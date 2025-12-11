@@ -21,13 +21,13 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
             try {
                 console.log('Initializing chat for event:', eventId, 'user:', user.user_id);
 
-                
+
                 chatService.connect();
 
-                
+
                 await new Promise(resolve => setTimeout(resolve, 100));
 
-                
+
                 if (!hasJoinedRef.current) {
                     chatService.joinGroup({
                         userId: user.user_id,
@@ -37,10 +37,19 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 }
 
                 
-                const loadingTimeout = setTimeout(() => {
-                    console.log('Loading timeout - setting empty messages');
-                    setMessages([]);
+                const localMsgs = chatService.getMessages(parseInt(eventId));
+                if (localMsgs && localMsgs.length > 0) {
+                    setMessages(localMsgs.map(m => ({ ...m, sent: true })));
                     setLoading(false);
+                }
+
+
+                const loadingTimeout = setTimeout(() => {
+                    if (messages.length === 0) {
+                        console.log('Loading timeout - setting empty messages');
+                        setMessages([]);
+                        setLoading(false);
+                    }
                 }, 5000);
 
                 const handleNewMessage = (message) => {
@@ -161,7 +170,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
 
     return (
         <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
-            {}
+            { }
             <div className="bg-white border-b border-gray-200 px-6 py-4 rounded-t-lg flex-shrink-0">
                 <div className="flex items-center gap-4">
                     <button
@@ -179,8 +188,8 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 </div>
             </div>
 
-            {}
-            {}
+            { }
+            { }
             <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
@@ -212,7 +221,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                             const isOwnMessage = msg.sender_id === user.user_id;
                             const messageTime = msg.timestamp || msg.created_at;
 
-                            
+
                             const prevMsg = index > 0 ? messages[index - 1] : null;
                             const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
@@ -229,8 +238,8 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                                         )}
                                         <div
                                             className={`px-4 py-2 rounded-lg shadow-sm ${isOwnMessage
-                                                    ? 'bg-green-500 text-white'
-                                                    : 'bg-white text-gray-900 border border-gray-200'
+                                                ? 'bg-green-500 text-white'
+                                                : 'bg-white text-gray-900 border border-gray-200'
                                                 }`}
                                         >
                                             <p className="text-sm break-words">{msg.content}</p>
@@ -255,7 +264,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 )}
             </div>
 
-            {}
+            { }
             <div className="bg-white border-t border-gray-200 px-6 py-4 rounded-b-lg flex-shrink-0">
                 <form onSubmit={handleSendMessage} className="flex gap-2">
                     <input
