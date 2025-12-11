@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FaPlusCircle, FaArrowRight, FaSpinner } from 'react-icons/fa';
+import { FaPlusCircle, FaArrowRight, FaSpinner, FaUpload } from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
 const CreateEventForm = ({ onSubmit, initialData }) => {
     const defaultData = {
@@ -14,7 +14,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         specialArrangements: 'None',
         maxParticipants: '',
         price: '',
-        eventThumbnail: '' 
+        eventThumbnail: ''
     };
     const fileInputRef = React.useRef(null);
     const [formData, setFormData] = useState(defaultData);
@@ -180,7 +180,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                         </div>
                     </div>
                     <div className="space-y-6">
-                        <div>
+                        {/* <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
                             <input
                                 type="file"
@@ -188,7 +188,21 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 onChange={handleFileChange}
                                 className="hidden"
                                 accept="image/*"
+                                id="banner-upload"
                             />
+                            <label
+                                htmlFor="banner-upload"
+                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden"
+                            >
+                                {bannerPreview ? (
+                                    <img src={bannerPreview} alt="Banner preview" className="w-full h-full object-cover" />
+                                ) : (
+                                    <>
+                                        <FaPlusCircle size={32} className="mb-2" />
+                                        <span className="text-sm font-medium">Click to upload</span>
+                                    </>
+                                )}
+                            </label>
                             <div
                                 onClick={triggerFileInput}
                                 className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden relative"
@@ -228,7 +242,69 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                     <span>✨</span> Generate with AI
                                 </>
                             )}
-                        </button>
+                        </button> */}
+
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                                Event Banner
+                            </label>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                className="hidden"
+                                accept="image/*"
+                                id="banner-upload"
+                            />
+                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors bg-gray-50 overflow-hidden relative">
+                                {formData.eventThumbnail || bannerPreview ? (
+                                    <div className="w-full h-full relative group">
+                                        <img
+                                            src={formData.eventThumbnail || bannerPreview}
+                                            alt="Event banner"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <span className="text-white font-medium">Click to change</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <FaPlusCircle size={32} className="mb-2" />
+                                        <span className="text-sm font-medium">Add event banner</span>
+                                    </>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-3 mt-3">
+                                <button
+                                    type="button"
+                                    onClick={triggerFileInput}
+                                    className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                                >
+                                    <FaUpload size={16} />
+                                    <span>Upload Image</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateAI}
+                                    disabled={isGenerating}
+                                    className="flex-1 py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isGenerating ? (
+                                        <>
+                                            <FaSpinner className="animate-spin" />
+                                            <span>Generating...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>✨</span> Generate with AI
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Pets Allowed</label>
                             <div className="relative">
