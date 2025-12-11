@@ -6,3 +6,216 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+model Category {
+  category_id  Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(100)
+  Event        Event[]
+  UserInterest UserInterest[]
+}
+
+model ChatGroup {
+  chat_group_id   Int               @id @default(autoincrement())
+  event_id        Int?              @unique(map: "event_id_UNIQUE")
+  type            ChatGroup_type
+  created_at      DateTime          @default(now()) @db.Timestamp(0)
+  is_active       Boolean           @default(true)
+  Event           Event?            @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+  ChatGroupMember ChatGroupMember[]
+  ChatMessage     ChatMessage[]
+}
+
+model ChatGroupMember {
+  chat_group_id Int
+  user_id       Int
+  joined_at     DateTime  @default(now()) @db.Timestamp(0)
+  last_read_message_id BigInt? 
+  ChatGroup     ChatGroup @relation(fields: [chat_group_id], references: [chat_group_id], onDelete: Cascade)
+  User          User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@id([chat_group_id, user_id])
+  @@index([user_id], map: "fk_ChatGroupMember_User_idx")
+  @@index([chat_group_id, last_read_message_id])
+}
+
+model ChatMessage {
+  message_id    BigInt    @id @default(autoincrement())
+  chat_group_id Int
+  sender_id     Int
+  content       String    @db.Text
+  timestamp     DateTime  @default(now()) @db.Timestamp(0)
+  ChatGroup     ChatGroup @relation(fields: [chat_group_id], references: [chat_group_id], onDelete: Cascade)
+  User          User      @relation(fields: [sender_id], references: [user_id], onDelete: Cascade)
+
+  @@index([chat_group_id], map: "fk_ChatMessage_ChatGroup_idx")
+  @@index([sender_id], map: "fk_ChatMessage_User_idx")
+}
+
+model Event {
+  description   String          @db.Text
+  category_id   Int
+  created_at    DateTime        @default(now()) @db.Timestamp(0)
+  event_date    DateTime        @db.Date
+  event_id      Int             @id @default(autoincrement())
+  event_time    DateTime        @db.Time(0)
+  latitude      Float           @db.Double
+  longitude     Float           @db.Double
+  location      String          @db.VarChar(255)
+  event_type    String
+  owner_id      Int
+  status        Event_status    @default(Pending)
+  disapproval_reason String?    @db.Text
+  title         String          @db.VarChar(255)
+  ChatGroup     ChatGroup?
+  Category      Category        @relation(fields: [category_id], references: [category_id])
+  User          User            @relation(fields: [owner_id], references: [user_id])
+  EventActivity EventActivity[]
+  EventMedia    EventMedia[]
+  EventSummary  EventSummary?
+  Participation Participation[]
+  Review        Review[]
+
+  @@index([category_id], map: "fk_Event_Category_idx")
+  @@index([owner_id], map: "fk_Event_User_idx")
+  @@index([event_date], map: "idx_event_date")
+  @@index([status], map: "idx_status")
+}
+
+model EventActivity {
+  activity_id Int      @id @default(autoincrement())
+  event_id    Int
+  title       String   @db.VarChar(255)
+  start_time  DateTime @db.Time(0)
+  end_time    DateTime @db.Time(0)
+  description String?  @db.Text
+  speaker     String?  @db.VarChar(255)
+  Event       Event    @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+
+  @@index([event_id], map: "fk_EventActivity_Event_idx")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model EventMedia {
+  media_id    Int                   @id @default(autoincrement())
+  event_id    Int
+  media_type  EventMedia_media_type @default(Image)
+  file_path   String                @db.VarChar(2048)
+  uploaded_at DateTime              @default(now()) @db.Timestamp(0)
+  Event       Event                 @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+
+  @@index([event_id], map: "fk_EventMedia_Event_idx")
+}
+
+model EventSummary {
+  summary_id       Int      @id @default(autoincrement())
+  event_id         Int      @unique(map: "event_id_UNIQUE")
+  total_registered Int      @default(0)
+  attendees        Int      @default(0)
+  no_shows         Int      @default(0)
+  average_rating   Decimal  @default(0.00) @db.Decimal(3, 2)
+  generated_at     DateTime @default(now()) @db.Timestamp(0)
+  Event            Event    @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+}
+
+model Notification {
+  notification_id Int      @id @default(autoincrement())
+  user_id         Int
+  type            String   @db.VarChar(50)
+  message         String   @db.Text
+  is_read         Boolean  @default(false)
+  created_at      DateTime @default(now()) @db.Timestamp(0)
+  User            User     @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@index([user_id], map: "fk_Notification_User_idx")
+}
+
+model Participation {
+  participation_id  Int                  @id @default(autoincrement())
+  user_id           Int
+  event_id          Int
+  status            Participation_status @default(Registered)
+  leave_reason      String?              @db.Text
+  qr_check_in_token String?              @unique(map: "qr_check_in_token_UNIQUE") @db.VarChar(255)
+  timestamp         DateTime             @default(now()) @db.Timestamp(0)
+  Event             Event                @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+  User              User                 @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@unique([user_id, event_id], map: "uk_user_event")
+  @@index([event_id], map: "fk_Participation_Event_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Review {
+  review_id  Int      @id @default(autoincrement())
+  event_id   Int
+  user_id    Int
+  rating     Int      @db.SmallInt
+  comment    String?  @db.Text
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  Event      Event    @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
+  User       User     @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@unique([event_id, user_id], map: "uk_event_user_review")
+  @@index([user_id], map: "fk_Review_User_idx")
+}
+
+model User {
+  email           String            @unique @db.VarChar(255)
+  full_name       String            @db.VarChar(255)
+  is_active       Boolean           @default(true)
+  joined_date     DateTime          @default(now()) @db.Timestamp(0)
+  password_hash   String            @db.VarChar(255)
+  role            User_role
+  user_id         Int               @id @default(autoincrement())
+  verified_status Boolean           @default(false)
+  phone_number    String?           @db.VarChar(20)
+  ChatGroupMember ChatGroupMember[]
+  ChatMessage     ChatMessage[]
+  Event           Event[]
+  Notification    Notification[]
+  Participation   Participation[]
+  Review          Review[]
+  UserInterest    UserInterest[]
+}
+
+model UserInterest {
+  user_id     Int
+  category_id Int
+  Category    Category @relation(fields: [category_id], references: [category_id], onDelete: Cascade)
+  User        User     @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@id([user_id, category_id])
+  @@index([category_id], map: "fk_UserInterest_Category_idx")
+}
+
+enum ChatGroup_type {
+  Event
+  Private
+}
+
+enum EventMedia_media_type {
+  Image
+  Video
+  Poster
+  Flyer
+}
+
+enum Participation_status {
+  Registered
+  Left
+  Attended
+}
+
+enum User_role {
+  Participant
+  EventOwner
+  Admin
+}
+
+enum Event_status {
+  Pending
+  Approved
+  Disapproved
+  Ended
+  Cancelled
+}

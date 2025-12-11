@@ -1,0 +1,54 @@
+import { Transform, Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsPositive,
+  IsString,
+  Max,
+} from 'class-validator';
+import { Event_status } from '@prisma/client';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
+export class OwnerEventsQueryDto {
+  @ApiPropertyOptional({ default: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @IsPositive()
+  @IsOptional()
+  page?: number = 1;
+
+  @ApiPropertyOptional({ default: 10, maximum: 50 })
+  @Type(() => Number)
+  @IsInt()
+  @IsPositive()
+  @Max(50)
+  @IsOptional()
+  pageSize?: number = 10;
+
+  @ApiPropertyOptional({
+    description: 'Search term applied to event title or category name',
+  })
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  search?: string;
+
+  @ApiPropertyOptional({ enum: Event_status })
+  @IsOptional()
+  @IsEnum(Event_status)
+  status?: Event_status;
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  eventId?: number;
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  categoryId?: number;
+}
+
