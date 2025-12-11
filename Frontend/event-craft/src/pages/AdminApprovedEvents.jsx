@@ -5,9 +5,8 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
 import { FaCheckCircle, FaClock, FaTimesCircle } from "react-icons/fa";
-import * as api from "../lib/api"; // import all so we can check available functions
+import * as api from "../lib/api"; 
 
-// fallback mock import (used only if api doesn't provide a list function)
 import { MOCK_EVENTS } from "../data/mockEvents";
 
 export default function AdminApprovedEvents() {
@@ -22,34 +21,30 @@ export default function AdminApprovedEvents() {
     const load = async () => {
       setLoading(true);
       try {
-        // Prefer an API function to fetch by status if available
         if (typeof api.fetchEventsByStatus === "function") {
-          const data = await api.fetchEventsByStatus("Confirmed");
+          const data = await api.fetchEventsByStatus("Approved");
+          console.log("data s",data.data)
           if (!mounted) return;
           setEvents(Array.isArray(data) ? data : []);
           return;
         }
 
-        // If there's a generic fetchAllEvents, use it and filter
         if (typeof api.fetchAllEvents === "function") {
           const all = await api.fetchAllEvents();
           if (!mounted) return;
-          setEvents(Array.isArray(all) ? all.filter((e) => (e.status || "").toLowerCase() === "confirmed") : []);
+          setEvents(Array.isArray(all) ? all.filter((e) => (e.status || "").toLowerCase() === "Approved") : []);
           return;
         }
 
-        // If only fetchPendingEvents exists, try to call it (but it likely won't return approved)
         if (typeof api.fetchPendingEvents === "function" && typeof api.fetchEventsByStatus !== "function") {
-          // try calling fetchAllEvents name fallback (in case it's called fetchPendingEvents but returns all in your backend)
           const maybeAll = await api.fetchPendingEvents();
           if (!mounted) return;
           if (Array.isArray(maybeAll)) {
-            setEvents(maybeAll.filter((e) => (e.status || "").toLowerCase() === "confirmed"));
+            setEvents(maybeAll.filter((e) => (e.status || "").toLowerCase() === "Approved"));
             return;
           }
         }
 
-        // Last fallback: use mock data directly (works in mock mode)
         const mock = Array.isArray(MOCK_EVENTS) ? MOCK_EVENTS.filter((e) => ((e.status || "").toLowerCase() === "confirmed" || (e.status || "").toLowerCase() === "approved")) : [];
         if (!mounted) return;
         setEvents(mock);
@@ -108,7 +103,7 @@ export default function AdminApprovedEvents() {
 
                   <div className="flex flex-col gap-2">
                     <button
-                      onClick={() => nav(`/admin/events/${ev.eventId}`)}
+                      onClick={() => nav(`/admin/events/${ev.event_id}/view`)}
                       className="px-4 py-2 rounded-md border bg-white text-sm hover:bg-gray-50"
                     >
                       View

@@ -7,7 +7,7 @@ import { FaClock, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { 
   Calendar, Clock, MapPin, Users, DollarSign, User, 
   CheckCircle, XCircle, AlertTriangle, ArrowLeft, MoreHorizontal,
-  Menu // Imported Menu for the toggle button
+  Menu 
 } from "lucide-react";
 
 // Components
@@ -62,7 +62,7 @@ export default function AdminEventDetails() {
     if (action === "quick-approve" && event) {
       (async () => {
         try {
-          await approveEvent(event.eventId);
+          await approveEvent(event.event_id);
           toast.success("Event approved");
           nav("/admin/pending-events");
         } catch (e) {
@@ -74,7 +74,7 @@ export default function AdminEventDetails() {
 
   const handleApprove = async () => {
     try {
-      await approveEvent(event.eventId);
+      await approveEvent(event.event_id);
       toast.success("Event approved");
       nav("/admin/pending-events");
     } catch (e) {
@@ -85,7 +85,7 @@ export default function AdminEventDetails() {
 
   const handleRejectSubmit = async (reason) => {
     try {
-      await rejectEvent(event.eventId, { reason });
+      await rejectEvent(event.event_id, { reason });
       toast.success("Event rejected");
       nav("/admin/pending-events");
     } catch (e) {
@@ -93,10 +93,19 @@ export default function AdminEventDetails() {
       toast.error("Reject failed");
     }
   };
+// const formattedDate = new Date(event.event_date).toLocaleDateString("en-US", {
+//   year: "numeric",
+//   month: "short",
+//   day: "numeric",
+// });
 
-  const handleRequestChanges = async (message) => {
+// const formattedTime = new Date(event.event_time).toLocaleTimeString("en-US", {
+//   hour: "2-digit",
+//   minute: "2-digit",
+// });
+  const handleRequestChanges = async (reason) => {
     try {
-      await requestChanges(event.eventId, { message });
+      await requestChanges(event.event_id, { reason });
       toast.success("Requested changes sent");
       nav("/admin/pending-events");
     } catch (e) {
@@ -129,7 +138,6 @@ export default function AdminEventDetails() {
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900 relative">
       
-      {/* Sidebar with Mobile Logic */}
       <Sidebar
         activeView={"pending-events"}
         setActiveView={() => {}}
@@ -284,8 +292,8 @@ export default function AdminEventDetails() {
                   </div>
                   <div className="h-48 sm:h-64 w-full relative z-0">
                     <MapEmbed
-                      lat={event.coordinates?.lat}
-                      lng={event.coordinates?.lng}
+                      lat={event?.latitude}
+                      lng={event?.longitude}
                       height="100%"
                     />
                   </div>
@@ -306,7 +314,12 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Date</div>
-                        <div className="text-gray-900 font-semibold truncate">{event.eventDate}</div>
+                        <div className="text-gray-900 font-semibold truncate"> {new Date(event.event_date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })}
+      </div>
                       </div>
                     </div>
 
@@ -316,7 +329,11 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Time</div>
-                        <div className="text-gray-900 font-semibold truncate">{event.startTime} - {event.endTime}</div>
+                        {/* <div className="text-gray-900 font-semibold truncate">{event.startTime} - {event.endTime}</div> */}
+                        <div className="text-gray-900 font-semibold truncate">{new Date(event.event_time).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })}</div>
                       </div>
                     </div>
 
@@ -326,7 +343,7 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Price</div>
-                        <div className="text-gray-900 font-semibold truncate">{event.price}</div>
+                        <div className="text-gray-900 font-semibold truncate">{event.price || 25}</div>
                       </div>
                     </div>
                   </div>
@@ -337,17 +354,17 @@ export default function AdminEventDetails() {
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Capacity & Stats</h3>
                   <div className="grid grid-cols-2 gap-4">
                      <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                        <div className="text-2xl font-bold text-gray-900">{event.registeredCount}</div>
+                        <div className="text-2xl font-bold text-gray-900">{event.registeredCount || 800}</div>
                         <div className="text-xs text-gray-500 mt-1 font-medium">Registered</div>
                      </div>
                      <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                        <div className="text-2xl font-bold text-gray-900">{event.capacity}</div>
+                        <div className="text-2xl font-bold text-gray-900">{event.capacity || 1000}</div>
                         <div className="text-xs text-gray-500 mt-1 font-medium">Capacity</div>
                      </div>
                   </div>
                   <div className="mt-4 flex items-center justify-between text-sm text-gray-500 px-1">
                     <span>Type</span>
-                    <span className="font-medium text-gray-900">{event.eventType}</span>
+                    <span className="font-medium text-gray-900">{event.event_type}</span>
                   </div>
                 </div>
 
@@ -356,10 +373,14 @@ export default function AdminEventDetails() {
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Organizer</h3>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
-                      {event.organizerName.charAt(0)}
+                      {/* {event.organizerName.charAt(0)} */}
+                      {event.User.full_name.charAt(0)}
+
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-gray-900 truncate">{event.organizerName}</div>
+                      <div className="font-semibold text-gray-900 truncate">{event.User.full_name}</div>
+                                            {/* <div className="font-semibold text-gray-900 truncate">{event.organizerName}</div> */}
+
                       <div className="text-xs text-emerald-600 hover:text-emerald-800 cursor-pointer transition-colors">
                         View Profile
                       </div>

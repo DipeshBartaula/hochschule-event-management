@@ -55,7 +55,7 @@ export default function AdminPendingEvents() {
 
             <div className="grid gap-4">
               {events.map((ev) => (
-                <div key={ev.eventId} className="flex items-center gap-4 bg-white shadow-sm border rounded-md p-4">
+                <div key={ev.event_id} className="flex items-center gap-4 bg-white shadow-sm border rounded-md p-4">
                   <img
                     src={ev.eventThumbnail}
                     alt={ev.eventName}
@@ -64,7 +64,14 @@ export default function AdminPendingEvents() {
                   <div className="flex-1">
                     <div className="text-lg font-semibold">{ev.eventName}</div>
                     <div className="text-sm text-gray-500 mt-1">
-                      {ev.eventDate} • {ev.startTime} • {ev.location}
+                       {new Date(ev.event_date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })}• {new Date(ev.event_time).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })} • {ev.location}
                     </div>
                     <div className="text-sm text-gray-600 mt-2 line-clamp-2">
                       {ev.description}
@@ -73,13 +80,13 @@ export default function AdminPendingEvents() {
 
                   <div className="flex flex-col gap-2">
                     <button
-                      onClick={() => nav(`/admin/events/${ev.eventId}`)}
+                      onClick={() => nav(`/admin/events/${ev.event_id}`)}
                       className="px-4 py-2 rounded-md border bg-white text-sm hover:bg-gray-50"
                     >
                       View
                     </button>
                     <button
-                      onClick={() => nav(`/admin/events/${ev.eventId}?action=quick-approve`)}
+                      onClick={() => nav(`/admin/events/${ev.event_id}?action=quick-approve`)}
                       className="px-4 py-2 rounded-md bg-green-600 text-white text-sm hover:bg-green-700"
                     >
                       Quick Approve
