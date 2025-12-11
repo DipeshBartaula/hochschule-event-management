@@ -5,6 +5,7 @@ import { ChatController } from './chat.controller';
 
 @Module({
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway]
+  providers: [ChatService, ChatGateway],
+  exports: [ChatService],
 })
-export class ChatModule {}
+export class ChatModule { }

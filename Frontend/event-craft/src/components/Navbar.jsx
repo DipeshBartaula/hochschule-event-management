@@ -97,16 +97,18 @@ export default function Navbar({ setSearchQuery }) {
 
                 {/* Right: Links (desktop / tablet) */}
                 <div className="hidden items-center gap-6 text-sm md:flex">
-
+                {!user && (<>
                     <Link to="/organizer-dashboard" className="hover:underline cursor-pointer font-bold text-black">
                         Organizer
                     </Link>
                     <Link to="/user-dashboard" className="hover:underline cursor-pointer font-bold text-black">
                         User
                     </Link>
+                    </>
+                )}
                     {/* <button className="hover:underline cursor-pointer">Login</button>
                     <button className="hover:underline cursor-pointer">Signup</button> */}
-{!user ? (
+    {!user ? (
             <>
               <Link to="/login" className="hover:underline">Login</Link>
               <Link to="/register" className="hover:underline">Signup</Link>

@@ -1,7 +1,7 @@
 import axios from "axios";
+ 
 
-// Use environment variable for API URL, fallback to localhost for development
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_BASE = import.meta.env.VITE_BACKEND_API_URL || 'http://localhost:3000';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -21,6 +21,198 @@ export function setAuthToken(token) {
   } else {
     localStorage.removeItem("accessToken");
     delete api.defaults.headers.common["Authorization"];
+  }
+}
+
+
+
+export async function registerUser(payload) {
+  const res = await api.post("/auth/signin", payload);
+  return res;
+}
+
+export async function fetchPendingEvents() {
+  // Ensure we have the latest token
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  console.log("Making API call to: /events/admin?status=Pending");
+  console.log("With token:", currentToken ? "Present" : "Missing");
+  
+  try {
+    const res = await api.get("/events/admin?status=Pending");
+    console.log("Pending Events API Response:", res);
+    console.log("Pending Events Data:", res.data);
+    return res.data.data || res.data; // Handle both nested and direct data structures
+  } catch (error) {
+    console.error("Pending Events API Error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
+export async function fetchEventById(eventId) {
+ 
+  const res = await api.get(`/events/${eventId}`);
+  return res.data;
+}
+
+export async function approveEvent(eventId) {
+  const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/approve`);
+  return res.data;
+}
+
+export async function rejectEvent(eventId, payload = { reason: "" }) {
+  const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/disapprove`, payload);
+  return res.data;
+}
+
+// Request changes with message { message: string }
+export async function requestChanges(eventId, payload = { reason: "" }) {
+
+  const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/request-changes`, payload);
+  return res.data;
+}
+
+export async function fetchEventsByStatus(status) {
+  // Ensure we have the latest token
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  console.log("Making API call to:", `/events/admin?status=${encodeURIComponent(status)}`);
+  console.log("With token:", currentToken ? "Present" : "Missing");
+  
+  try {
+    const res = await api.get(`/events/admin?status=${encodeURIComponent(status)}`);
+    console.log("API Response:", res);
+    console.log("API Data:", res.data);
+    return res.data.data || res.data; // Handle both nested and direct data structures
+  } catch (error) {
+    console.error("API Error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
+// Fetch events that need admin review (Pending with null disapproval_reason)
+export async function fetchEventsForReview() {
+  const res = await api.get("/events/admin?status=Pending");
+  // Filter for events that need review (null disapproval_reason)
+  const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+  return events.filter(event => event.disapproval_reason === null);
+}
+
+// Fetch events that admin requested changes for (Pending with non-null disapproval_reason)
+export async function fetchEventsWithRequestedChanges() {
+  const res = await api.get("/events/admin?status=Pending");
+  // Filter for events with requested changes (non-null disapproval_reason)
+  const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+  return events.filter(event => event.disapproval_reason !== null);
+}
+
+export async function fetchAllEvents() {
+  const res = await api.get("/events");
+  return res.data;
+}
+
+// admin flow
+export async function fetchUsers(params = {}) {
+  // Ensure we have the latest token
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  const queryParams = new URLSearchParams();
+  if (params.page) queryParams.append('page', params.page);
+  if (params.limit) queryParams.append('limit', params.limit);
+  if (params.search) queryParams.append('search', params.search);
+  if (params.status) queryParams.append('status', params.status);
+  if (params.role) queryParams.append('role', params.role);
+  
+  console.log("Fetching users with params:", params);
+  
+  try {
+    const res = await api.get(`/users/admin?${queryParams.toString()}`);
+    console.log("Users API Response:", res);
+    return res.data;
+  } catch (error) {
+    console.error("Users API Error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
+export async function toggleUserStatus(userId, isActive) {
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  console.log("Toggling user status:", userId, isActive);
+  
+  try {
+    const res = await api.patch(`/users/admin/${encodeURIComponent(userId)}/status`, {
+      verified_status: isActive
+    });
+    console.log("Toggle status response:", res);
+    return res.data;
+  } catch (error) {
+    console.error("Toggle status error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
+// for admin
+export async function fetchUserProfile(userId) {
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  console.log("Fetching user profile:", userId);
+  
+  try {
+    const res = await api.get(`/users/admin/${encodeURIComponent(userId)}/profile`);
+    console.log("User profile response:", res);
+    return res.data;
+  } catch (error) {
+    console.error("User profile error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
+// Test function to debug API connectivity
+export async function testAdminAPI() {
+  const currentToken = localStorage.getItem("accessToken");
+  console.log("Testing Admin API...");
+  console.log("API Base URL:", API_BASE);
+  console.log("Token present:", !!currentToken);
+  
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+  
+  try {
+    // Test basic events endpoint first
+    console.log("Testing /events endpoint...");
+    const publicEvents = await api.get("/events");
+    console.log("Public events response:", publicEvents.data);
+    
+    // Test admin endpoint
+    console.log("Testing /events/admin endpoint...");
+    const adminEvents = await api.get("/events/admin");
+    console.log("Admin events response:", adminEvents.data);
+    
+    return { 
+      success: true, 
+      publicEvents: publicEvents.data.data || publicEvents.data, 
+      adminEvents: adminEvents.data.data || adminEvents.data 
+    };
+  } catch (error) {
+    console.error("API Test failed:", error.response?.status, error.response?.data);
+    return { success: false, error: error.response?.data || error.message };
   }
 }
 

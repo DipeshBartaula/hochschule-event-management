@@ -21,14 +21,24 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/events', method: 'get', public: true },
   { path: '/events/search', method: 'get', public: true },
   { path: '/events/:eventId', method: 'get', public: true },
+  { path: '/events/details/:eventId', method: 'get', public: true },
   { path: '/events/generate-banner', method: 'post', public: true },
   { path: '/auth/login', method: 'post', public: true },
+  { path: '/auth/signin', method: 'post', public: true },
   { path: '/home/banner-events', method: 'get', public: true },
   { path: '/home/categories', method: 'get', public: true },
   { path: '/home/upcoming-events', method: 'get', public: true },
+  { path: '/filter/options', method: 'get', public: true },
+  { path: '/filter/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'get', public: true },
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },
+
+  // User Dashboard routes (Authenticated)
+  { path: '/users/my-events', method: 'get' },
+  { path: '/users/chats', method: 'get' },
+  { path: '/users/chats/:eventId/messages', method: 'get' },
+  { path: '/users/profile', method: 'get' },
 
   // Event Owner routes
   { path: '/events/owner', method: 'get', roles: [User_role.EventOwner] },
@@ -48,6 +58,10 @@ export const ROUTE_CONFIG: RouteConfig[] = [
     method: 'patch',
     roles: [User_role.EventOwner],
   },
+
+  // Organizer Dashboard Routes
+  { path: '/organizer/overview', method: 'get', roles: [User_role.EventOwner] },
+  { path: '/organizer/events', method: 'get', roles: [User_role.EventOwner] },
 
   // Admin routes
   {

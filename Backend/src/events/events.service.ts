@@ -16,6 +16,7 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { OwnerEventsQueryDto } from './dto/owner-events-query.dto';
 import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
 import { DisapproveEventDto } from './dto/disapprove-event.dto';
+import { RequestChangesDto } from './dto/request-changes.dto';
 import { EventSearchEngine, SearchOptions } from './events.search';
 import * as crypto from 'crypto';
 
@@ -24,7 +25,7 @@ export class EventsService {
   constructor(
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
-  ) {}
+  ) { }
 
   private static buildEventTime(time: string): Date {
     const normalized = time.length === 5 ? `${time}:00` : time;
@@ -259,12 +260,12 @@ export class EventsService {
     });
   }
 
-  async listPendingEvents(query: AdminEventsQueryDto) {
-    const { page = 1, pageSize = 10 } = query;
+  async listAdminEvents(query: AdminEventsQueryDto) {
+    const { page = 1, pageSize = 10, status = Event_status.Pending } = query;
     const skip = (page - 1) * pageSize;
 
     const where: Prisma.EventWhereInput = {
-      status: Event_status.Pending,
+      status: status,
     };
 
     const [total, data] = await Promise.all([
@@ -294,8 +295,14 @@ export class EventsService {
         page,
         pageSize,
         totalPages: Math.ceil(total / pageSize) || 1,
+        status,
       },
     };
+  }
+
+  // Keep the old method for backward compatibility
+  async listPendingEvents(query: AdminEventsQueryDto) {
+    return this.listAdminEvents({ ...query, status: Event_status.Pending });
   }
 
   async approveEvent(eventId: number) {
@@ -361,6 +368,28 @@ export class EventsService {
       where: { event_id: eventId },
       data: {
         status: Event_status.Disapproved,
+        disapproval_reason: dto.reason,
+      },
+    });
+  }
+
+  async requestChanges(eventId: number, dto: RequestChangesDto) {
+    const existing = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (existing.status !== Event_status.Pending) {
+      throw new BadRequestException('Only pending events can have changes requested');
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data: {
+        status: Event_status.Pending,
         disapproval_reason: dto.reason,
       },
     });
@@ -480,6 +509,44 @@ export class EventsService {
       user: participation.User,
       event: participation.Event,
       checkInTime: new Date(),
+    };
+  }
+
+  async getEventDetails(eventId: number) {
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+      include: {
+        User: {
+          select: { full_name: true },
+        },
+        Category: {
+          select: { name: true },
+        },
+        EventMedia: {
+          where: { media_type: 'Image' },
+          take: 1,
+        },
+        EventSummary: {
+          select: { total_registered: true },
+        },
+      },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return {
+      eventId: event.event_id,
+      eventName: event.title,
+      organizerName: event.User.full_name,
+      eventDate: event.event_date,
+      location: event.location,
+      description: event.description,
+      eventThumbnail: event.EventMedia[0]?.file_path || '',
+      coordinates: [event.latitude, event.longitude],
+      category: event.Category.name,
+      registeredCount: event.EventSummary?.total_registered || 0,
     };
   }
 }
