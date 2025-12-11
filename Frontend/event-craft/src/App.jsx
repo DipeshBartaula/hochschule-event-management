@@ -13,6 +13,11 @@ import { ToastContainer } from 'react-toastify';
 import RequireAuth from './components/RequireAuth';
 import RequireRole from './components/RequireRole';
 import DashboardAdmin from './pages/DashboardAdmin';
+import SignupPage from './pages/SignupPage';
+import AdminPendingEvents from './pages/AdminPendingEvents';
+import AdminEventDetails from './pages/AdminEventDetails';
+import AdminApprovedEvents from './pages/AdminApprovedEvents';
+import AdminRejectedEvents from './pages/AdminRejectedEvents';
 
 function App() {
   return (
@@ -37,8 +42,15 @@ function App() {
             </RequireAuth>
             } />
 
-          <Route path="/user-dashboard/chat" element={<EventsWithChat />} />
           <Route path="/login" element={<LoginPage/>} />
+          <Route path = "/register" element = {<SignupPage/>}/>
+          <Route path="/user-dashboard/chat" element={
+              <RequireAuth>
+              <RequireRole allowed={["Participant","EventOwner"]}>
+                <EventsWithChat />
+              </RequireRole>
+              </RequireAuth>
+            } />
           <Route
             path="/dashboard/admin"
             element={
@@ -48,9 +60,39 @@ function App() {
                 </RequireRole>
               </RequireAuth>
             }
-        />
+          />
 
-        
+          <Route path="/admin/approved-events" element={
+              <RequireAuth>
+                <RequireRole allowed="Admin">
+                  <AdminApprovedEvents />
+                </RequireRole>
+              </RequireAuth>
+          } />
+
+          <Route path="/admin/rejected-events" element={
+                          <RequireAuth>
+                <RequireRole allowed="Admin">
+            <AdminRejectedEvents />
+                            </RequireRole>
+              </RequireAuth>
+          } />
+
+          <Route path="/admin/pending-events" element={
+                          <RequireAuth>
+                <RequireRole allowed="Admin">
+            <AdminPendingEvents />
+                            </RequireRole>
+              </RequireAuth>
+          } />
+          <Route path="/admin/events/:id" element={
+                          <RequireAuth>
+                <RequireRole allowed="Admin">
+            <AdminEventDetails />
+                            </RequireRole>
+              </RequireAuth>
+          } />
+
         </Routes>
       {/* </Router> */}
       <ToastContainer position="top-right" />
