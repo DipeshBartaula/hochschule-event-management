@@ -13,7 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
-import {JoinEventDto} from './dto/join-event.dto';
+import { JoinEventDto } from './dto/join-event.dto';
 import { AiService } from './ai.service';
 import type { Request } from 'express';
 import type { SafeUser } from '../users/users.service';
@@ -38,7 +38,7 @@ export class EventsController {
   constructor(
     private readonly eventsService: EventsService,
     private readonly aiService: AiService,
-  ) {}
+  ) { }
 
   @Get()
   @Public()
@@ -72,7 +72,7 @@ export class EventsController {
       body.category,
       body.description,
     );
-    
+
     return new StreamableFile(imageBuffer);
   }
 
@@ -187,6 +187,12 @@ export class EventsController {
     @Body() dto: RequestChangesDto,
   ) {
     return this.eventsService.requestChanges(eventId, dto);
+  }
+  @Get('details/:eventId')
+  @ApiOperation({ summary: 'Get complete event details by ID' })
+  @ApiParam({ name: 'eventId', type: Number })
+  getDetails(@Param('eventId', ParseIntPipe) eventId: number) {
+    return this.eventsService.getEventDetails(eventId);
   }
 
   @Get(':eventId')

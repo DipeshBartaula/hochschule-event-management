@@ -372,60 +372,13 @@ async function main() {
   });
   console.log('Created additional events.');
 
-  // 5. Register Participants to multiple events
-  await prisma.participation.createMany({
-    data: [
-      {
-        user_id: participant.user_id,
-        event_id: techEvent.event_id,
-        status: 'Registered',
-        qr_check_in_token: 'unique-token-123',
-      },
-      {
-        user_id: participant.user_id,
-        event_id: businessMeetup.event_id,
-        status: 'Registered',
-        qr_check_in_token: 'unique-token-456',
-      },
-      {
-        user_id: participant2.user_id,
-        event_id: techEvent.event_id,
-        status: 'Attended',
-        qr_check_in_token: 'unique-token-789',
-      },
-      {
-        user_id: participant2.user_id,
-        event_id: techWorkshop.event_id,
-        status: 'Registered',
-        qr_check_in_token: 'unique-token-101',
-      },
-      {
-        user_id: participant3.user_id,
-        event_id: artExhibition.event_id,
-        status: 'Registered',
-        qr_check_in_token: 'unique-token-202',
-      },
-      {
-        user_id: participant3.user_id,
-        event_id: sportsTournament.event_id,
-        status: 'Registered',
-        qr_check_in_token: 'unique-token-303',
-      },
-    ],
-  });
-  console.log('Registered participants to events.');
-
-  // 6. Create Event Chat Groups
+  // 5. Create Event Chat Groups (one for each event, with owner as member)
   const chatGroup1 = await prisma.chatGroup.create({
     data: {
       event_id: techEvent.event_id,
       type: 'Event',
       ChatGroupMember: {
-        create: [
-          { user_id: owner.user_id },
-          { user_id: participant.user_id },
-          { user_id: participant2.user_id },
-        ],
+        create: [{ user_id: owner.user_id }],
       },
     },
   });
@@ -435,14 +388,148 @@ async function main() {
       event_id: businessMeetup.event_id,
       type: 'Event',
       ChatGroupMember: {
-        create: [
-          { user_id: owner.user_id },
-          { user_id: participant.user_id },
-        ],
+        create: [{ user_id: owner.user_id }],
       },
     },
   });
-  console.log('Created Event Chat Groups.');
+
+  const chatGroup3 = await prisma.chatGroup.create({
+    data: {
+      event_id: artExhibition.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup4 = await prisma.chatGroup.create({
+    data: {
+      event_id: sportsTournament.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup5 = await prisma.chatGroup.create({
+    data: {
+      event_id: musicConcert.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner2.user_id }],
+      },
+    },
+  });
+
+  const chatGroup6 = await prisma.chatGroup.create({
+    data: {
+      event_id: techWorkshop.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+  console.log('Created Event Chat Groups for all events.');
+
+  // 6. Register Participants to events AND add them to chat groups
+  // techEvent participations
+  await prisma.participation.create({
+    data: {
+      user_id: participant.user_id,
+      event_id: techEvent.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-123',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant2.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'unique-token-789',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant2.user_id,
+    },
+  });
+
+  // businessMeetup participation
+  await prisma.participation.create({
+    data: {
+      user_id: participant.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-456',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant.user_id,
+    },
+  });
+
+  // techWorkshop participation
+  await prisma.participation.create({
+    data: {
+      user_id: participant2.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-101',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant2.user_id,
+    },
+  });
+
+  // artExhibition participation
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: artExhibition.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-202',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup3.chat_group_id,
+      user_id: participant3.user_id,
+    },
+  });
+
+  // sportsTournament participation
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'unique-token-303',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant3.user_id,
+    },
+  });
+  console.log('Registered participants to events and added to chat groups.');
 
   // 7. Add Messages
   const message1 = await prisma.chatMessage.create({
