@@ -18,6 +18,7 @@ import AdminPendingEvents from './pages/AdminPendingEvents';
 import AdminEventDetails from './pages/AdminEventDetails';
 import AdminApprovedEvents from './pages/AdminApprovedEvents';
 import AdminRejectedEvents from './pages/AdminRejectedEvents';
+import AdminEventView from './pages/AdminEventView';
 
 function App() {
   return (
@@ -92,6 +93,7 @@ function App() {
                             </RequireRole>
               </RequireAuth>
           } />
+        <Route path="/admin/events/:id/view" element={<AdminEventView />} />
 
         </Routes>
       {/* </Router> */}

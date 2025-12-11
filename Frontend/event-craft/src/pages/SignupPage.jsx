@@ -8,14 +8,11 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import { registerUser } from "../lib/api";
-/**
- * SignupPage
- */
+
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
 const passwordMeetsCriteria = (pw) => {
-  // min 8 chars, at least one uppercase, one number, one special char
   const re = /^(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
   return re.test(pw);
 };
@@ -24,12 +21,12 @@ export default function SignupPage() {
   const navigate = useNavigate();
   const [role, setRole] = useState("Participant");
   const [form, setForm] = useState({
-    fullName: "",
+    full_name: "",
     email: "",
     password: "",
     confirmPassword: "",
     organizationName: "",
-    contactNumber: "",
+    phone_number: "",
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -43,7 +40,7 @@ export default function SignupPage() {
   function validateAll() {
     const errs = {};
 
-    if (!form.fullName.trim()) errs.fullName = "Full name is required.";
+    if (!form.full_name.trim()) errs.full_name = "Full name is required.";
 
     if (!form.email.trim()) {
       errs.email = "Email is required.";
@@ -62,14 +59,15 @@ export default function SignupPage() {
     } else if (form.confirmPassword !== form.password) {
       errs.confirmPassword = "Passwords do not match.";
     }
+    if (form.phone_number && form.phone_number.length > 25) {
+        errs.phone_number = "Contact number looks too long.";
+    }
 
     if (role === "EventOwner") {
       if (!form.organizationName || !form.organizationName.trim()) {
         errs.organizationName = "Organization name is required.";
       }
-      if (form.contactNumber && form.contactNumber.length > 25) {
-        errs.contactNumber = "Contact number looks too long.";
-      }
+      
     }
 
     setErrors(errs);
@@ -87,12 +85,13 @@ export default function SignupPage() {
     try {
       const payload = {
         role,
-        fullName: form.fullName.trim(),
+        full_name: form.full_name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
+        phone_number: form.phone_number.trim() || undefined,
         ...(role === "EventOwner" && {
-          organizationName: form.organizationName.trim(),
-          contactNumber: form.contactNumber.trim() || undefined,
+          organizationName: form.organizationName.trim()
+          // contactNumber: form.contactNumber.trim() || undefined,
         }),
       };
 
@@ -123,9 +122,7 @@ export default function SignupPage() {
     <Navbar/>
     <div className="min-h-screen bg-gray-50 flex">
       
-      {/* Left: Decorative Sidebar with Emerald Gradient */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center">
-        {/* The requested gradient applied here */}
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500" />
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-multiply"></div>
         
@@ -200,17 +197,17 @@ export default function SignupPage() {
                     <User className="h-5 w-5 text-gray-400" />
                   </div>
                   <input
-                    name="fullName"
+                    name="full_name"
                     type="text"
-                    value={form.fullName}
+                    value={form.full_name}
                     onChange={handleChange}
                     className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${
-                      errors.fullName ? "border-red-500 ring-red-200" : "border-gray-300"
+                      errors.full_name ? "border-red-500 ring-red-200" : "border-gray-300"
                     }`}
                     placeholder="John Doe"
                   />
                 </div>
-                {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName}</p>}
+                {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name}</p>}
               </div>
 
               {/* Email */}
@@ -295,9 +292,29 @@ export default function SignupPage() {
                 </div>
                 {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword}</p>}
               </div>
-
+ <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Contact Number <span className="text-gray-400 font-normal">(Optional)</span>
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Phone className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        name="phone_number"
+                        type="text"
+                        value={form.phone_number}
+                        onChange={handleChange}
+                        className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${
+                          errors.phone_number ? "border-red-500 ring-red-200" : "border-gray-300"
+                        }`}
+                        placeholder="+49 123 456789"
+                      />
+                    </div>
+                    {errors.phone_number && <p className="mt-1 text-xs text-red-600">{errors.phone_number}</p>}
+                  </div>
               {/* Organizer Extra Fields */}
-              {role === "Organizer" && (
+              {role === "EventOwner" && (
                 <div className="pt-4 border-t border-gray-100 space-y-5 animate-in slide-in-from-top-2 fade-in">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Organization Name</label>
@@ -319,27 +336,7 @@ export default function SignupPage() {
                     {errors.organizationName && <p className="mt-1 text-xs text-red-600">{errors.organizationName}</p>}
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Contact Number <span className="text-gray-400 font-normal">(Optional)</span>
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Phone className="h-5 w-5 text-gray-400" />
-                      </div>
-                      <input
-                        name="contactNumber"
-                        type="text"
-                        value={form.contactNumber}
-                        onChange={handleChange}
-                        className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${
-                          errors.contactNumber ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                        placeholder="+49 123 456789"
-                      />
-                    </div>
-                    {errors.contactNumber && <p className="mt-1 text-xs text-red-600">{errors.contactNumber}</p>}
-                  </div>
+                  
                 </div>
               )}
             </div>
