@@ -19,6 +19,7 @@ import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
 import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { RequestChangesDto } from './dto/request-changes.dto';
 import { EventSearchEngine, SearchOptions } from './events.search';
+import { FileUploadService } from './file-upload.service';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -26,6 +27,7 @@ export class EventsService {
   constructor(
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
+    private fileUploadService: FileUploadService,
   ) {}
 
   private static buildEventTime(time: string): Date {
@@ -121,33 +123,41 @@ export class EventsService {
     };
   }
 
-  async createEvent(ownerId: number, dto: CreateEventDto) {
+  async createEvent(ownerId: number, dto: CreateEventDto, bannerPath: string) {
     // Validate category exists
+    const categoryId = dto.eventCategory;
     const category = await this.prisma.category.findUnique({
-      where: { category_id: dto.categoryId },
+      where: { category_id: categoryId },
     });
 
     if (!category) {
       throw new BadRequestException(
-        `Category with ID ${dto.categoryId} does not exist`,
+        `Category with ID ${categoryId} does not exist`,
       );
     }
 
     const eventDate = EventsService.buildEventDate(dto.eventDate);
-    const eventTime = EventsService.buildEventTime(dto.eventTime);
+    const eventStartTime = EventsService.buildEventTime(dto.eventStartTime);
+    const eventEndTime = EventsService.buildEventTime(dto.eventEndTime);
 
     return this.prisma.event.create({
       data: {
         owner_id: ownerId,
-        title: dto.title,
-        description: dto.description,
-        category_id: dto.categoryId,
-        latitude: dto.latitude,
-        longitude: dto.longitude,
-        location: dto.location,
-        event_type: dto.eventType,
+        title: dto.eventTitle,
+        description: dto.eventDescription,
+        category_id: categoryId,
+        latitude: dto.latitude ?? 0,
+        longitude: dto.longitude ?? 0,
+        location: dto.eventLocation,
+        event_type: dto.eventType ?? 'In-person',
         event_date: eventDate,
-        event_time: eventTime,
+        event_start_time: eventStartTime,
+        event_end_time: eventEndTime,
+        event_banner: bannerPath,
+        pets_allowed: dto.petsAllowed,
+        special_arrangements: dto.specialArrangements ?? null,
+        max_participants: dto.maxParticipants ?? null,
+        price: dto.price ?? null,
         status: Event_status.Pending,
       } as unknown as Prisma.EventCreateInput,
     });
@@ -169,7 +179,7 @@ export class EventsService {
     return event;
   }
 
-  async updateEvent(ownerId: number, eventId: number, dto: UpdateEventDto) {
+  async updateEvent(ownerId: number, eventId: number, dto: UpdateEventDto, bannerPath?: string) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
     const data: Prisma.EventUpdateInput = {};
@@ -181,36 +191,27 @@ export class EventsService {
       data.disapproval_reason = null; // Clear disapproval reason when resubmitting
     }
 
-    if (dto.title !== undefined) data.title = dto.title;
-    if (dto.description !== undefined) data.description = dto.description;
-    if (dto.categoryId !== undefined) {
+    if (dto.eventTitle !== undefined) data.title = dto.eventTitle;
+    if (dto.eventDescription !== undefined) data.description = dto.eventDescription;
+    if (dto.eventCategory !== undefined) {
       // Validate category exists
       const category = await this.prisma.category.findUnique({
-        where: { category_id: dto.categoryId },
+        where: { category_id: dto.eventCategory },
       });
 
       if (!category) {
         throw new BadRequestException(
-          `Category with ID ${dto.categoryId} does not exist`,
+          `Category with ID ${dto.eventCategory} does not exist`,
         );
       }
 
       data.Category = {
-        connect: { category_id: dto.categoryId },
+        connect: { category_id: dto.eventCategory },
       };
       // Set to Pending if not already set by disapproved check
       if (!isDisapproved) {
         data.status = Event_status.Pending;
       }
-    }
-    if (dto.latitude !== undefined) {
-      (data as any).latitude = dto.latitude;
-    }
-    if (dto.longitude !== undefined) {
-      (data as any).longitude = dto.longitude;
-    }
-    if (dto.location !== undefined) {
-      (data as any).location = dto.location;
     }
     if (dto.eventDate !== undefined) {
       data.event_date = EventsService.buildEventDate(dto.eventDate);
@@ -219,12 +220,46 @@ export class EventsService {
         data.status = Event_status.Pending;
       }
     }
-    if (dto.eventTime !== undefined) {
-      data.event_time = EventsService.buildEventTime(dto.eventTime);
+    if (dto.eventStartTime !== undefined) {
+      (data as any).event_start_time = EventsService.buildEventTime(dto.eventStartTime);
       // Set to Pending if not already set by disapproved check
       if (!isDisapproved) {
         data.status = Event_status.Pending;
       }
+    }
+    if (dto.eventEndTime !== undefined) {
+      (data as any).event_end_time = EventsService.buildEventTime(dto.eventEndTime);
+      // Set to Pending if not already set by disapproved check
+      if (!isDisapproved) {
+        data.status = Event_status.Pending;
+      }
+    }
+    if (bannerPath !== undefined) {
+      // Delete old banner file if it exists
+      if (event.event_banner) {
+        await this.fileUploadService.deleteEventBanner(event.event_banner);
+      }
+      (data as any).event_banner = bannerPath;
+      // Set to Pending if not already set by disapproved check
+      if (!isDisapproved) {
+        data.status = Event_status.Pending;
+      }
+    }
+    if (dto.petsAllowed !== undefined) (data as any).pets_allowed = dto.petsAllowed;
+    if (dto.specialArrangements !== undefined) (data as any).special_arrangements = dto.specialArrangements;
+    if (dto.eventLocation !== undefined) (data as any).location = dto.eventLocation;
+    if (dto.maxParticipants !== undefined) (data as any).max_participants = dto.maxParticipants;
+    if (dto.price !== undefined) (data as any).price = dto.price;
+    
+    // Legacy fields for backward compatibility
+    if (dto.latitude !== undefined) {
+      (data as any).latitude = dto.latitude;
+    }
+    if (dto.longitude !== undefined) {
+      (data as any).longitude = dto.longitude;
+    }
+    if (dto.eventType !== undefined) {
+      (data as any).event_type = dto.eventType;
     }
 
     return this.prisma.event.update({
@@ -234,7 +269,12 @@ export class EventsService {
   }
 
   async deleteEvent(ownerId: number, eventId: number) {
-    await this.ensureOwnerEvent(ownerId, eventId);
+    const event = await this.ensureOwnerEvent(ownerId, eventId);
+
+    // Delete banner file
+    if (event.event_banner) {
+      await this.fileUploadService.deleteEventBanner(event.event_banner);
+    }
 
     await this.prisma.event.delete({
       where: { event_id: eventId },
@@ -500,7 +540,7 @@ export class EventsService {
           select: {
             title: true,
             event_date: true,
-            event_time: true,
+            event_start_time: true,
             status: true,
           },
         },
@@ -522,7 +562,7 @@ export class EventsService {
       throw new NotFoundException('Invalid QR Token');
     }
 
-    if(this.isValidTime(participation.Event.event_date, participation.Event.event_time) === false){
+    if(this.isValidTime(participation.Event.event_date, participation.Event.event_start_time) === false){
       throw new BadRequestException('Check-in is only allowed within 4 hours before or after the event time');
     }
 
@@ -545,17 +585,21 @@ export class EventsService {
       where: { event_id: eventId },
       include: {
         User: {
-          select: { full_name: true },
+          select: { 
+            full_name: true,
+            user_id: true,
+          },
         },
         Category: {
-          select: { name: true },
-        },
-        EventMedia: {
-          where: { media_type: 'Image' },
-          take: 1,
+          select: { name: true, category_id: true },
         },
         EventSummary: {
           select: { total_registered: true },
+        },
+        Review: {
+          select: {
+            rating: true,
+          },
         },
       },
     });
@@ -564,17 +608,31 @@ export class EventsService {
       throw new NotFoundException('Event not found');
     }
 
+    // Calculate average rating
+    const ratings = event.Review.map(r => r.rating);
+    const averageRating = ratings.length > 0
+      ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+      : 0;
+
     return {
       eventId: event.event_id,
-      eventName: event.title,
-      organizerName: event.User.full_name,
+      eventTitle: event.title,
+      eventDescription: event.description,
+      picture: event.event_banner ? `/event-banner/${event.event_banner.replace('event-banner/', '')}` : '',
+      eventCategory: event.Category.name,
+      categoryId: event.Category.category_id,
+      eventOrganizerName: event.User.full_name,
+      eventOrganizerRatings: Math.round(averageRating * 10) / 10, // Round to 1 decimal
       eventDate: event.event_date,
-      location: event.location,
-      description: event.description,
-      eventThumbnail: event.EventMedia[0]?.file_path || '',
-      coordinates: [event.latitude, event.longitude],
-      category: event.Category.name,
+      eventStartTime: event.event_start_time,
+      eventEndTime: event.event_end_time,
+      petsAllowed: event.pets_allowed,
+      specialArrangements: event.special_arrangements || '',
+      eventLocation: event.location,
+      maxParticipants: event.max_participants,
+      price: event.price ? Number(event.price) : null,
       registeredCount: event.EventSummary?.total_registered || 0,
+      coordinates: [event.latitude, event.longitude],
     };
   }
 }

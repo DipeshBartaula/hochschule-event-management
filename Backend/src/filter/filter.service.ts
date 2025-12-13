@@ -70,19 +70,16 @@ export class FilterService {
                 orderBy: { event_date: 'asc' },
                 include: {
                     User: true,
-                    EventMedia: {
-                        where: { media_type: { in: ['Image', 'Poster'] } },
-                        take: 1,
-                    }
                 }
             })
 
             return events.map(e => ({
                 eventId: e.event_id,
                 eventName: e.title,
-                eventThumbnail: e.EventMedia[0]?.file_path ?? null,
+                eventThumbnail: e.event_banner ? `/event-banner/${e.event_banner.replace('event-banner/', '')}` : null,
                 eventDate: e.event_date,
-                eventTime: e.event_time,
+                eventStartTime: e.event_start_time,
+                eventEndTime: e.event_end_time,
                 location: e.location,
                 organizerName: e.User.full_name,
             }))

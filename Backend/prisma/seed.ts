@@ -13,7 +13,6 @@ async function main() {
   await prisma.chatGroup.deleteMany();
   await prisma.review.deleteMany();
   await prisma.participation.deleteMany();
-  await prisma.eventMedia.deleteMany();
   await prisma.eventActivity.deleteMany();
   await prisma.eventSummary.deleteMany();
   await prisma.userInterest.deleteMany();
@@ -98,7 +97,13 @@ async function main() {
       location: 'Berlin, Germany',
       event_type: 'Conference',
       event_date: new Date('2024-11-15T00:00:00Z'),
-      event_time: new Date('1970-01-01T09:00:00Z'),
+      event_start_time: new Date('1970-01-01T09:00:00Z'),
+      event_end_time: new Date('1970-01-01T17:00:00Z'),
+      event_banner: 'event-banner/tech-summit-2024.jpg',
+      pets_allowed: false,
+      special_arrangements: 'Wheelchair accessible',
+      max_participants: 200,
+      price: 50.00,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -118,11 +123,6 @@ async function main() {
           },
         ],
       },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/poster.jpg' },
-        ],
-      },
     },
   });
   console.log(`Created event: ${techEvent.title}`);
@@ -137,30 +137,30 @@ async function main() {
       longitude: 8.6821,
       location: 'Frankfurt am Main, Germany',
       event_type: 'Networking',
-      event_date: new Date('2025-02-15T18:30:00Z'),
-      event_time: new Date('2025-02-15T18:30:00Z'),
+      event_date: new Date('2025-02-15T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T18:30:00Z'),
+      event_end_time: new Date('1970-01-01T21:00:00Z'),
+      event_banner: 'event-banner/startup-pitch-night.jpg',
+      pets_allowed: false,
+      max_participants: 100,
+      price: 25.00,
       status: 'Approved',
       EventActivity: {
         create: [
           {
             title: 'Networking Session',
-            start_time: new Date('2025-02-15T18:30:00Z'),
-            end_time: new Date('2025-02-15T19:30:00Z'),
+            start_time: new Date('1970-01-01T18:30:00Z'),
+            end_time: new Date('1970-01-01T19:30:00Z'),
             description: 'Meet founders, investors, and mentors.',
             speaker: 'Community Hosts',
           },
           {
             title: 'Pitch Session',
-            start_time: new Date('2025-02-15T19:30:00Z'),
-            end_time: new Date('2025-02-15T21:00:00Z'),
+            start_time: new Date('1970-01-01T19:30:00Z'),
+            end_time: new Date('1970-01-01T21:00:00Z'),
             description: 'Selected startups present their pitches.',
             speaker: 'Various Founders',
           },
-        ],
-      },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/startup-pitch.jpg' },
         ],
       },
     },
@@ -177,30 +177,30 @@ async function main() {
       longitude: 11.5820,
       location: 'Munich, Germany',
       event_type: 'Exhibition',
-      event_date: new Date('2026-03-10T11:00:00Z'),
-      event_time: new Date('2026-03-10T11:00:00Z'),
+      event_date: new Date('2026-03-10T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T11:00:00Z'),
+      event_end_time: new Date('1970-01-01T16:00:00Z'),
+      event_banner: 'event-banner/art-exhibition.jpg',
+      pets_allowed: false,
+      max_participants: 50,
+      price: 15.00,
       status: 'Approved',
       EventActivity: {
         create: [
           {
             title: 'Guided Tour',
-            start_time: new Date('2026-03-10T11:00:00Z'),
-            end_time: new Date('2026-03-10T12:00:00Z'),
+            start_time: new Date('1970-01-01T11:00:00Z'),
+            end_time: new Date('1970-01-01T12:00:00Z'),
             description: 'Curator-led tour of the main exhibits.',
             speaker: 'Gallery Curator',
           },
           {
             title: 'Artist Talk',
-            start_time: new Date('2026-03-10T13:00:00Z'),
-            end_time: new Date('2026-03-10T14:00:00Z'),
+            start_time: new Date('1970-01-01T13:00:00Z'),
+            end_time: new Date('1970-01-01T14:00:00Z'),
             description: 'Discussion with featured digital artists.',
             speaker: 'Featured Artists',
           },
-        ],
-      },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/art-exhibit.jpg' },
         ],
       },
     },
@@ -217,30 +217,30 @@ async function main() {
       longitude: 9.6808,
       location: 'Fulda University, Fulda, Germany',
       event_type: 'Tournament',
-      event_date: new Date('2026-05-25T09:30:00Z'),
-      event_time: new Date('2026-05-25T09:30:00Z'),
+      event_date: new Date('2026-05-25T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T09:30:00Z'),
+      event_end_time: new Date('1970-01-01T17:00:00Z'),
+      event_banner: 'event-banner/sports-tournament.jpg',
+      pets_allowed: true,
+      max_participants: 300,
+      price: 0.00,
       status: 'Approved',
       EventActivity: {
         create: [
           {
             title: 'Football Match',
-            start_time: new Date('2026-05-25T10:00:00Z'),
-            end_time: new Date('2026-05-25T11:30:00Z'),
+            start_time: new Date('1970-01-01T10:00:00Z'),
+            end_time: new Date('1970-01-01T11:30:00Z'),
             description: 'Department-level football tournament.',
             speaker: 'Sports Coordinator',
           },
           {
             title: 'Relay Race',
-            start_time: new Date('2026-05-25T12:00:00Z'),
-            end_time: new Date('2026-05-25T13:00:00Z'),
+            start_time: new Date('1970-01-01T12:00:00Z'),
+            end_time: new Date('1970-01-01T13:00:00Z'),
             description: '4x100m relay race between teams.',
             speaker: 'Athletics Coach',
           },
-        ],
-      },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/sports-day.jpg' },
         ],
       },
     },
@@ -304,8 +304,13 @@ async function main() {
       longitude: 9.6808,
       location: 'Fulda City Park, Fulda, Germany',
       event_type: 'Festival',
-      event_date: new Date('2025-07-20T16:00:00Z'),
-      event_time: new Date('1970-01-01T16:00:00Z'),
+      event_date: new Date('2025-07-20T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T16:00:00Z'),
+      event_end_time: new Date('1970-01-01T22:00:00Z'),
+      event_banner: 'event-banner/music-festival.jpg',
+      pets_allowed: false,
+      max_participants: 500,
+      price: 75.00,
       status: 'Pending',
       disapproval_reason: 'Please provide more details about the event location and add contact information.',
       EventActivity: {
@@ -326,12 +331,6 @@ async function main() {
           },
         ],
       },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/music-festival.jpg' },
-          { media_type: 'Flyer', file_path: 'https://example.com/music-festival-flyer.jpg' },
-        ],
-      },
     },
   });
 
@@ -346,8 +345,14 @@ async function main() {
       longitude: 9.6808,
       location: 'Fulda University, IT Building, Room 101, Fulda, Germany',
       event_type: 'Workshop',
-      event_date: new Date('2025-04-15T09:00:00Z'),
-      event_time: new Date('1970-01-01T09:00:00Z'),
+      event_date: new Date('2025-04-15T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T09:00:00Z'),
+      event_end_time: new Date('1970-01-01T18:00:00Z'),
+      event_banner: 'event-banner/coding-bootcamp.jpg',
+      pets_allowed: false,
+      special_arrangements: 'Laptops required',
+      max_participants: 30,
+      price: 150.00,
       status: 'Pending',
       disapproval_reason: null, // This makes it a pure "pending" event
       EventActivity: {
@@ -375,12 +380,6 @@ async function main() {
           },
         ],
       },
-      EventMedia: {
-        create: [
-          { media_type: 'Poster', file_path: 'https://example.com/coding-bootcamp.jpg' },
-          { media_type: 'Image', file_path: 'https://example.com/bootcamp-brochure.jpg' },
-        ],
-      },
     },
   });
 
@@ -394,8 +393,13 @@ async function main() {
       longitude: 9.6808,
       location: 'Fulda University, Computer Science Building, Fulda, Germany',
       event_type: 'Workshop',
-      event_date: new Date('2025-03-10T10:00:00Z'),
-      event_time: new Date('1970-01-01T10:00:00Z'),
+      event_date: new Date('2025-03-10T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T10:00:00Z'),
+      event_end_time: new Date('1970-01-01T15:00:00Z'),
+      event_banner: 'event-banner/web-dev-workshop.jpg',
+      pets_allowed: false,
+      max_participants: 25,
+      price: 40.00,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -415,11 +419,6 @@ async function main() {
           },
         ],
       },
-      EventMedia: {
-        create: [
-          { media_type: 'Image', file_path: 'https://example.com/workshop.jpg' },
-        ],
-      },
     },
   });
 
@@ -434,8 +433,13 @@ async function main() {
       longitude: 9.6808,
       location: 'Fulda Community Center, Fulda, Germany',
       event_type: 'Discussion',
-      event_date: new Date('2025-06-10T19:00:00Z'),
-      event_time: new Date('1970-01-01T19:00:00Z'),
+      event_date: new Date('2025-06-10T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T19:00:00Z'),
+      event_end_time: new Date('1970-01-01T21:00:00Z'),
+      event_banner: 'event-banner/debate-night.jpg',
+      pets_allowed: false,
+      max_participants: 50,
+      price: 10.00,
       status: 'Disapproved',
       disapproval_reason: 'Event content may be inappropriate for the university community and could lead to conflicts.',
       EventActivity: {
@@ -447,11 +451,6 @@ async function main() {
             description: 'Participants present their positions.',
             speaker: 'Debate Moderator',
           },
-        ],
-      },
-      EventMedia: {
-        create: [
-          { media_type: 'Flyer', file_path: 'https://example.com/debate-night.jpg' },
         ],
       },
     },
