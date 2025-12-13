@@ -654,6 +654,122 @@ export class EventsService {
 
   // EventActivity CRUD operations
 
+  private static compareTime(time1: Date, time2: Date): number {
+    const t1 = time1.getHours() * 60 + time1.getMinutes();
+    const t2 = time2.getHours() * 60 + time2.getMinutes();
+    return t1 - t2;
+  }
+
+  private static formatTime(time: Date): string {
+    return time.toTimeString().substring(0, 5);
+  }
+
+  private async validateActivityTimes(
+    eventId: number,
+    startTime: Date,
+    endTime: Date,
+    excludeActivityId?: number,
+  ) {
+    // Get event to check event times
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    // Check if start time is before end time
+    if (EventsService.compareTime(startTime, endTime) >= 0) {
+      throw new BadRequestException('Activity start time must be before end time');
+    }
+
+    // Check if activity times are within event times
+    const eventStartCompare = EventsService.compareTime((event as any).event_start_time, startTime);
+    const eventEndCompare = EventsService.compareTime(endTime, (event as any).event_end_time);
+
+    if (eventStartCompare > 0) {
+      throw new BadRequestException(
+        `Activity start time (${EventsService.formatTime(startTime)}) must be within event time range (${EventsService.formatTime((event as any).event_start_time)} - ${EventsService.formatTime((event as any).event_end_time)})`,
+      );
+    }
+
+    if (eventEndCompare > 0) {
+      throw new BadRequestException(
+        `Activity end time (${EventsService.formatTime(endTime)}) must be within event time range (${EventsService.formatTime((event as any).event_start_time)} - ${EventsService.formatTime((event as any).event_end_time)})`,
+      );
+    }
+
+    // Get all existing activities for this event (excluding the one being updated)
+    const existingActivities = await this.prisma.eventActivity.findMany({
+      where: {
+        event_id: eventId,
+        ...(excludeActivityId ? { activity_id: { not: excludeActivityId } } : {}),
+      },
+      orderBy: { start_time: 'asc' },
+    });
+
+    // Check for overlaps with existing activities
+    for (const existing of existingActivities) {
+      // Two activities overlap if:
+      // 1. New start is between existing start and end (exclusive of end)
+      // 2. New end is between existing start and end (exclusive of start)
+      // 3. New activity completely contains existing activity
+      // 4. Existing activity completely contains new activity
+      const newStartInExisting = 
+        EventsService.compareTime(existing.start_time, startTime) <= 0 &&
+        EventsService.compareTime(startTime, existing.end_time) < 0;
+      
+      const newEndInExisting = 
+        EventsService.compareTime(existing.start_time, endTime) < 0 &&
+        EventsService.compareTime(endTime, existing.end_time) <= 0;
+      
+      const newContainsExisting = 
+        EventsService.compareTime(startTime, existing.start_time) <= 0 &&
+        EventsService.compareTime(existing.end_time, endTime) <= 0;
+      
+      const existingContainsNew = 
+        EventsService.compareTime(existing.start_time, startTime) <= 0 &&
+        EventsService.compareTime(endTime, existing.end_time) <= 0;
+
+      if (newStartInExisting || newEndInExisting || newContainsExisting || existingContainsNew) {
+        throw new BadRequestException(
+          `Activity time (${EventsService.formatTime(startTime)} - ${EventsService.formatTime(endTime)}) overlaps with existing activity "${existing.title}" (${EventsService.formatTime(existing.start_time)} - ${EventsService.formatTime(existing.end_time)})`,
+        );
+      }
+    }
+
+    // Ensure chronological order: activities must be in order (no activity should start before previous ends)
+    // Find the position where this activity should be inserted
+    let insertAfter = -1;
+    for (let i = 0; i < existingActivities.length; i++) {
+      const existing = existingActivities[i];
+      const compareStart = EventsService.compareTime(startTime, existing.start_time);
+      
+      if (compareStart < 0) {
+        // New activity should come before this existing one
+        // Check that new activity ends before this existing one starts
+        const newEndBeforeExisting = EventsService.compareTime(endTime, existing.start_time);
+        if (newEndBeforeExisting > 0) {
+          throw new BadRequestException(
+            `Activity end time (${EventsService.formatTime(endTime)}) must be before the next activity "${existing.title}" starts (${EventsService.formatTime(existing.start_time)})`,
+          );
+        }
+        break;
+      } else {
+        // New activity should come after this existing one
+        // Check that new activity starts after this existing one ends
+        const newStartAfterExisting = EventsService.compareTime(existing.end_time, startTime);
+        if (newStartAfterExisting > 0) {
+          throw new BadRequestException(
+            `Activity start time (${EventsService.formatTime(startTime)}) must be after the previous activity "${existing.title}" ends (${EventsService.formatTime(existing.end_time)})`,
+          );
+        }
+        insertAfter = i;
+      }
+    }
+  }
+
   async getEventActivities(eventId: number) {
     // Verify event exists
     const event = await this.prisma.event.findUnique({
@@ -691,6 +807,9 @@ export class EventsService {
     const startTime = EventsService.buildEventTime(dto.startTime);
     const endTime = EventsService.buildEventTime(dto.endTime);
 
+    // Validate activity times
+    await this.validateActivityTimes(eventId, startTime, endTime);
+
     return this.prisma.eventActivity.create({
       data: {
         event_id: eventId,
@@ -727,14 +846,32 @@ export class EventsService {
       throw new ForbiddenException('You can only manage activities for your own events');
     }
 
+    // Determine the new start and end times (use existing if not provided)
+    const newStartTime = dto.startTime
+      ? EventsService.buildEventTime(dto.startTime)
+      : activity.start_time;
+    const newEndTime = dto.endTime
+      ? EventsService.buildEventTime(dto.endTime)
+      : activity.end_time;
+
+    // Validate activity times if startTime or endTime is being updated
+    if (dto.startTime || dto.endTime) {
+      await this.validateActivityTimes(
+        eventId,
+        newStartTime,
+        newEndTime,
+        activityId, // Exclude current activity from overlap check
+      );
+    }
+
     const data: Prisma.EventActivityUpdateInput = {};
 
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.startTime !== undefined) {
-      (data as any).start_time = EventsService.buildEventTime(dto.startTime);
+      (data as any).start_time = newStartTime;
     }
     if (dto.endTime !== undefined) {
-      (data as any).end_time = EventsService.buildEventTime(dto.endTime);
+      (data as any).end_time = newEndTime;
     }
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.speaker !== undefined) data.speaker = dto.speaker;
