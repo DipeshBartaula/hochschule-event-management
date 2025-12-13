@@ -1,3 +1,4 @@
+import { filter } from 'framer-motion/client';
 import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
 
@@ -7,16 +8,16 @@ const apiService = {
             const response = await api.get('/events');
             if (!response.data || !Array.isArray(response.data)) return [];
 
-            
+
             return response.data.map(e => ({
-                eventId: e.event_id || Math.random(), 
+                eventId: e.event_id || Math.random(),
                 eventName: e.title || 'Untitled Event',
                 category: e.Category?.name || 'Other',
-                
+
                 eventDate: e.event_date ? String(e.event_date).split('T')[0] : '',
                 location: e.location || 'No Location',
                 coordinates: [e.latitude || 0, e.longitude || 0],
-                
+
                 eventThumbnail: e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
                 status: e.status || 'Pending',
                 description: e.description || '',
@@ -42,7 +43,21 @@ const apiService = {
         }
     },
 
-    
+
+
+
+    async myEvents(eventId, userId) {
+        try {
+            const response = await api.get('/users/my-events');
+            console.log("My Events Response:", response);
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching my events:', error);
+            throw error;
+        }
+    },
+
+
     async getEventById(id) {
         const events = await this.getEvents();
         return events.find(e => e.eventId === parseInt(id));
