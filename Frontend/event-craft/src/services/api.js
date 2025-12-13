@@ -46,6 +46,20 @@ const apiService = {
     async getEventById(id) {
         const events = await this.getEvents();
         return events.find(e => e.eventId === parseInt(id));
+    },
+
+    async verifyTicket(code, extra = {}) {
+        try {
+            const response = await api.post('/events/validate-qr', {
+                qrToken: code,
+                ...extra
+            });
+            return response.data;
+        }
+        catch (error) {
+            console.error('Error verifying ticket:', error);
+            throw error;
+        }
     }
 };
 

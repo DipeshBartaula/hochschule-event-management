@@ -16,6 +16,7 @@ const JoinEventForm = (props) => {
     
     const [eventDetails, setEventDetails] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [qrString, setQRString] = useState('');
 
     useEffect(() => {
         if (props.event) {
@@ -54,7 +55,8 @@ const JoinEventForm = (props) => {
 
         try {
             
-            await apiService.joinEvent(eventDetails.eventId, user.user_id);
+            const response = await apiService.joinEvent(eventDetails.eventId, user.user_id);
+            if (response && !response.error) {setQRString(response.qrToken)}
             
             if (joinEvent) {
                 joinEvent(eventDetails);
@@ -244,7 +246,7 @@ const JoinEventForm = (props) => {
                             
                             <div className="p-4 rounded-xl mb-6" style={{ backgroundColor: '#ffffff', border: '2px dashed #d1d5db' }}>
                                 <QRCodeCanvas
-                                    value={`EVENT-${eventDetails.eventId}-USER-${user.user_id}`}
+                                    value={qrString}
                                     size={192}
                                     level="H"
                                 />
