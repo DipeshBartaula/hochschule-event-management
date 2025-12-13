@@ -28,6 +28,8 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
 import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { RequestChangesDto } from './dto/request-changes.dto';
+import { CreateEventActivityDto } from './dto/create-event-activity.dto';
+import { UpdateEventActivityDto } from './dto/update-event-activity.dto';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -266,6 +268,71 @@ export class EventsController {
   @ApiParam({ name: 'eventId', type: Number })
   getDetails(@Param('eventId', ParseIntPipe) eventId: number) {
     return this.eventsService.getEventDetails(eventId);
+  }
+
+  // EventActivity endpoints (must come before :eventId route)
+
+  @Get(':eventId/activities')
+  @Public()
+  @ApiOperation({ summary: 'Get all activities for an event (public)' })
+  @ApiParam({ name: 'eventId', type: Number })
+  getEventActivities(@Param('eventId', ParseIntPipe) eventId: number) {
+    return this.eventsService.getEventActivities(eventId);
+  }
+
+  @Post(':eventId/activities')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: create a new activity for their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  createEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Body() dto: CreateEventActivityDto,
+  ) {
+    return this.eventsService.createEventActivity(
+      req.user!.user_id,
+      eventId,
+      dto,
+    );
+  }
+
+  @Patch(':eventId/activities/:activityId')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: update an activity for their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  @ApiParam({ name: 'activityId', type: Number })
+  updateEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Param('activityId', ParseIntPipe) activityId: number,
+    @Body() dto: UpdateEventActivityDto,
+  ) {
+    return this.eventsService.updateEventActivity(
+      req.user!.user_id,
+      eventId,
+      activityId,
+      dto,
+    );
+  }
+
+  @Delete(':eventId/activities/:activityId')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: delete an activity from their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  @ApiParam({ name: 'activityId', type: Number })
+  deleteEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Param('activityId', ParseIntPipe) activityId: number,
+  ) {
+    return this.eventsService.deleteEventActivity(
+      req.user!.user_id,
+      eventId,
+      activityId,
+    );
   }
 
   @Get(':eventId')

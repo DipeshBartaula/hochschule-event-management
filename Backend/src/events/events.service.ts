@@ -20,6 +20,8 @@ import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { RequestChangesDto } from './dto/request-changes.dto';
 import { EventSearchEngine, SearchOptions } from './events.search';
 import { FileUploadService } from './file-upload.service';
+import { CreateEventActivityDto } from './dto/create-event-activity.dto';
+import { UpdateEventActivityDto } from './dto/update-event-activity.dto';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -68,6 +70,9 @@ export class EventsService {
         Category: true,
         User: {
           select: { user_id: true, full_name: true, email: true },
+        },
+        EventActivity: {
+          orderBy: { start_time: 'asc' },
         },
       },
     });
@@ -601,6 +606,9 @@ export class EventsService {
             rating: true,
           },
         },
+        EventActivity: {
+          orderBy: { start_time: 'asc' },
+        },
       },
     });
 
@@ -633,6 +641,137 @@ export class EventsService {
       price: event.price ? Number(event.price) : null,
       registeredCount: event.EventSummary?.total_registered || 0,
       coordinates: [event.latitude, event.longitude],
+      activities: event.EventActivity.map(activity => ({
+        activityId: activity.activity_id,
+        title: activity.title,
+        startTime: activity.start_time,
+        endTime: activity.end_time,
+        description: activity.description,
+        speaker: activity.speaker,
+      })),
     };
+  }
+
+  // EventActivity CRUD operations
+
+  async getEventActivities(eventId: number) {
+    // Verify event exists
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return this.prisma.eventActivity.findMany({
+      where: { event_id: eventId },
+      orderBy: { start_time: 'asc' },
+    });
+  }
+
+  async createEventActivity(
+    ownerId: number,
+    eventId: number,
+    dto: CreateEventActivityDto,
+  ) {
+    // Verify event exists and belongs to owner
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (event.owner_id !== ownerId) {
+      throw new ForbiddenException('You can only manage activities for your own events');
+    }
+
+    const startTime = EventsService.buildEventTime(dto.startTime);
+    const endTime = EventsService.buildEventTime(dto.endTime);
+
+    return this.prisma.eventActivity.create({
+      data: {
+        event_id: eventId,
+        title: dto.title,
+        start_time: startTime,
+        end_time: endTime,
+        description: dto.description ?? null,
+        speaker: dto.speaker ?? null,
+      },
+    });
+  }
+
+  async updateEventActivity(
+    ownerId: number,
+    eventId: number,
+    activityId: number,
+    dto: UpdateEventActivityDto,
+  ) {
+    // Verify activity exists and belongs to owner's event
+    const activity = await this.prisma.eventActivity.findUnique({
+      where: { activity_id: activityId },
+      include: { Event: true },
+    });
+
+    if (!activity) {
+      throw new NotFoundException('Event activity not found');
+    }
+
+    if (activity.event_id !== eventId) {
+      throw new BadRequestException('Activity does not belong to the specified event');
+    }
+
+    if (activity.Event.owner_id !== ownerId) {
+      throw new ForbiddenException('You can only manage activities for your own events');
+    }
+
+    const data: Prisma.EventActivityUpdateInput = {};
+
+    if (dto.title !== undefined) data.title = dto.title;
+    if (dto.startTime !== undefined) {
+      (data as any).start_time = EventsService.buildEventTime(dto.startTime);
+    }
+    if (dto.endTime !== undefined) {
+      (data as any).end_time = EventsService.buildEventTime(dto.endTime);
+    }
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.speaker !== undefined) data.speaker = dto.speaker;
+
+    return this.prisma.eventActivity.update({
+      where: { activity_id: activityId },
+      data,
+    });
+  }
+
+  async deleteEventActivity(
+    ownerId: number,
+    eventId: number,
+    activityId: number,
+  ) {
+    // Verify activity exists and belongs to owner's event
+    const activity = await this.prisma.eventActivity.findUnique({
+      where: { activity_id: activityId },
+      include: { Event: true },
+    });
+
+    if (!activity) {
+      throw new NotFoundException('Event activity not found');
+    }
+
+    if (activity.event_id !== eventId) {
+      throw new BadRequestException('Activity does not belong to the specified event');
+    }
+
+    if (activity.Event.owner_id !== ownerId) {
+      throw new ForbiddenException('You can only manage activities for your own events');
+    }
+
+    await this.prisma.eventActivity.delete({
+      where: { activity_id: activityId },
+    });
+
+    return { success: true };
   }
 }
