@@ -1,7 +1,6 @@
 import React from 'react';
 import { FaSearch, FaBell, FaUserCircle } from 'react-icons/fa';
-
-const DashboardHeader = ({ user }) => {
+const DashboardHeader = ({ user, searchTerm, onSearchChange }) => {
    
     const avatar = (() => {
         if (!user) return null;
@@ -21,6 +20,8 @@ const DashboardHeader = ({ user }) => {
             <input
                 type="text"
                 placeholder="Search..."
+                value={searchTerm || ''}
+                onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
             />
         </div>
@@ -33,7 +34,7 @@ const DashboardHeader = ({ user }) => {
             </button>
             <div className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
                 <FaUserCircle size={32} className="text-gray-300" />
-                <span className="text-sm font-medium">{user || 'Mr. Organizer'}</span>
+                <span className="text-sm font-medium">{user || 'Guest'}</span>
             </div>
             </>
             ):(
@@ -49,5 +50,4 @@ const DashboardHeader = ({ user }) => {
     </header>
     )
 };
-
 export default DashboardHeader;

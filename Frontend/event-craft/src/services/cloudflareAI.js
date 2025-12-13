@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com';
 
 export const generateEventBanner = async (eventName, category, description) => {
   try {

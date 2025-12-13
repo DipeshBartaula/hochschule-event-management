@@ -6,7 +6,6 @@ import DipeshProfile from "../assets/dipesh.jpeg";
 import MaheshProfile from "../assets/mahesh.jpeg";
 import LongProfile from "../assets/long.jpeg";
 import PritProfile from "../assets/prit.jpg"
-
 export default function AboutUs() {
     const teamMembers = [
         { name: "Mahesh Sharma", desc: "Team Lead", route: "/about-mahesh", photo: MaheshProfile },
@@ -16,9 +15,7 @@ export default function AboutUs() {
         { name: "Long Tran", desc: "Backend + GitHub Master", route: "/about-long", photo: LongProfile },
         { name: "Dipesh Bartaula", desc: "Backend", route: "/about-dipesh", photo: DipeshProfile },
         { name: "Prit Dholariya", desc: "Frontend", route: "/about-prit", photo: PritProfile },
-
     ];
-
     return (
         <div className="min-h-screen bg-gray-900 text-gray-100 p-10">
             <h1 className="text-4xl font-bold text-center mb-8">
@@ -43,7 +40,6 @@ export default function AboutUs() {
                     Go to Vertical Prototype - Chat
                 </Link>
             </div>
-
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-8">
                 {teamMembers.map((member) => (
                     <Link
@@ -64,7 +60,7 @@ export default function AboutUs() {
                     </Link>
                 ))}
             </div>
-            {/* Footer */}
+            {}
             <footer className="text-center text-gray-500 text-sm pt-10 border-t border-gray-800">
                 © {new Date().getFullYear()} Fulda University of Applied Sciences Software Engineering Project, FALL 2025/26
 For Demonstration Only.

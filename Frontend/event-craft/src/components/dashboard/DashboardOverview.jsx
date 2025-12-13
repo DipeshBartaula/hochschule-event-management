@@ -1,6 +1,5 @@
 import React from 'react';
 import StatCard from './StatCard';
-
 const DashboardOverview = ({ events }) => {
     return (
         <>
@@ -10,9 +9,7 @@ const DashboardOverview = ({ events }) => {
                 <StatCard label="Total Attendees" value="1,234" trend="+5%" positive={true} />
                 <StatCard label="Avg. Rating" value="4.8" trend="+0.2" positive={true} />
             </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Top Events */}
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-lg">Top Performing Events</h3>
@@ -22,7 +19,7 @@ const DashboardOverview = ({ events }) => {
                         {[1, 2, 3].map((i) => (
                             <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                                 <div className="w-12 h-12 bg-gray-200 rounded-lg overflow-hidden">
-                                    <img src={`https://source.unsplash.com/random/100x100?event&sig=${i}`} alt="Event" className="w-full h-full object-cover" />
+                                    <img src={`https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-4.0.3&auto=format&fit=crop&w=112&q=80`} alt="Event" className="w-full h-full object-cover" />
                                 </div>
                                 <div className="flex-1">
                                     <h4 className="font-bold text-sm group-hover:text-blue-600 transition-colors">Tech Conference 2025</h4>
@@ -33,8 +30,6 @@ const DashboardOverview = ({ events }) => {
                         ))}
                     </div>
                 </div>
-
-                {/* Recent Reviews */}
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-lg">Recent Reviews</h3>
@@ -61,5 +56,4 @@ const DashboardOverview = ({ events }) => {
         </>
     );
 };
-
 export default DashboardOverview;

@@ -1,12 +1,51 @@
 import { MOCK_EVENTS } from '../data/mockEvents';
+import api from '../lib/api';
 
 const apiService = {
-    getEvents() {
-        return MOCK_EVENTS;
+    async getEvents() {
+        try {
+            const response = await api.get('/events');
+            if (!response.data || !Array.isArray(response.data)) return [];
+
+            
+            return response.data.map(e => ({
+                eventId: e.event_id || Math.random(), 
+                eventName: e.title || 'Untitled Event',
+                category: e.Category?.name || 'Other',
+                
+                eventDate: e.event_date ? String(e.event_date).split('T')[0] : '',
+                location: e.location || 'No Location',
+                coordinates: [e.latitude || 0, e.longitude || 0],
+                
+                eventThumbnail: e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                status: e.status || 'Pending',
+                description: e.description || '',
+                time: e.event_time || '',
+                price: 'Free'
+            }));
+        } catch (error) {
+            console.error('Error fetching events:', error);
+            return [];
+        }
     },
 
-    getEventById(id) {
-        return MOCK_EVENTS.find(e => e.eventId === parseInt(id));
+    async joinEvent(eventId, userId) {
+        try {
+            const response = await api.post('/events/join', {
+                event_id: parseInt(eventId),
+                user_id: parseInt(userId)
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error joining event:', error);
+            throw error;
+        }
+    },
+
+    
+    async getEventById(id) {
+        const events = await this.getEvents();
+        return events.find(e => e.eventId === parseInt(id));
     }
 };
 

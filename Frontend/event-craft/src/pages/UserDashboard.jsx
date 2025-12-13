@@ -1,49 +1,104 @@
-import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import {
-    FaHome,
-    FaCalendarAlt,
-    FaComments,
-    FaCoffee,
-    FaUserFriends,
-} from "react-icons/fa";
-
+import React, { useEffect, useState } from "react";
+import { FaCoffee, FaUserFriends } from "react-icons/fa";
+import { getSidebarItems } from "../config/sidebarConfig";
+import EventChatView from "../features/events/components/EventChatView";
+import InboxView from "../features/chat/components/InboxView";
+import ChatView from "../features/chat/components/ChatView";
+import { useAuth } from "../context/AuthProvider";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
-import { useAuth } from "../context/AuthProvider";
-
+import { useLocation } from "react-router-dom";
 const UserDashboard = () => {
     const location = useLocation();
-    const [activeView, setActiveView] = useState("my-events");
-    const {user} = useAuth();
-    // Sidebar items
-    const userMenuItems = [
-        { id: "home", label: "Home", icon: <FaHome />, path: "/" },
-        { id: "my-events", label: "My Events", icon: <FaCalendarAlt />, path: "/user-dashboard?view=my-events" },
-        { id: "event-chats", label: "Event Chats", icon: <FaComments />, path: "/user-dashboard/chat?user=1" },
-        { id: "coffee", label: "Coffee Buddies", icon: <FaCoffee />, path: "/user-dashboard?view=coffee" },
-    ];
+    const { user } = useAuth();
+
+
+    const [activeView, setActiveView] = useState(
+        location.state?.activeView || "my-events"
+    );
+    const [activeChatData, setActiveChatData] = useState(
+        location.state?.chatData || null
+    );
+    const [selectedEvent, setSelectedEvent] = useState(null);
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const userMenuItems = getSidebarItems(user);
 
 
     useEffect(() => {
-        const params = new URLSearchParams(location.search);
-        const view = params.get("view");
-
-        if (view === "coffee") {
-            setActiveView("coffee");
-        } else if (view === "my-events") {
-            setActiveView("my-events");
-        } else {
-            setActiveView("my-events");
+        if (location.state?.activeView) {
+            setActiveView(location.state.activeView);
         }
-    }, [location.search]);
+        if (location.state?.chatData) {
+            setActiveChatData(location.state.chatData);
+        }
+    }, [location.state]);
+
+    const handleOpenPrivateChat = (chatData) => {
+        setActiveChatData(chatData);
+        setSelectedEvent(null);
+        setActiveView("private-chat");
+    };
+
+    const handleOpenEventChat = (event) => {
+        setSelectedEvent(event);
+        setActiveChatData(null);
+        setActiveView("event-chat");
+    };
+
+    const handleBackToMyEvents = () => {
+        setSelectedEvent(null);
+        setActiveView("my-events");
+    };
+
+    const handleBackToInbox = () => {
+        setActiveChatData(null);
+        setActiveView("inbox");
+    };
 
     const renderContent = () => {
         switch (activeView) {
             case "my-events":
-                return <MyEventsList userId={1} />;
+                return (
+                    <MyEventsList
+                        userId={user?.user_id}
+                        onOpenEventChat={handleOpenEventChat}
+                        searchTerm={searchTerm}
+                    />
+                );
 
+            case "event-chat":
+                return selectedEvent ? (
+                    <EventChatView
+                        user={user}
+                        eventId={selectedEvent.id || selectedEvent.eventId}
+                        eventName={selectedEvent.eventName}
+                        onBack={handleBackToMyEvents}
+                    />
+                ) : (
+                    <MyEventsList
+                        userId={user?.user_id}
+                        onOpenEventChat={handleOpenEventChat}
+                        searchTerm={searchTerm}
+                    />
+                );
+
+            case "inbox":
+                return <InboxView user={user} onOpenChat={handleOpenPrivateChat} />;
+
+            case "private-chat":
+                return activeChatData ? (
+                    <ChatView
+                        user={user}
+                        chatData={activeChatData}
+                        onBack={handleBackToInbox}
+                    />
+                ) : (
+                    <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
+                );
+
+                return <MyEventsList userId={1} searchTerm={searchTerm} />;
             case "coffee":
                 return (
                     <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -51,7 +106,6 @@ const UserDashboard = () => {
                         <p className="text-lg">Coffee Buddies coming soon…</p>
                     </div>
                 );
-
             default:
                 return (
                     <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -61,9 +115,8 @@ const UserDashboard = () => {
                 );
         }
     };
-
     return (
-        <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
+        <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
             <Sidebar
                 activeView={activeView}
                 setActiveView={setActiveView}
@@ -71,13 +124,12 @@ const UserDashboard = () => {
             />
 
             <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader user = {user} />
+                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
                 <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-5xl mx-auto">{renderContent()}</div>
+                    <div className="max-w-5xl mx-auto h-full">{renderContent()}</div>
                 </div>
             </main>
         </div>
     );
 };
-
 export default UserDashboard;

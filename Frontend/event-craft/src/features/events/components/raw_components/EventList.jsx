@@ -1,6 +1,5 @@
 import React from 'react'
 import EventCard from './EventCard';
-
 export default function EventList({ events, onOpenChat }) {
   return (
     <div className="space-y-3">
@@ -14,5 +13,3 @@ export default function EventList({ events, onOpenChat }) {
     </div>
   );
 }
-
-

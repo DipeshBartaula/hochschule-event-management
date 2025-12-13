@@ -17,12 +17,10 @@ import AdminDashboard from './page/AdminDashboard';
 import EventOwnerDashboard from './page/EventOwnerDashboard';
 import ParticipantDashboard from './page/ParticipantDashboard';
 import RequireRole from './components/RequireRole';
-
 function App() {
-
   return (
     <>
-    {/* <AboutZia/> */}
+    {}
       <Routes>
         <Route path='/' element={<AboutUs/>}/>
         <Route path='/about-zia' element={<AboutZia/>}/>
@@ -67,5 +65,4 @@ function App() {
     </>
   )
 }
-
 export default App

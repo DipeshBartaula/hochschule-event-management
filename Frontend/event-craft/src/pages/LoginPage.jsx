@@ -18,7 +18,7 @@ export default function LoginPage() {
   const from = location.state?.from?.pathname || "/dashboard";
 
   const handleChange = (e) => {
-    // setForm({ ...form, [e.target.name]: e.target.value });
+    
     const { name, value } = e.target;
         setForm({ ...form, [name]: value });
 
@@ -49,30 +49,30 @@ export default function LoginPage() {
     }
     setLoadingLocal(true);
     try {
-    //   await login({ email: form.email, password: form.password });
-    //   toast.success("Logged in");
-    //   navigate(from, { replace: true });
+    
+    
+    
 
     const result = await login({ email: form.email, password: form.password });
         console.log("Login result:", result);
 
-    // login() returns { success: true, user }
-    // const loggedUser = result?.user;
-    //     console.log("hee",loggedUser)
-    // toast.success("Logged in");
+    
+    
+    
+    
 
-    // // If the user was redirected to login from a protected page, go back there
-    // const fromPath = location.state?.from?.pathname;
-    // if (fromPath && fromPath !== "/login") {
-    //     console.log("donnajf",target)
-    //   navigate(fromPath, { replace: true });
-    //   return;
-    // }
+    
+    
+    
+    
+    
+    
+    
 
-    // // Otherwise navigate by role
-    // const target = roleToPath(loggedUser?.role);
-    // console.log("target is",target)
-    // navigate(target, { replace: true });
+    
+    
+    
+    
 
     const loggedUser = result?.user;
     if (!loggedUser) {
@@ -84,15 +84,15 @@ export default function LoginPage() {
       return;
     }
 
-    // If the user was redirected to login from a protected route, go back there
-    // const fromPath = location.state?.from?.pathname;
-    // if (fromPath && fromPath !== "/login") {
-    //     console.log("pspppspspp")
-    //     navigate(fromPath, { replace: true, state: { user: loggedUser } });
-    //     return;
-    // }
+    
+    
+    
+    
+    
+    
+    
 
-    // Otherwise navigate by role (using normalized mapper)
+    
     const target = roleToPath(loggedUser.role);
     console.log("Redirecting user with role", loggedUser.role, "->", target);
     navigate(target, { replace: true, state: { user: loggedUser } });

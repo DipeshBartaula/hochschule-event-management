@@ -1,5 +1,4 @@
 import React from 'react'
-
 export default function EventCard({ event, onOpenChat }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
