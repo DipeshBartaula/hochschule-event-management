@@ -12,7 +12,6 @@ import { ToastContainer } from 'react-toastify';
 import RequireAuth from './components/RequireAuth';
 import RequireRole from './components/RequireRole';
 import AttendanceList from './components/dashboard/AttendanceList';
-import AdminDashboard from './pages/AdminDashboard';
 import SignupPage from './pages/SignupPage';
 import AdminPendingEvents from './pages/AdminPendingEvents';
 import AdminEventDetails from './pages/AdminEventDetails';
@@ -22,6 +21,7 @@ import AdminEventView from './pages/AdminEventView';
 import AdminChangesRequested from './pages/AdminChangesRequested';
 import AdminUsersList from './pages/AdminUsersList';
 import AdminUserProfile from './pages/AdminUserProfile';
+import DashboardAdmin from './pages/DashboardAdmin';
 function App() {
   return (
     <EventProvider>
@@ -56,7 +56,7 @@ function App() {
               </RequireAuth>
             } />
           <Route
-            path="/dashboard/admin"
+            path="/admin-dashboard"
             element={
               <RequireAuth>
                 <RequireRole allowed="Admin">
