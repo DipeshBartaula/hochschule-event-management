@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   ChatGroup_type,
   Event_status,
+  Participation,
   Participation_status,
   Prisma,
 } from '@prisma/client';
@@ -25,7 +26,7 @@ export class EventsService {
   constructor(
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
-  ) { }
+  ) {}
 
   private static buildEventTime(time: string): Date {
     const normalized = time.length === 5 ? `${time}:00` : time;
@@ -383,7 +384,9 @@ export class EventsService {
     }
 
     if (existing.status !== Event_status.Pending) {
-      throw new BadRequestException('Only pending events can have changes requested');
+      throw new BadRequestException(
+        'Only pending events can have changes requested',
+      );
     }
 
     return this.prisma.event.update({
@@ -428,14 +431,18 @@ export class EventsService {
         throw new BadRequestException('User already joined this event');
       }
 
-      const qrToken = crypto.randomBytes(32).toString('hex');
-
       const participation = await tx.participation.create({
         data: {
           user_id: user_id,
           event_id: event_id,
-          qr_check_in_token: qrToken,
         },
+      });
+
+      const qrToken = `QR-CODE-${participation.participation_id}`;
+
+      await tx.participation.update({
+        where: { participation_id: participation.participation_id },
+        data: { qr_check_in_token: qrToken },
       });
 
       const chat_group = await tx.chatGroup.findFirst({
@@ -458,8 +465,25 @@ export class EventsService {
         },
       });
 
-      return qrToken;
+      return {qrToken};
     });
+  }
+
+  isValidTime(event_date: Date ,event_time : Date ): Boolean {
+    const eventDate = new Date(event_date);
+    const eventTime = new Date(event_time);
+
+    const eventDateTime = new Date(eventDate);
+    eventDateTime.setUTCHours(eventTime.getUTCHours());
+    eventDateTime.setUTCMinutes(eventTime.getUTCMinutes());
+    eventDateTime.setUTCSeconds(eventTime.getUTCSeconds());
+
+    const now = new Date();
+    const fourHoursMs = 4 * 60 * 60 * 1000;
+    const windowStart = new Date(eventDateTime.getTime() - fourHoursMs);
+    const windowEnd = new Date(eventDateTime.getTime() + fourHoursMs);
+
+    return now >= windowStart && now <= windowEnd;
   }
 
   async validateQRCode(qrToken: string) {
@@ -496,6 +520,10 @@ export class EventsService {
       participation.status === Participation_status.Left
     ) {
       throw new NotFoundException('Invalid QR Token');
+    }
+
+    if(this.isValidTime(participation.Event.event_date, participation.Event.event_time) === false){
+      throw new BadRequestException('Check-in is only allowed within 4 hours before or after the event time');
     }
 
     await this.prisma.participation.update({
