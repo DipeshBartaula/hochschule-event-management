@@ -9,7 +9,7 @@ import EventListView from "../components/EventListView";
 import InboxView from "../../chat/components/InboxView";
 import ChatView from "../../chat/components/ChatView";
 import apiService from "../../../services/api";
-
+import { useAuth } from "../../../context/AuthProvider";
 export default function EventsWithChat() {
     const [activeView, setActiveView] = useState("event-chats");
     const [activeChatData, setActiveChatData] = useState(null);

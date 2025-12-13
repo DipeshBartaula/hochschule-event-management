@@ -6,7 +6,9 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  ChatGroup_type,
   Event_status,
+  Participation_status,
   Prisma,
 } from '@prisma/client';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -14,7 +16,9 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { OwnerEventsQueryDto } from './dto/owner-events-query.dto';
 import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
 import { DisapproveEventDto } from './dto/disapprove-event.dto';
+import { RequestChangesDto } from './dto/request-changes.dto';
 import { EventSearchEngine, SearchOptions } from './events.search';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class EventsService {
@@ -256,12 +260,12 @@ export class EventsService {
     });
   }
 
-  async listPendingEvents(query: AdminEventsQueryDto) {
-    const { page = 1, pageSize = 10 } = query;
+  async listAdminEvents(query: AdminEventsQueryDto) {
+    const { page = 1, pageSize = 10, status = Event_status.Pending } = query;
     const skip = (page - 1) * pageSize;
 
     const where: Prisma.EventWhereInput = {
-      status: Event_status.Pending,
+      status: status,
     };
 
     const [total, data] = await Promise.all([
@@ -291,8 +295,14 @@ export class EventsService {
         page,
         pageSize,
         totalPages: Math.ceil(total / pageSize) || 1,
+        status,
       },
     };
+  }
+
+  // Keep the old method for backward compatibility
+  async listPendingEvents(query: AdminEventsQueryDto) {
+    return this.listAdminEvents({ ...query, status: Event_status.Pending });
   }
 
   async approveEvent(eventId: number) {
@@ -308,12 +318,36 @@ export class EventsService {
       throw new BadRequestException('Only pending events can be approved');
     }
 
-    return this.prisma.event.update({
-      where: { event_id: eventId },
-      data: {
-        status: Event_status.Approved,
-        disapproval_reason: null,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const updatedEvent = await tx.event.update({
+        where: { event_id: eventId },
+        data: {
+          status: Event_status.Approved,
+          disapproval_reason: null,
+        },
+      });
+
+      const existingChatGroup = await tx.chatGroup.findUnique({
+        where: { event_id: eventId },
+      });
+
+      if (!existingChatGroup) {
+        const chatGroup = await tx.chatGroup.create({
+          data: {
+            event_id: eventId,
+            type: 'Event',
+          },
+        });
+
+        await tx.chatGroupMember.create({
+          data: {
+            chat_group_id: chatGroup.chat_group_id,
+            user_id: existing.owner_id,
+          },
+        });
+      }
+
+      return updatedEvent;
     });
   }
 
@@ -339,70 +373,143 @@ export class EventsService {
     });
   }
 
+  async requestChanges(eventId: number, dto: RequestChangesDto) {
+    const existing = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (existing.status !== Event_status.Pending) {
+      throw new BadRequestException('Only pending events can have changes requested');
+    }
+
+    return this.prisma.event.update({
+      where: { event_id: eventId },
+      data: {
+        status: Event_status.Pending,
+        disapproval_reason: dto.reason,
+      },
+    });
+  }
+
   searchByTitle(options: SearchOptions) {
     return this.searchEngine.searchByTitle(options);
   }
 
   async joinevent(user_id: number, event_id: number) {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        const event = await tx.event.findUnique({
-          where: { event_id },
-        });
-
-        if (!event) {
-          throw new Error('Event not found');
-        }
-
-        const user = await tx.user.findUnique({
-          where: { user_id },
-        });
-
-        if (!user) {
-          throw new Error('User not found');
-        }
-
-        const existingParticipation = await tx.participation.findFirst({
-          where: {
-            user_id: user_id,
-            event_id: event_id,
-          },
-        });
-
-        if (existingParticipation) {
-          throw new Error('User already joined this event');
-        }
-
-        await tx.participation.create({
-          data: {
-            user_id: user_id,
-            event_id: event_id,
-          },
-        });
-
-        const chat_group = await tx.chatGroup.findFirst({
-          where: {
-            event_id: event_id,
-            type: 'Event',
-          },
-        });
-
-        if (!chat_group) {
-          throw new Error('Chat group for event not found');
-        }
-
-        await tx.chatGroupMember.create({
-          data: {
-            user_id: user_id,
-            chat_group_id: chat_group.chat_group_id,
-          },
-        });
-
-        return { message: 'User joined event successfully' };
+    return await this.prisma.$transaction(async (tx) => {
+      const event = await tx.event.findUnique({
+        where: { event_id },
       });
-    } catch (error) {
-      throw new Error(error.message);
+
+      if (!event) {
+        throw new NotFoundException('Event not found');
+      }
+
+      const user = await tx.user.findUnique({
+        where: { user_id },
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      const existingParticipation = await tx.participation.findFirst({
+        where: {
+          user_id: user_id,
+          event_id: event_id,
+        },
+      });
+
+      if (existingParticipation) {
+        throw new BadRequestException('User already joined this event');
+      }
+
+      const qrToken = crypto.randomBytes(32).toString('hex');
+
+      const participation = await tx.participation.create({
+        data: {
+          user_id: user_id,
+          event_id: event_id,
+          qr_check_in_token: qrToken,
+        },
+      });
+
+      const chat_group = await tx.chatGroup.findFirst({
+        where: {
+          event_id: event_id,
+          type: ChatGroup_type.Event,
+        },
+      });
+
+      console.log('chat_group:', chat_group, 'with event_id:', event_id);
+
+      if (!chat_group) {
+        throw new NotFoundException('Chat group for event not found');
+      }
+
+      await tx.chatGroupMember.create({
+        data: {
+          user_id: user_id,
+          chat_group_id: chat_group.chat_group_id,
+        },
+      });
+
+      return qrToken;
+    });
+  }
+
+  async validateQRCode(qrToken: string) {
+    const participation = await this.prisma.participation.findUnique({
+      where: { qr_check_in_token: qrToken },
+      include: {
+        User: {
+          select: {
+            full_name: true,
+            email: true,
+          },
+        },
+        Event: {
+          select: {
+            title: true,
+            event_date: true,
+            event_time: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    if (!participation) {
+      throw new NotFoundException('Invalid QR Token');
     }
+
+    if (participation.Event.status === Event_status.Ended) {
+      throw new BadRequestException('Event has already ended');
+    }
+
+    if (
+      participation.status === Participation_status.Attended ||
+      participation.status === Participation_status.Left
+    ) {
+      throw new NotFoundException('Invalid QR Token');
+    }
+
+    await this.prisma.participation.update({
+      where: { participation_id: participation.participation_id },
+      data: {
+        status: Participation_status.Attended,
+      },
+    });
+
+    return {
+      user: participation.User,
+      event: participation.Event,
+      checkInTime: new Date(),
+    };
   }
 
   async getEventDetails(eventId: number) {

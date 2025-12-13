@@ -1,0 +1,139 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Sidebar from "../components/dashboard/Sidebar";
+import DashboardHeader from "../components/dashboard/DashboardHeader";
+import { useAuth } from "../context/AuthProvider";
+import { toast } from "react-toastify";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
+import * as api from "../lib/api"; 
+
+import { MOCK_EVENTS } from "../data/mockEvents";
+
+export default function AdminApprovedEvents() {
+  const { user } = useAuth();
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const nav = useNavigate();
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      setLoading(true);
+      try {
+        if (typeof api.fetchEventsByStatus === "function") {
+          const data = await api.fetchEventsByStatus("Approved");
+          console.log("approved events data:", data)
+          if (!mounted) return;
+          // The data is now correctly extracted in the API function
+          setEvents(Array.isArray(data) ? data : []);
+          return;
+        }
+
+        if (typeof api.fetchAllEvents === "function") {
+          const all = await api.fetchAllEvents();
+          if (!mounted) return;
+          setEvents(Array.isArray(all) ? all.filter((e) => (e.status || "").toLowerCase() === "Approved") : []);
+          return;
+        }
+
+        if (typeof api.fetchPendingEvents === "function" && typeof api.fetchEventsByStatus !== "function") {
+          const maybeAll = await api.fetchPendingEvents();
+          if (!mounted) return;
+          if (Array.isArray(maybeAll)) {
+            setEvents(maybeAll.filter((e) => (e.status || "").toLowerCase() === "Approved"));
+            return;
+          }
+        }
+
+        const mock = Array.isArray(MOCK_EVENTS) ? MOCK_EVENTS.filter((e) => ((e.status || "").toLowerCase() === "confirmed" || (e.status || "").toLowerCase() === "approved")) : [];
+        if (!mounted) return;
+        setEvents(mock);
+      } catch (err) {
+        console.error(err);
+        toast.error("Failed to load approved events");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    load();
+    return () => (mounted = false);
+  }, []);
+
+  return (
+    <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
+      <Sidebar
+        activeView={"approved"}
+        setActiveView={() => {}}
+        menuItems={[
+          { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
+        ]}
+      />
+
+      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+        <DashboardHeader user={user} />
+        <div className="flex-1 overflow-y-auto p-8">
+          <div className="max-w-6xl mx-auto">
+            <h1 className="text-2xl font-semibold mb-6">Approved Events</h1>
+
+            {loading && <div className="text-gray-500">Loading events…</div>}
+            {!loading && events.length === 0 && (
+              <div className="text-gray-500">No approved events found.</div>
+            )}
+
+            <div className="grid gap-4">
+              {events.map((ev) => (
+                <div key={ev.event_id} className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
+                  <div className="absolute left-0 top-0 h-full w-1 bg-emerald-500" />
+                  <div className="ml-1 p-4 flex items-center gap-4">
+                    <img
+                      src={ev.eventThumbnail || '/placeholder-event.jpg'}
+                      alt={ev.title}
+                      className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+                    />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="text-lg font-semibold text-slate-900">{ev.title}</div>
+                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                          APPROVED
+                        </span>
+                      </div>
+                      <div className="text-sm text-slate-500 mb-2">
+                        {new Date(ev.event_date).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false
+                        })} • {ev.location}
+                      </div>
+                      <div className="text-sm text-slate-600 line-clamp-2">
+                        {ev.description}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => nav(`/admin/events/${ev.event_id}/view`)}
+                        className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
+                      >
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
