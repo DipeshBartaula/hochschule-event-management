@@ -3,12 +3,12 @@ import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
 
 const apiService = {
+
+    // Fetch events from API
     async getEvents() {
         try {
             const response = await api.get('/events');
             if (!response.data || !Array.isArray(response.data)) return [];
-
-
             return response.data.map(e => ({
                 eventId: e.event_id || Math.random(),
                 eventName: e.title || 'Untitled Event',
@@ -30,6 +30,7 @@ const apiService = {
         }
     },
 
+    // post request to join an event
     async joinEvent(eventId, userId) {
         try {
             const response = await api.post('/events/join', {
@@ -43,13 +44,10 @@ const apiService = {
         }
     },
 
-
-
-
-    async myEvents(eventId, userId) {
+    // fetch user's joined events
+    async myEvents() {
         try {
             const response = await api.get('/users/my-events');
-            console.log("My Events Response:", response);
             return response.data;
         } catch (error) {
             console.error('Error fetching my events:', error);
@@ -57,12 +55,13 @@ const apiService = {
         }
     },
 
-
+    // fetch event by ID
     async getEventById(id) {
         const events = await this.getEvents();
         return events.find(e => e.eventId === parseInt(id));
     },
 
+    // verify ticket API call
     async verifyTicket(code, extra = {}) {
         try {
             const response = await api.post('/events/validate-qr', {
