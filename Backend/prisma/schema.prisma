@@ -52,28 +52,33 @@ model ChatMessage {
 }
 
 model Event {
-  description   String          @db.Text
-  category_id   Int
-  created_at    DateTime        @default(now()) @db.Timestamp(0)
-  event_date    DateTime        @db.Date
-  event_id      Int             @id @default(autoincrement())
-  event_time    DateTime        @db.Time(0)
-  latitude      Float           @db.Double
-  longitude     Float           @db.Double
-  location      String          @db.VarChar(255)
-  event_type    String
-  owner_id      Int
-  status        Event_status    @default(Pending)
-  disapproval_reason String?    @db.Text
-  title         String          @db.VarChar(255)
-  ChatGroup     ChatGroup?
-  Category      Category        @relation(fields: [category_id], references: [category_id])
-  User          User            @relation(fields: [owner_id], references: [user_id])
-  EventActivity EventActivity[]
-  EventMedia    EventMedia[]
-  EventSummary  EventSummary?
-  Participation Participation[]
-  Review        Review[]
+  description         String          @db.Text
+  category_id         Int
+  created_at          DateTime        @default(now()) @db.Timestamp(0)
+  event_date          DateTime        @db.Date
+  event_id            Int             @id @default(autoincrement())
+  event_start_time    DateTime        @db.Time(0)
+  event_end_time      DateTime        @db.Time(0)
+  latitude            Float           @db.Double
+  longitude           Float           @db.Double
+  location            String          @db.VarChar(255)
+  event_type          String
+  owner_id            Int
+  status              Event_status    @default(Pending)
+  disapproval_reason  String?         @db.Text
+  title               String          @db.VarChar(255)
+  event_banner        String          @db.VarChar(2048)
+  pets_allowed        Boolean         @default(false)
+  special_arrangements String?        @db.VarChar(500)
+  max_participants    Int?
+  price               Decimal?        @db.Decimal(10, 2)
+  ChatGroup           ChatGroup?
+  Category            Category        @relation(fields: [category_id], references: [category_id])
+  User                User            @relation(fields: [owner_id], references: [user_id])
+  EventActivity       EventActivity[]
+  EventSummary        EventSummary?
+  Participation       Participation[]
+  Review              Review[]
 
   @@index([category_id], map: "fk_Event_Category_idx")
   @@index([owner_id], map: "fk_Event_User_idx")
@@ -94,17 +99,6 @@ model EventActivity {
   @@index([event_id], map: "fk_EventActivity_Event_idx")
 }
 
-/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
-model EventMedia {
-  media_id    Int                   @id @default(autoincrement())
-  event_id    Int
-  media_type  EventMedia_media_type @default(Image)
-  file_path   String                @db.VarChar(2048)
-  uploaded_at DateTime              @default(now()) @db.Timestamp(0)
-  Event       Event                 @relation(fields: [event_id], references: [event_id], onDelete: Cascade)
-
-  @@index([event_id], map: "fk_EventMedia_Event_idx")
-}
 
 model EventSummary {
   summary_id       Int      @id @default(autoincrement())
@@ -191,13 +185,6 @@ model UserInterest {
 enum ChatGroup_type {
   Event
   Private
-}
-
-enum EventMedia_media_type {
-  Image
-  Video
-  Poster
-  Flyer
 }
 
 enum Participation_status {

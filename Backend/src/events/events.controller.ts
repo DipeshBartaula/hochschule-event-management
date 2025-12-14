@@ -12,8 +12,12 @@ import {
   ParseIntPipe,
   Patch,
   Req,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { EventsService } from './events.service';
+import { FileUploadService } from './file-upload.service';
 import { JoinEventDto } from './dto/join-event.dto';
 import { AiService } from './ai.service';
 import type { Request } from 'express';
@@ -24,11 +28,15 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { AdminEventsQueryDto } from './dto/admin-events-query.dto';
 import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { RequestChangesDto } from './dto/request-changes.dto';
+import { CreateEventActivityDto } from './dto/create-event-activity.dto';
+import { UpdateEventActivityDto } from './dto/update-event-activity.dto';
 import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
 import { Public, Roles } from '../auth/roles.decorator';
 import { User_role } from '@prisma/client';
@@ -39,6 +47,7 @@ export class EventsController {
   constructor(
     private readonly eventsService: EventsService,
     private readonly aiService: AiService,
+    private readonly fileUploadService: FileUploadService,
   ) { }
 
   @Get()
@@ -94,11 +103,42 @@ export class EventsController {
   @Roles(User_role.EventOwner)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Event owner: create new event (status pending)' })
-  createEvent(
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        banner: {
+          type: 'string',
+          format: 'binary',
+          description: 'Event banner image file (JPEG, PNG, WebP, max 5MB)',
+        },
+        eventTitle: { type: 'string', example: 'Tech Summit 2024' },
+        eventDescription: { type: 'string', example: 'The biggest tech conference of the year.' },
+        eventCategory: { type: 'number', example: 1 },
+        eventDate: { type: 'string', example: '2025-01-20' },
+        eventStartTime: { type: 'string', example: '09:00' },
+        eventEndTime: { type: 'string', example: '17:00' },
+        petsAllowed: { type: 'boolean', example: false },
+        specialArrangements: { type: 'string', example: 'Wheelchair accessible' },
+        eventLocation: { type: 'string', example: 'Berlin, Germany' },
+        maxParticipants: { type: 'number', example: 100 },
+        price: { type: 'number', example: 25.50 },
+        latitude: { type: 'number', example: 52.5200 },
+        longitude: { type: 'number', example: 13.4050 },
+        eventType: { type: 'string', example: 'Conference' },
+      },
+      required: ['banner', 'eventTitle', 'eventDescription', 'eventCategory', 'eventDate', 'eventStartTime', 'eventEndTime', 'petsAllowed', 'eventLocation'],
+    },
+  })
+  @UseInterceptors(FileInterceptor('banner'))
+  async createEvent(
     @Req() req: Request & { user?: SafeUser },
     @Body() dto: CreateEventDto,
+    @UploadedFile() file: Express.Multer.File,
   ) {
-    return this.eventsService.createEvent(req.user!.user_id, dto);
+    const bannerPath = await this.fileUploadService.saveEventBanner(file);
+    return this.eventsService.createEvent(req.user!.user_id, dto, bannerPath);
   }
 
   @Patch('owner/:eventId')
@@ -106,12 +146,46 @@ export class EventsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Event owner: update existing event' })
   @ApiParam({ name: 'eventId', type: Number })
-  updateEvent(
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        banner: {
+          type: 'string',
+          format: 'binary',
+          description: 'Event banner image file (optional, JPEG, PNG, WebP, max 5MB)',
+        },
+        eventTitle: { type: 'string', example: 'Updated Event Title' },
+        eventDescription: { type: 'string', example: 'Updated description' },
+        eventCategory: { type: 'number', example: 1 },
+        eventDate: { type: 'string', example: '2025-02-01' },
+        eventStartTime: { type: 'string', example: '09:00' },
+        eventEndTime: { type: 'string', example: '17:00' },
+        petsAllowed: { type: 'boolean', example: false },
+        specialArrangements: { type: 'string', example: 'Wheelchair accessible' },
+        eventLocation: { type: 'string', example: 'Berlin, Germany' },
+        maxParticipants: { type: 'number', example: 100 },
+        price: { type: 'number', example: 25.50 },
+      },
+    },
+  })
+  @UseInterceptors(FileInterceptor('banner'))
+  async updateEvent(
     @Req() req: Request & { user?: SafeUser },
     @Param('eventId', ParseIntPipe) eventId: number,
     @Body() dto: UpdateEventDto,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
-    return this.eventsService.updateEvent(req.user!.user_id, eventId, dto);
+    const bannerPath = file
+      ? await this.fileUploadService.saveEventBanner(file)
+      : undefined;
+    return this.eventsService.updateEvent(
+      req.user!.user_id,
+      eventId,
+      dto,
+      bannerPath,
+    );
   }
 
   @Patch('owner/:eventId/resubmit')
@@ -194,6 +268,71 @@ export class EventsController {
   @ApiParam({ name: 'eventId', type: Number })
   getDetails(@Param('eventId', ParseIntPipe) eventId: number) {
     return this.eventsService.getEventDetails(eventId);
+  }
+
+  // EventActivity endpoints (must come before :eventId route)
+
+  @Get(':eventId/activities')
+  @Public()
+  @ApiOperation({ summary: 'Get all activities for an event (public)' })
+  @ApiParam({ name: 'eventId', type: Number })
+  getEventActivities(@Param('eventId', ParseIntPipe) eventId: number) {
+    return this.eventsService.getEventActivities(eventId);
+  }
+
+  @Post(':eventId/activities')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: create a new activity for their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  createEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Body() dto: CreateEventActivityDto,
+  ) {
+    return this.eventsService.createEventActivity(
+      req.user!.user_id,
+      eventId,
+      dto,
+    );
+  }
+
+  @Patch(':eventId/activities/:activityId')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: update an activity for their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  @ApiParam({ name: 'activityId', type: Number })
+  updateEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Param('activityId', ParseIntPipe) activityId: number,
+    @Body() dto: UpdateEventActivityDto,
+  ) {
+    return this.eventsService.updateEventActivity(
+      req.user!.user_id,
+      eventId,
+      activityId,
+      dto,
+    );
+  }
+
+  @Delete(':eventId/activities/:activityId')
+  @Roles(User_role.EventOwner)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Event owner: delete an activity from their event' })
+  @ApiParam({ name: 'eventId', type: Number })
+  @ApiParam({ name: 'activityId', type: Number })
+  deleteEventActivity(
+    @Req() req: Request & { user?: SafeUser },
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @Param('activityId', ParseIntPipe) activityId: number,
+  ) {
+    return this.eventsService.deleteEventActivity(
+      req.user!.user_id,
+      eventId,
+      activityId,
+    );
   }
 
   @Get(':eventId')
