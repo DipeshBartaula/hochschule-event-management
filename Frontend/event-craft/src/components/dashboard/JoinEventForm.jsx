@@ -16,6 +16,7 @@ const JoinEventForm = (props) => {
     
     const [eventDetails, setEventDetails] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [qrString, setQRString] = useState('');
 
     useEffect(() => {
         if (props.event) {
@@ -54,7 +55,8 @@ const JoinEventForm = (props) => {
 
         try {
             
-            await apiService.joinEvent(eventDetails.eventId, user.user_id);
+            const response = await apiService.joinEvent(eventDetails.eventId, user.user_id);
+            if (response && !response.error) {setQRString(response.qrToken)}
             
             if (joinEvent) {
                 joinEvent(eventDetails);
@@ -111,7 +113,7 @@ const JoinEventForm = (props) => {
             {!isModal && (
                 <button
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-gray-500 hover:text-black mb-6 transition-colors"
+                    className="flex items-center cursor-pointer gap-2 text-gray-500 hover:text-black mb-6 transition-colors"
                 >
                     <FaArrowLeft /> Back
                 </button>
@@ -201,7 +203,7 @@ const JoinEventForm = (props) => {
                         <button
                             type="button"
                             onClick={props.onClose}
-                            className="px-8 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-none transition-colors"
+                            className="px-8 py-3 cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-none transition-colors"
                             disabled={loading}
                         >
                             Cancel
@@ -210,7 +212,7 @@ const JoinEventForm = (props) => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className={`px-12 py-3 bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${
+                        className={`px-12 py-3 cursor-pointer bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${
                             loading ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     >
@@ -244,7 +246,7 @@ const JoinEventForm = (props) => {
                             
                             <div className="p-4 rounded-xl mb-6" style={{ backgroundColor: '#ffffff', border: '2px dashed #d1d5db' }}>
                                 <QRCodeCanvas
-                                    value={`EVENT-${eventDetails.eventId}-USER-${user.user_id}`}
+                                    value={qrString}
                                     size={192}
                                     level="H"
                                 />
@@ -263,13 +265,13 @@ const JoinEventForm = (props) => {
                         <div className="flex flex-col gap-3 w-full">
                             <button
                                 onClick={handleDownload}
-                                className="w-full py-3 bg-white border-2 border-black text-black rounded-xl font-bold hover:bg-gray-50 transition-transform active:scale-95"
+                                className="w-full py-3 cursor-pointer bg-white border-2 border-black text-black rounded-xl font-bold hover:bg-gray-50 transition-transform active:scale-95"
                             >
                                 Download Ticket
                             </button>
                             <button
                                 onClick={() => navigate('/user-dashboard?view=my-events')}
-                                className="w-full py-3 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform active:scale-95"
+                                className="w-full py-3 cursor-pointer bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform active:scale-95"
                             >
                                 Go to My Events
                             </button>

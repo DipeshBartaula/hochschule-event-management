@@ -3,24 +3,39 @@ import { FaPlusCircle, FaArrowRight, FaSpinner, FaUpload } from 'react-icons/fa'
 import { generateEventBanner } from '../../services/cloudflareAI';
 const CreateEventForm = ({ onSubmit, initialData }) => {
     const defaultData = {
-        eventName: '',
-        description: '',
-        category: 'Sports',
+        eventThumbnail: '',
+        eventTitle: '',
+        eventDescription: '',
+        eventCategory: 1,
         eventDate: '',
-        startTime: '',
-        endTime: '',
-        location: '',
-        petsAllowed: 'No',
+        eventStartTime: '',
+        eventEndTime: '',
+        petsAllowed: 'Yes',
         specialArrangements: 'None',
+        eventLocation: '',
         maxParticipants: '',
         price: '',
-        eventThumbnail: ''
+        latitude: '',
+        longitude: '',
+        eventType: '',
     };
+    const CATEGORY_OPTIONS = [
+        { id: 1, label: 'Technology' },
+        { id: 2, label: 'Social' },
+        { id: 3, label: 'Business' },
+        { id: 4, label: 'Art' },
+        { id: 5, label: 'Sports' },
+        { id: 6, label: 'Fairs' },
+    ];
     const fileInputRef = React.useRef(null);
-    const [formData, setFormData] = useState(defaultData);
+    const [formData, setFormData] = useState({
+        ...defaultData,
+        eventThumbnail: '',
+        bannerFile: null
+    });
     useEffect(() => {
         if (initialData) {
-            setFormData(initialData);
+            setFormData(prev => ({ ...prev, ...initialData }));
         } else {
             setFormData(defaultData);
         }
@@ -42,7 +57,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
     };
 
     const handleGenerateAI = async () => {
-        if (!formData.eventName || !formData.description) {
+        if (!formData.eventTitle || !formData.eventDescription) {
             alert('Please enter event name and description first');
             return;
         }
@@ -50,11 +65,22 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         setIsGenerating(true);
         try {
             const imageUrl = await generateEventBanner(
-                formData.eventName,
-                formData.category,
-                formData.description
+                formData.eventTitle,
+                formData.eventCategory,
+                formData.eventDescription
             );
             setBannerPreview(imageUrl);
+
+            // Turn URL into File so backend sees a real file
+            const res = await fetch(imageUrl);
+            const blob = await res.blob();
+            const file = new File([blob], "ai-banner.png", { type: blob.type || "image/png" });
+
+            setFormData(prev => ({
+                ...prev,
+                bannerFile: file,
+                eventThumbnail: imageUrl,   // keep preview
+            }));
         } catch (error) {
             alert('Failed to generate banner. Please try again.');
         } finally {
@@ -63,7 +89,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
     };
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSubmit({ ...formData, banner: bannerPreview });
+        onSubmit({ ...formData, bannerFile: formData.bannerFile });
     };
 
     const handleFileChange = (e) => {
@@ -71,7 +97,10 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setFormData(prev => ({ ...prev, eventThumbnail: reader.result }));
+                setFormData(prev => ({
+                    ...prev, eventThumbnail: reader.result,
+                    bannerFile: file
+                }));
             };
             reader.readAsDataURL(file);
         }
@@ -90,8 +119,8 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                             <label className="block text-sm font-bold text-gray-700 mb-2">Event Title</label>
                             <input
                                 type="text"
-                                name="eventName"
-                                value={formData.eventName}
+                                name="eventTitle"
+                                value={formData.eventTitle}
                                 onChange={handleChange}
                                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
                                 placeholder="e.g. Annual Tech Conference"
@@ -101,8 +130,8 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Event Description</label>
                             <textarea
-                                name="description"
-                                value={formData.description}
+                                name="eventDescription"
+                                value={formData.eventDescription}
                                 onChange={handleChange}
                                 rows="6"
                                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all resize-none"
@@ -115,17 +144,16 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
                                 <div className="relative">
                                     <select
-                                        name="category"
-                                        value={formData.category}
+                                        name="eventCategory"
+                                        value={formData.eventCategory}
                                         onChange={handleChange}
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
                                     >
-                                        <option>Sports</option>
-                                        <option>Arts</option>
-                                        <option>Business</option>
-                                        <option>Social</option>
-                                        <option>Workshops</option>
-                                        <option>Fairs</option>
+                                        {CATEGORY_OPTIONS.map(option => (
+                                            <option key={option.id} value={option.id}>
+                                                {option.label}
+                                            </option>
+                                        ))}
                                     </select>
                                     <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
                                 </div>
@@ -147,8 +175,8 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 <label className="block text-sm font-bold text-gray-700 mb-2">Start Time</label>
                                 <input
                                     type="time"
-                                    name="startTime"
-                                    value={formData.startTime}
+                                    name="eventStartTime"
+                                    value={formData.eventStartTime}
                                     onChange={handleChange}
                                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
                                     required
@@ -158,8 +186,8 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 <label className="block text-sm font-bold text-gray-700 mb-2">End Time</label>
                                 <input
                                     type="time"
-                                    name="endTime"
-                                    value={formData.endTime}
+                                    name="eventEndTime"
+                                    value={formData.eventEndTime}
                                     onChange={handleChange}
                                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
                                     required
@@ -170,8 +198,8 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                             <label className="block text-sm font-bold text-gray-700 mb-2">Location</label>
                             <input
                                 type="text"
-                                name="location"
-                                value={formData.location}
+                                name="eventLocation"
+                                value={formData.eventLocation}
                                 onChange={handleChange}
                                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
                                 placeholder="e.g. City Convention Center"
@@ -180,70 +208,6 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                         </div>
                     </div>
                     <div className="space-y-6">
-                        {/* <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Upload Picture</label>
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                onChange={handleFileChange}
-                                className="hidden"
-                                accept="image/*"
-                                id="banner-upload"
-                            />
-                            <label
-                                htmlFor="banner-upload"
-                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden"
-                            >
-                                {bannerPreview ? (
-                                    <img src={bannerPreview} alt="Banner preview" className="w-full h-full object-cover" />
-                                ) : (
-                                    <>
-                                        <FaPlusCircle size={32} className="mb-2" />
-                                        <span className="text-sm font-medium">Click to upload</span>
-                                    </>
-                                )}
-                            </label>
-                            <div
-                                onClick={triggerFileInput}
-                                className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50 overflow-hidden relative"
-                            >
-                                {formData.eventThumbnail ? (
-                                    <div className="w-full h-full relative group">
-                                        <img
-                                            src={formData.eventThumbnail}
-                                            alt="Event thumbnail"
-                                            className="w-full h-full object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <span className="text-white font-medium">Click to change</span>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <FaPlusCircle size={32} className="mb-2" />
-                                        <span className="text-sm font-medium">Click to upload</span>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={handleGenerateAI}
-                            disabled={isGenerating}
-                            className="w-full py-3 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {isGenerating ? (
-                                <>
-                                    <FaSpinner className="animate-spin" />
-                                    <span>Generating...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <span>✨</span> Generate with AI
-                                </>
-                            )}
-                        </button> */}
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">
                                 Event Banner
@@ -279,7 +243,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 <button
                                     type="button"
                                     onClick={triggerFileInput}
-                                    className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <FaUpload size={16} />
                                     <span>Upload Image</span>
@@ -289,7 +253,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                     type="button"
                                     onClick={handleGenerateAI}
                                     disabled={isGenerating}
-                                    className="flex-1 py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isGenerating ? (
                                         <>
@@ -360,7 +324,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 />
                             </div>
                         </div>
-                        <button type="submit" className="w-full py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
+                        <button type="submit" className="w-full cursor-pointer py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
                             {initialData ? 'Update Event' : 'Submit for Approval'}
                         </button>
                     </div>

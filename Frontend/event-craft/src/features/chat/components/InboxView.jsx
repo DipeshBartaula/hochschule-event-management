@@ -108,7 +108,7 @@ const InboxView = ({ user, onOpenChat }) => {
                     <p className="text-sm text-red-500">{error}</p>
                     <button 
                         onClick={loadInbox}
-                        className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                        className="mt-4 px-4 py-2 cursor-pointer bg-red-600 text-white rounded hover:bg-red-700"
                     >
                         Retry
                     </button>

@@ -2,31 +2,42 @@ import React, { useState } from "react";
 import QrScannerReader from "./QrScannerReader";
 import { useAttendance } from "../../context/AttendanceContext";
 import { useNavigate } from "react-router-dom";
+import apiService from "../../services/api";
 
-const mockVerifyTicket = async (code, extra = {}) => {
-  await new Promise((r) => setTimeout(r, 500));
-
+const verifyTicketApi = async (code, extra = {}) => {
   let parsedData = {};
   try {
     parsedData = JSON.parse(code);
-  } catch (e) {
-    
-  }
+    const response = await apiService.verifyTicket(
+      parsedData.ticketCode,
+      extra
+    );
 
-  
-  
-  
-  if (code === "VALID123" || parsedData.ticketCode || (extra.eventId && extra.attendeeName)) {
     return {
       valid: true,
-      attendeeName: parsedData.attendeeName || extra.attendeeName || "John Doe",
-      eventName: parsedData.eventName || "Sample Event",
-      eventId: parsedData.eventId || extra.eventId || 2,
-      checkedInAt: new Date().toLocaleTimeString(),
-      code: parsedData.ticketCode || code
+      attendeeName: response.user?.full_name ,
+      eventName: response.event?.title,
+      eventId: parsedData.eventId || extra.eventId,
+      checkedInAt: response.checkInTime
+        ? new Date(response.checkInTime).toLocaleString()
+        : new Date().toLocaleString(),
+      eventDate: response.event?.event_date,
+      eventStatus: response.event?.status,
+    };
+  } catch (e) {
+    if (e.response?.data) {
+      return {
+        valid: false,
+        message: e.response.data.message || "Verification failed",
+        error: e.response.data.error,
+      };
+    }
+
+    return {
+      valid: false,
+      message: e.message || "Invalid ticket format or network error",
     };
   }
-  return { valid: false };
 };
 
 const TicketVerifier = () => {
@@ -42,9 +53,9 @@ const TicketVerifier = () => {
     if (!code || code === lastCode) return;
     setLastCode(code);
     setLoading(true);
-    setResult(null);
-    const res = await mockVerifyTicket(code.trim(), extra);
-    const merged = { ...res, code, ...extra };
+    // setResult(null);
+    const res = await verifyTicketApi(code.trim(), extra);
+    const merged = { ...res };
     setResult(merged);
     setLoading(false);
 
@@ -58,14 +69,8 @@ const TicketVerifier = () => {
   };
 
   const handleScan = (raw) => {
-    try {
-      const parsed = JSON.parse(raw);
-      const { eventId, ticketCode, attendeeName } = parsed;
-      const codeToVerify = ticketCode || raw;
-      verifyCode(codeToVerify, { eventId, attendeeName });
-    } catch {
-      verifyCode(raw, {});
-    }
+    console.log("Scanned QR data:", raw);
+    verifyCode(raw, {});
   };
 
   const handleManualSubmit = (e) => {
@@ -85,13 +90,13 @@ const TicketVerifier = () => {
         <div className="flex gap-4 mb-4">
           <button
             onClick={() => setMode("scan")}
-            className="flex-1 px-4 py-2 rounded-lg border border-emerald-600 text-emerald-600 text-sm font-medium hover:bg-emerald-50"
+            className="flex-1 px-4 py-2 cursor-pointer rounded-lg border border-emerald-600 text-emerald-600 text-sm font-medium hover:bg-emerald-50"
           >
             Scan QR with camera
           </button>
           <button
             onClick={() => setMode("manual")}
-            className="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+            className="flex-1 px-4 py-2 cursor-pointer rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
           >
             Enter ticket code
           </button>
@@ -104,7 +109,7 @@ const TicketVerifier = () => {
             <h3 className="text-sm font-medium text-gray-800">Scan QR</h3>
             <button
               onClick={() => setMode(null)}
-              className="text-xs text-gray-500 hover:text-gray-700"
+              className="text-xs cursor-pointer text-gray-500 hover:text-gray-700"
             >
               Change option
             </button>
@@ -119,7 +124,7 @@ const TicketVerifier = () => {
             <h3 className="text-sm font-medium text-gray-800">Enter code</h3>
             <button
               onClick={() => setMode(null)}
-              className="text-xs text-gray-500 hover:text-gray-700"
+              className="text-xs cursor-pointer text-gray-500 hover:text-gray-700"
             >
               Change option
             </button>
@@ -135,7 +140,7 @@ const TicketVerifier = () => {
             <button
               type="submit"
               disabled={loading || !manualCode.trim()}
-              className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium disabled:opacity-60"
+              className="px-4 py-2 cursor-pointer rounded-lg bg-emerald-600 text-white text-sm font-medium disabled:opacity-60"
             >
               Verify
             </button>
@@ -153,10 +158,11 @@ const TicketVerifier = () => {
 
       {result && (
         <div
-          className={`mt-3 border rounded-lg p-4 text-sm ${result.valid
-            ? "border-emerald-400 bg-emerald-50"
-            : "border-red-400 bg-red-50"
-            }`}
+          className={`mt-3 border rounded-lg p-4 text-sm ${
+            result.valid
+              ? "border-emerald-400 bg-emerald-50"
+              : "border-red-400 bg-red-50"
+          }`}
         >
           {result.valid ? (
             <>
@@ -173,7 +179,7 @@ const TicketVerifier = () => {
                   onClick={() =>
                     navigate(`/organizer/attendance/${result.eventId}`)
                   }
-                  className="mt-3 inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
+                  className="mt-3 inline-flex cursor-pointer items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
                 >
                   View attendance list for this event
                 </button>
@@ -185,7 +191,9 @@ const TicketVerifier = () => {
                 Invalid Ticket
               </div>
               <div>Code: {result.code}</div>
-              <div>This ticket is not recognized.</div>
+              <div className="text-red-600">
+                {result.message || "This ticket is not recognized."}
+              </div>
             </>
           )}
         </div>

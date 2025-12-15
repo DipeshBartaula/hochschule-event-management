@@ -31,7 +31,7 @@ const CategorySection = ({
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await fetch('http://localhost:8080/home/categories');
+                const response = await fetch('http://https://gdsd-project-group-3.onrender.com/home/categories');
                 if (!response.ok) throw new Error('Failed to fetch categories');
                 const data = await response.json();
                 if (data && data.length > 0) {
@@ -158,7 +158,7 @@ const CategorySection = ({
                             </div>
                         </div>
                         <div className="p-2 w-full lg:w-auto">
-                            <button className="w-full lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                            <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
                                 <span className="lg:hidden font-bold">Search Events</span>
                             </button>

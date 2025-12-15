@@ -22,6 +22,7 @@ const UserDashboard = () => {
     );
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     const userMenuItems = getSidebarItems(user);
 
@@ -121,12 +122,14 @@ const UserDashboard = () => {
                 activeView={activeView}
                 setActiveView={setActiveView}
                 menuItems={userMenuItems}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
             />
 
-            <main className="flex-1 flex flex-col h-screen overflow-hidden">
-                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+            <main className="flex-1 flex flex-col h-full overflow-hidden">
+                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
                 <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-5xl mx-auto h-full">{renderContent()}</div>
+                    <div className="max-w-5xl mx-auto">{renderContent()}</div>
                 </div>
             </main>
         </div>

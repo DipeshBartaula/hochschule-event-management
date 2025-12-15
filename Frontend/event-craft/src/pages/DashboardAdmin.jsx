@@ -4,16 +4,17 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { 
-  FaClock, 
-  FaCheckCircle, 
-  FaTimesCircle, 
-  FaUsers, 
+import {
+  FaClock,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaUsers,
   FaCalendarAlt,
   FaExclamationTriangle,
   FaBars
 } from "react-icons/fa";
 import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges, testAdminAPI } from "../lib/api";
+import { getSidebarItems } from "../config/sidebarConfig";
 
 export default function DashboardAdmin() {
   const { user } = useAuth();
@@ -22,41 +23,36 @@ export default function DashboardAdmin() {
   const [approvedEvents, setApprovedEvents] = useState([]);
   const [rejectedEvents, setRejectedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
-  const menuItems = [
-    { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
-    { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
-    { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-    { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
-    { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
-  ];
+  const menuItems = getSidebarItems(user);
 
   useEffect(() => {
     let mounted = true;
-    
+
     const loadEvents = async () => {
       try {
         setLoading(true);
-        
+
         // First, test the API connectivity
         console.log("=== API CONNECTIVITY TEST ===");
         const testResult = await testAdminAPI();
         console.log("API Test Result:", testResult);
-        
+
         // Fetch all pending events first to debug
         console.log("=== FETCHING PENDING EVENTS ===");
         const pending = await fetchPendingEvents();
         console.log("Raw pending events from API:", pending);
         console.log("User role:", user?.role);
-        
+
         // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(pending) ? 
-          pending.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) : 
+        const eventsForReview = Array.isArray(pending) ?
+          pending.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
           [];
         console.log("Filtered events for review:", eventsForReview);
-        
+
         if (mounted) setPendingEvents(eventsForReview.slice(0, 4));
 
         // Fetch events with requested changes
@@ -112,44 +108,35 @@ export default function DashboardAdmin() {
   const formatEventDateTime = (event) => {
     const date = new Date(event.event_date);
     const time = new Date(event.event_time);
-    
+
     const dateStr = date.toLocaleDateString("en-US", {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
     });
-    
+
     const timeStr = time.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false
     });
-    
+
     return `Date/Time: ${dateStr}, ${timeStr}`;
   };
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-      {/* Mobile menu button */}
-      <button
-        onClick={() => setSidebarOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-30 p-2 bg-white rounded-md shadow-md border border-gray-200"
-      >
-        <FaBars size={20} />
-      </button>
-
       {/* Sidebar */}
       <Sidebar
         activeView="dashboard"
-        setActiveView={() => {}}
+        setActiveView={() => { }}
         menuItems={menuItems}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} />
-        
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
         <div className="flex-1 overflow-y-auto p-4 lg:p-8">
           <div className="max-w-7xl mx-auto">
             <h1 className="text-2xl font-semibold mb-8">Admin Dashboard</h1>
@@ -166,12 +153,12 @@ export default function DashboardAdmin() {
                     <h2 className="text-xl font-semibold">Events Pending for Approval</h2>
                     <button
                       onClick={() => navigate("/admin/pending-events")}
-                      className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                      className="text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium"
                     >
                       View All
                     </button>
                   </div>
-                  
+
                   {pendingEvents.length === 0 ? (
                     <div className="text-gray-500 text-center py-8">No pending events</div>
                   ) : (
@@ -200,7 +187,7 @@ export default function DashboardAdmin() {
                                 e.stopPropagation();
                                 handleEventClick(event.event_id, 'pending');
                               }}
-                              className="inline-flex items-center justify-center rounded-full bg-blue-500 px-3 py-1 text-xs font-medium text-white hover:bg-blue-600 transition-colors"
+                              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-500 px-3 py-1 text-xs font-medium text-white hover:bg-blue-600 transition-colors"
                             >
                               Review
                             </button>
@@ -220,12 +207,12 @@ export default function DashboardAdmin() {
                     </h2>
                     <button
                       onClick={() => navigate("/admin/changes-requested")}
-                      className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                      className="text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium"
                     >
                       View All
                     </button>
                   </div>
-                  
+
                   {changesRequestedEvents.length === 0 ? (
                     <div className="text-gray-500 text-center py-8">No events with requested changes</div>
                   ) : (
@@ -258,7 +245,7 @@ export default function DashboardAdmin() {
                                 e.stopPropagation();
                                 handleEventClick(event.event_id, 'pending');
                               }}
-                              className="inline-flex items-center justify-center rounded-full bg-orange-500 px-3 py-1 text-xs font-medium text-white hover:bg-orange-600 transition-colors"
+                              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-orange-500 px-3 py-1 text-xs font-medium text-white hover:bg-orange-600 transition-colors"
                             >
                               Review Changes
                             </button>
@@ -277,12 +264,12 @@ export default function DashboardAdmin() {
                       <h2 className="text-xl font-semibold">Approved Events</h2>
                       <button
                         onClick={() => navigate("/admin/approved-events")}
-                        className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                        className="text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium"
                       >
                         View All
                       </button>
                     </div>
-                    
+
                     {approvedEvents.length === 0 ? (
                       <div className="text-gray-500 text-center py-8">No approved events</div>
                     ) : (
@@ -319,12 +306,12 @@ export default function DashboardAdmin() {
                       <h2 className="text-xl font-semibold">Rejected Events</h2>
                       <button
                         onClick={() => navigate("/admin/rejected-events")}
-                        className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                        className="text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium"
                       >
                         View All
                       </button>
                     </div>
-                    
+
                     {rejectedEvents.length === 0 ? (
                       <div className="text-gray-500 text-center py-8">No rejected events</div>
                     ) : (

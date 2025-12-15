@@ -13,7 +13,7 @@ const DashboardOverview = ({ events }) => {
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-lg">Top Performing Events</h3>
-                        <button className="text-sm text-gray-500 hover:text-black">View All</button>
+                        <button className="text-sm cursor-pointer text-gray-500 hover:text-black">View All</button>
                     </div>
                     <div className="space-y-4">
                         {[1, 2, 3].map((i) => (
@@ -33,7 +33,7 @@ const DashboardOverview = ({ events }) => {
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-lg">Recent Reviews</h3>
-                        <button className="text-sm text-gray-500 hover:text-black">View All</button>
+                        <button className="text-sm cursor-pointer text-gray-500 hover:text-black">View All</button>
                     </div>
                     <div className="space-y-4">
                         {[1, 2, 3].map((i) => (

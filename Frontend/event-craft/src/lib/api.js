@@ -1,7 +1,4 @@
 import axios from "axios";
-
-
-
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
 const api = axios.create({
@@ -25,12 +22,17 @@ export function setAuthToken(token) {
   }
 }
 
-
-
 export async function registerUser(payload) {
   const res = await api.post("/auth/signin", payload);
   return res;
 }
+
+const mapEvent = (e) => ({
+  ...e,
+  eventThumbnail: e.event_banner
+    ? `https://gdsd-project-group-3.onrender.com/${e.event_banner}`
+    : '/placeholder-event.jpg',
+});
 
 export async function fetchPendingEvents() {
   // Ensure we have the latest token
@@ -38,15 +40,16 @@ export async function fetchPendingEvents() {
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   console.log("Making API call to: /events/admin?status=Pending");
   console.log("With token:", currentToken ? "Present" : "Missing");
-  
+
   try {
     const res = await api.get("/events/admin?status=Pending");
     console.log("Pending Events API Response:", res);
     console.log("Pending Events Data:", res.data);
-    return res.data.data || res.data; // Handle both nested and direct data structures
+    const raw = Array.isArray(res.data?.data) ? res.data.data : res.data;
+    return (raw || []).map(mapEvent);
   } catch (error) {
     console.error("Pending Events API Error:", error.response?.status, error.response?.data);
     throw error;
@@ -54,26 +57,31 @@ export async function fetchPendingEvents() {
 }
 
 export async function fetchEventById(eventId) {
- 
   const res = await api.get(`/events/${eventId}`);
-  return res.data;
+  console.log("Pending Events API Response:", res);
+  console.log("Pending Events Data:", res.data);
+  const e = res.data?.data ?? res.data;
+  return mapEvent(e);
 }
 
 export async function approveEvent(eventId) {
   const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/approve`);
-  return res.data;
+  const e = res.data?.data ?? res.data;
+  return mapEvent(e);
 }
 
 export async function rejectEvent(eventId, payload = { reason: "" }) {
   const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/disapprove`, payload);
-  return res.data;
+  const e = res.data?.data ?? res.data;
+  return mapEvent(e);
 }
 
 // Request changes with message { message: string }
 export async function requestChanges(eventId, payload = { reason: "" }) {
 
   const res = await api.patch(`/events/admin/${encodeURIComponent(eventId)}/request-changes`, payload);
-  return res.data;
+  const e = res.data?.data ?? res.data;
+  return mapEvent(e);
 }
 
 export async function fetchEventsByStatus(status) {
@@ -82,10 +90,10 @@ export async function fetchEventsByStatus(status) {
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   console.log("Making API call to:", `/events/admin?status=${encodeURIComponent(status)}`);
   console.log("With token:", currentToken ? "Present" : "Missing");
-  
+
   try {
     const res = await api.get(`/events/admin?status=${encodeURIComponent(status)}`);
     console.log("API Response:", res);
@@ -102,7 +110,8 @@ export async function fetchEventsForReview() {
   const res = await api.get("/events/admin?status=Pending");
   // Filter for events that need review (null disapproval_reason)
   const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-  return events.filter(event => event.disapproval_reason === null);
+  const e =  events.filter(event => event.disapproval_reason === null);
+  return mapEvent(e);
 }
 
 // Fetch events that admin requested changes for (Pending with non-null disapproval_reason)
@@ -125,16 +134,16 @@ export async function fetchUsers(params = {}) {
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   const queryParams = new URLSearchParams();
   if (params.page) queryParams.append('page', params.page);
   if (params.limit) queryParams.append('limit', params.limit);
   if (params.search) queryParams.append('search', params.search);
   if (params.status) queryParams.append('status', params.status);
   if (params.role) queryParams.append('role', params.role);
-  
+
   console.log("Fetching users with params:", params);
-  
+
   try {
     const res = await api.get(`/users/admin?${queryParams.toString()}`);
     console.log("Users API Response:", res);
@@ -150,9 +159,9 @@ export async function toggleUserStatus(userId, isActive) {
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   console.log("Toggling user status:", userId, isActive);
-  
+
   try {
     const res = await api.patch(`/users/admin/${encodeURIComponent(userId)}/status`, {
       verified_status: isActive
@@ -171,9 +180,9 @@ export async function fetchUserProfile(userId) {
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   console.log("Fetching user profile:", userId);
-  
+
   try {
     const res = await api.get(`/users/admin/${encodeURIComponent(userId)}/profile`);
     console.log("User profile response:", res);
@@ -190,26 +199,26 @@ export async function testAdminAPI() {
   console.log("Testing Admin API...");
   console.log("API Base URL:", API_BASE);
   console.log("Token present:", !!currentToken);
-  
+
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
-  
+
   try {
     // Test basic events endpoint first
     console.log("Testing /events endpoint...");
     const publicEvents = await api.get("/events");
     console.log("Public events response:", publicEvents.data);
-    
+
     // Test admin endpoint
     console.log("Testing /events/admin endpoint...");
     const adminEvents = await api.get("/events/admin");
     console.log("Admin events response:", adminEvents.data);
-    
-    return { 
-      success: true, 
-      publicEvents: publicEvents.data.data || publicEvents.data, 
-      adminEvents: adminEvents.data.data || adminEvents.data 
+
+    return {
+      success: true,
+      publicEvents: publicEvents.data.data || publicEvents.data,
+      adminEvents: adminEvents.data.data || adminEvents.data
     };
   } catch (error) {
     console.error("API Test failed:", error.response?.status, error.response?.data);
