@@ -1,32 +1,3 @@
-// import React from "react";
-
-// export default function MapEmbed({ lat, lng, height = 220 }) {
-//   if (lat == null || lng == null) {
-//     return (
-//       <div className="flex items-center justify-center text-gray-500" style={{ height }}>
-//         No location
-//       </div>
-//     );
-//   }
-//   const delta = 0.02;
-//   const left = lng - delta;
-//   const right = lng + delta;
-//   const top = lat + delta;
-//   const bottom = lat - delta;
-//   const src = `https://www.openstreetmap.org/export/embed.html?bbox=${left},${bottom},${right},${top}&layer=mapnik&marker=${lat},${lng}`;
-
-//   return (
-//     <iframe
-//       title="map"
-//       src={src}
-//       className="w-full"
-//       style={{ height, border: 0 }}
-//       loading="lazy"
-//     />
-//   );
-// }
-
-
 import React from "react";
 import { ExternalLink } from "lucide-react";
 

@@ -118,7 +118,7 @@ const EventSection = ({
                     <button
                         onClick={prevSlide}
                         disabled={currentIndex === 0}
-                        className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex === 0 ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'}`}
+                        className={`absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex === 0 ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'}`}
                     >
                         <FaChevronLeft size={20} />
                     </button>
@@ -130,14 +130,14 @@ const EventSection = ({
                         ) : (
                             <div className="col-span-full text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-300">
                                 <p className="text-gray-500 font-medium">No events found matching your criteria.</p>
-                                <button onClick={clearFilters} className="mt-2 text-black font-bold underline">Clear all filters</button>
+                                <button onClick={clearFilters} className="mt-2 cursor-pointer text-black font-bold underline">Clear all filters</button>
                             </div>
                         )}
                     </div>
                     <button
                         onClick={nextSlide}
                         disabled={currentIndex + itemsPerPage >= filteredEvents.length}
-                        className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex + itemsPerPage >= filteredEvents.length ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'}`}
+                        className={`absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex + itemsPerPage >= filteredEvents.length ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'}`}
                     >
                         <FaChevronRight size={20} />
                     </button>

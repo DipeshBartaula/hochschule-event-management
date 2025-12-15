@@ -46,7 +46,7 @@ export default function Banner({ onDiscoverEvents }) {
             and help create a more vibrant, welcoming campus life.
           </p>
           <button
-            className="mt-2 inline-flex items-center rounded-full bg-white px-6 py-2 text-sm md:text-base font-semibold text-emerald-600 shadow-md hover:bg-emerald-50 transition"
+            className="mt-2 inline-flex cursor-pointer items-center rounded-full bg-white px-6 py-2 text-sm md:text-base font-semibold text-emerald-600 shadow-md hover:bg-emerald-50 transition"
             onClick={handleDiscoverEvents}
           >
             Discover Events

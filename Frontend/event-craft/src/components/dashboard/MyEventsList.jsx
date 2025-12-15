@@ -28,8 +28,21 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
     );
   };
 
+  const joinedWithDetails = (joinedEvents || []).map((j) => {
+    const full = events.find((e) => e.eventId === j.eventId);
+    console.log("Full data: ", full);
+    console.log("Events: ", events)
+    return {
+      ...j,
+      location: full?.location,
+      eventDate: full?.eventDate,
+      organizerName: full?.organizerName
+    };
+  });
+  
+
   const displayedEvents =
-    filter === "Upcoming" ? filteredBySearch(joinedEvents) : filteredBySearch(pastEvents);
+    filter === "Upcoming" ? filteredBySearch(joinedWithDetails) : filteredBySearch(pastEvents);
   const getStatusColor = (status) => {
     switch (status) {
       case "Confirmed":

@@ -3,26 +3,44 @@ import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
 
 const apiService = {
-
-    // Fetch events from API
     async getEvents() {
         try {
             const response = await api.get('/events');
-            if (!response.data || !Array.isArray(response.data)) return [];
-            return response.data.map(e => ({
-                eventId: e.event_id || Math.random(),
-                eventName: e.title || 'Untitled Event',
-                category: e.Category?.name || 'Other',
+            const data = Array.isArray(response.data.data)
+                ? response.data.data
+                : Array.isArray(response.data)
+                    ? response.data
+                    : [];
 
+            const FILE_BASE = 'https://gdsd-project-group-3.onrender.com';
+
+            const formatTime = (iso) => {
+                if (!iso) return '';
+                const d = new Date(iso);
+                return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            };
+
+            return data.map(e => ({
+                eventId: e.event_id || e.id,
+                eventName: e.title,
+                eventDescription: e.description || '',
+                category: e.Category?.name || e.category_name || 'Other',
                 eventDate: e.event_date ? String(e.event_date).split('T')[0] : '',
-                location: e.location || 'No Location',
-                coordinates: [e.latitude || 0, e.longitude || 0],
-
-                eventThumbnail: e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                eventStartTime: formatTime(e.event_start_time),
+                eventEndTime: formatTime(e.event_end_time),
+                petsAllowed: e.pets_allowed ? 'Pets Allowed' : 'Pets Not Allowed',
+                specialArrangements: e.special_arrangements || 'No Special Arrangements',
+                maxParticipants: e.max_participants ?? null,
+                location: e.location || '',
+                coordinates:
+                    e.latitude != null && e.longitude != null
+                        ? [e.latitude, e.longitude]
+                        : null,
+                eventThumbnail: e.event_banner
+                        ? `${FILE_BASE}/${e.event_banner}`
+                        : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                organizerName: e.organizer_name || 'Event Owner',
                 status: e.status || 'Pending',
-                description: e.description || '',
-                time: e.event_time || '',
-                price: 'Free'
             }));
         } catch (error) {
             console.error('Error fetching events:', error);
@@ -104,6 +122,35 @@ const apiService = {
             console.error('Error creating event:', error);
             throw error;
         }
+    },
+
+    // update events
+    async updateEvent(eventId, form) {
+        const data = new FormData();
+        // only append banner if user picked a new file
+        if (form.bannerFile) {
+            data.append('banner', form.bannerFile);
+        }
+        data.append('eventTitle', form.eventTitle);
+        data.append('eventDescription', form.eventDescription);
+        data.append('eventCategory', Number(form.eventCategory));
+        data.append('eventDate', form.eventDate);
+        data.append('eventStartTime', form.eventStartTime);
+        data.append('eventEndTime', form.eventEndTime);
+        data.append('petsAllowed', form.petsAllowed === 'Yes');
+        data.append('specialArrangements', form.specialArrangements);
+        data.append('eventLocation', form.eventLocation);
+        data.append('maxParticipants', Number(form.maxParticipants) || 0);
+        data.append('price', Number(form.price) || 0);
+        data.append('latitude', form.latitude || '');
+        data.append('longitude', form.longitude || '');
+        data.append('eventType', form.eventType || 'Sports');
+
+        const response = await api.patch(`/events/owner/${eventId}`, data, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+
+        return response.data;
     },
 
     // owner events API calls

@@ -55,6 +55,13 @@ function App() {
               </RequireRole>
               </RequireAuth>
             } />
+            <Route path="/admin-dashboard/chat" element={
+              <RequireAuth>
+              <RequireRole allowed="Admin">
+                <EventsWithChat />
+              </RequireRole>
+              </RequireAuth>
+            } />
           <Route
             path="/admin-dashboard"
             element={

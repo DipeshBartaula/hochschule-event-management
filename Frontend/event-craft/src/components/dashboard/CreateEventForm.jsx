@@ -20,11 +20,11 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
         eventType: '',
     };
     const CATEGORY_OPTIONS = [
-        { id: 1, label: 'Sports' },
-        { id: 2, label: 'Arts' },
+        { id: 1, label: 'Technology' },
+        { id: 2, label: 'Social' },
         { id: 3, label: 'Business' },
-        { id: 4, label: 'Social' },
-        { id: 5, label: 'Workshops' },
+        { id: 4, label: 'Art' },
+        { id: 5, label: 'Sports' },
         { id: 6, label: 'Fairs' },
     ];
     const fileInputRef = React.useRef(null);
@@ -150,7 +150,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
                                     >
                                         {CATEGORY_OPTIONS.map(option => (
-                                            <option key={option.id} value={option.label}>
+                                            <option key={option.id} value={option.id}>
                                                 {option.label}
                                             </option>
                                         ))}
@@ -243,7 +243,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 <button
                                     type="button"
                                     onClick={triggerFileInput}
-                                    className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <FaUpload size={16} />
                                     <span>Upload Image</span>
@@ -253,7 +253,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                     type="button"
                                     onClick={handleGenerateAI}
                                     disabled={isGenerating}
-                                    className="flex-1 py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isGenerating ? (
                                         <>
@@ -324,7 +324,7 @@ const CreateEventForm = ({ onSubmit, initialData }) => {
                                 />
                             </div>
                         </div>
-                        <button type="submit" className="w-full py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
+                        <button type="submit" className="w-full cursor-pointer py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg mt-8">
                             {initialData ? 'Update Event' : 'Submit for Approval'}
                         </button>
                     </div>

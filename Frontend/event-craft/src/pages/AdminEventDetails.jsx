@@ -4,10 +4,10 @@ import { toast } from "react-toastify";
 import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
 
 // Icons
-import { 
-  Calendar, Clock, MapPin, Users, DollarSign, User, 
+import {
+  Calendar, Clock, MapPin, Users, DollarSign, User,
   CheckCircle, XCircle, AlertTriangle, ArrowLeft, MoreHorizontal,
-  Menu 
+  Menu
 } from "lucide-react";
 
 // Components
@@ -33,9 +33,8 @@ export default function AdminEventDetails() {
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
-  
-  // Mobile Sidebar State
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [showRequestForm, setShowRequestForm] = useState(false);
@@ -93,16 +92,6 @@ export default function AdminEventDetails() {
       toast.error("Reject failed");
     }
   };
-// const formattedDate = new Date(event.event_date).toLocaleDateString("en-US", {
-//   year: "numeric",
-//   month: "short",
-//   day: "numeric",
-// });
-
-// const formattedTime = new Date(event.event_time).toLocaleTimeString("en-US", {
-//   hour: "2-digit",
-//   minute: "2-digit",
-// });
   const handleRequestChanges = async (reason) => {
     try {
       await requestChanges(event.event_id, { reason });
@@ -137,47 +126,47 @@ export default function AdminEventDetails() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900 relative">
-      
+
       <Sidebar
         activeView={"pending-events"}
-        setActiveView={() => {}}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        setActiveView={() => { }}
         menuItems={[
-          { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
         ]}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
         {/* Mobile Header Bar for Sidebar Toggle */}
-        <div className="lg:hidden bg-white p-4 border-b border-gray-200 flex items-center justify-between">
-           <button onClick={() => setSidebarOpen(true)} className="text-gray-600 hover:text-emerald-600">
-             <Menu className="w-6 h-6" />
-           </button>
-           <span className="font-bold text-gray-700">Admin Dashboard</span>
-           <div className="w-6"></div> {/* Spacer for centering */}
-        </div>
+        {/* <div className="lg:hidden bg-white p-4 border-b border-gray-200 flex items-center justify-between">
+          <button onClick={() => setSidebarOpen(true)} className="text-gray-600 cursor-pointer hover:text-emerald-600">
+            <Menu className="w-6 h-6" />
+          </button>
+          <span className="font-bold text-gray-700">Admin Dashboard</span>
+          <div className="w-6"></div> 
+        </div> */}
 
         {/* Desktop Header (Usually hidden on mobile if DashboardHeader contains nav, 
             but kept here assuming it handles user profile) */}
-        <div className="hidden lg:block">
-            <DashboardHeader user={user} />
-        </div>
-        
+        {/* <div className="hidden lg:block"> */}
+          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
+        {/* </div> */}
+
         <div className="flex-1 overflow-y-auto bg-gray-50/50 p-4 lg:p-10">
           <div className="max-w-7xl mx-auto space-y-6">
-            
+
             {/* --- Top Navigation & Header --- */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div>
-                <button 
-                  onClick={() => nav(-1)} 
-                  className="flex items-center text-sm text-gray-500 hover:text-emerald-600 mb-3 transition-colors"
+                <button
+                  onClick={() => nav(-1)}
+                  className="flex items-center cursor-pointer text-sm text-gray-500 hover:text-emerald-600 mb-3 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4 mr-1" /> Back to List
                 </button>
@@ -195,15 +184,15 @@ export default function AdminEventDetails() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   onClick={() => setShowRequestForm(!showRequestForm)}
-                  className="justify-center flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 font-medium transition-all"
+                  className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 font-medium transition-all"
                 >
                   <AlertTriangle className="w-4 h-4 text-yellow-600" />
                   {showRequestForm ? "Cancel Request" : "Request Changes"}
                 </button>
-                
+
                 <button
                   onClick={() => setShowRejectForm(!showRejectForm)}
-                  className="justify-center flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-700 rounded-lg shadow-sm hover:bg-red-50 font-medium transition-all"
+                  className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-700 rounded-lg shadow-sm hover:bg-red-50 font-medium transition-all"
                 >
                   <XCircle className="w-4 h-4" />
                   {showRejectForm ? "Cancel Reject" : "Reject"}
@@ -211,7 +200,7 @@ export default function AdminEventDetails() {
 
                 <button
                   onClick={handleApprove}
-                  className="justify-center flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all font-medium"
+                  className="justify-center cursor-pointer flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all font-medium"
                 >
                   <CheckCircle className="w-4 h-4" />
                   Approve Event
@@ -228,13 +217,13 @@ export default function AdminEventDetails() {
                       {showRejectForm ? "Reject Event" : "Request Changes"}
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">
-                      {showRejectForm 
+                      {showRejectForm
                         ? "Please provide a reason for rejection. This will be sent to the organizer."
                         : "Describe what needs to be changed before this event can be approved."}
                     </p>
                   </div>
                 </div>
-                
+
                 <div className="max-w-2xl">
                   {showRejectForm && (
                     <RejectionForm
@@ -258,10 +247,10 @@ export default function AdminEventDetails() {
 
             {/* --- Main Grid Layout --- */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 pb-10">
-              
+
               {/* Left Column: Media & Description (2/3 width) */}
               <div className="lg:col-span-2 space-y-6">
-                
+
                 {/* Hero Image */}
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
                   <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
@@ -304,11 +293,11 @@ export default function AdminEventDetails() {
 
               {/* Right Column: Metadata Sidebar (1/3 width) */}
               <div className="space-y-6">
-                
+
                 {/* Event Details Card */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Logistics</h3>
-                  
+
                   <div className="space-y-5">
                     <div className="flex items-start gap-4">
                       <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
@@ -317,11 +306,11 @@ export default function AdminEventDetails() {
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Date</div>
                         <div className="text-gray-900 font-semibold truncate"> {new Date(event.event_date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })}
-      </div>
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                        </div>
                       </div>
                     </div>
 
@@ -333,9 +322,9 @@ export default function AdminEventDetails() {
                         <div className="text-sm text-gray-500 font-medium">Time</div>
                         {/* <div className="text-gray-900 font-semibold truncate">{event.startTime} - {event.endTime}</div> */}
                         <div className="text-gray-900 font-semibold truncate">{new Date(event.event_time).toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit"
-      })}</div>
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        })}</div>
                       </div>
                     </div>
 
@@ -355,14 +344,14 @@ export default function AdminEventDetails() {
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Capacity & Stats</h3>
                   <div className="grid grid-cols-2 gap-4">
-                     <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                        <div className="text-2xl font-bold text-gray-900">{event.registeredCount || 800}</div>
-                        <div className="text-xs text-gray-500 mt-1 font-medium">Registered</div>
-                     </div>
-                     <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                        <div className="text-2xl font-bold text-gray-900">{event.capacity || 1000}</div>
-                        <div className="text-xs text-gray-500 mt-1 font-medium">Capacity</div>
-                     </div>
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                      <div className="text-2xl font-bold text-gray-900">{event.registeredCount || 800}</div>
+                      <div className="text-xs text-gray-500 mt-1 font-medium">Registered</div>
+                    </div>
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                      <div className="text-2xl font-bold text-gray-900">{event.capacity || 1000}</div>
+                      <div className="text-xs text-gray-500 mt-1 font-medium">Capacity</div>
+                    </div>
                   </div>
                   <div className="mt-4 flex items-center justify-between text-sm text-gray-500 px-1">
                     <span>Type</span>
@@ -381,7 +370,7 @@ export default function AdminEventDetails() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-gray-900 truncate">{event.User.full_name}</div>
-                                            {/* <div className="font-semibold text-gray-900 truncate">{event.organizerName}</div> */}
+                      {/* <div className="font-semibold text-gray-900 truncate">{event.organizerName}</div> */}
 
                       <div className="text-xs text-emerald-600 hover:text-emerald-800 cursor-pointer transition-colors">
                         View Profile

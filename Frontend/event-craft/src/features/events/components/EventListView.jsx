@@ -17,7 +17,7 @@ const EventListView = ({ events, onSelectEvent, selectedEventId }) => {
                 <button
                     key={event.id}
                     onClick={() => onSelectEvent(event)}
-                    className={`w-full text-left p-4 rounded-lg border transition-colors ${
+                    className={`w-full text-left cursor-pointer p-4 rounded-lg border transition-colors ${
                         selectedEventId === event.id
                             ? 'bg-green-50 border-green-500'
                             : 'bg-white border-gray-200 hover:bg-gray-50'

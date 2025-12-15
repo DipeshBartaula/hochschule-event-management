@@ -93,7 +93,7 @@ const EventDetailsView = ({ event, user }) => {
                             <button
                                 onClick={handleChatWithOwner}
                                 disabled={chatLoading}
-                                className={`transition-all duration-200 ${
+                                className={`transition-all cursor-pointer duration-200 ${
                                     chatLoading
                                         ? 'opacity-50 cursor-not-allowed'
                                         : 'hover:opacity-70 cursor-pointer'
@@ -150,7 +150,7 @@ const EventDetailsView = ({ event, user }) => {
                     {}
                     <button 
                         onClick={handleJoinEvent}
-                        className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
+                        className="w-full cursor-pointer md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
                     >
                         Join Event
                     </button>

@@ -14,10 +14,10 @@ export default function RejectionForm({ initialMessage = "", onCancel, onSubmit,
         placeholder="Enter reason for rejection or details to request changes..."
       />
       <div className="mt-4 flex justify-end gap-3">
-        <button onClick={onCancel} type="button" className="px-4 py-2 rounded-md bg-gray-100 border">
+        <button onClick={onCancel} type="button" className="px-4 py-2 cursor-pointer rounded-md bg-gray-100 border">
           Cancel
         </button>
-        <button onClick={() => onSubmit(message)} type="button" className="px-4 py-2 rounded-md bg-red-600 text-white">
+        <button onClick={() => onSubmit(message)} type="button" className="px-4 cursor-pointer py-2 rounded-md bg-red-600 text-white">
           {submitLabel}
         </button>
       </div>

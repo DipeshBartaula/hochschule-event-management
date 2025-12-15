@@ -158,7 +158,7 @@ const CategorySection = ({
                             </div>
                         </div>
                         <div className="p-2 w-full lg:w-auto">
-                            <button className="w-full lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                            <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
                                 <span className="lg:hidden font-bold">Search Events</span>
                             </button>

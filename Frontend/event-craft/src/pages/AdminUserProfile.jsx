@@ -4,11 +4,11 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { 
-  FaClock, 
-  FaCheckCircle, 
-  FaTimesCircle, 
-  FaExclamationTriangle, 
+import {
+  FaClock,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaExclamationTriangle,
   FaUsers,
   FaUserCheck,
   FaUserTimes,
@@ -28,14 +28,8 @@ export default function AdminUserProfile() {
   const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  const menuItems = [
-    { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
-    { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
-    { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-    { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
-    { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
-  ];
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     console.log("AdminUserProfile loaded with userId:", userId);
@@ -59,16 +53,16 @@ export default function AdminUserProfile() {
 
   const handleToggleUserStatus = async () => {
     if (!userProfile) return;
-    
+
     try {
       const newStatus = !userProfile.verified_status;
       await toggleUserStatus(userProfile.user_id, newStatus);
-      
+
       setUserProfile({
         ...userProfile,
         verified_status: newStatus
       });
-      
+
       toast.success(`User ${newStatus ? 'activated' : 'deactivated'} successfully`);
     } catch (error) {
       console.error("Error toggling user status:", error);
@@ -86,17 +80,25 @@ export default function AdminUserProfile() {
   };
 
   const getStatusColor = (status) => {
-    return status 
-      ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+    return status
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
       : "bg-red-50 text-red-700 border-red-200";
   };
 
   if (loading) {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-        <Sidebar activeView={"users"} setActiveView={() => {}} menuItems={menuItems} />
+        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+        ]}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
-          <DashboardHeader user={user} />
+          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
           <div className="flex-1 flex items-center justify-center">
             <div className="text-gray-500">Loading user profile...</div>
           </div>
@@ -108,9 +110,17 @@ export default function AdminUserProfile() {
   if (!userProfile) {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-        <Sidebar activeView={"users"} setActiveView={() => {}} menuItems={menuItems} />
+        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+        ]}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}/>
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
-          <DashboardHeader user={user} />
+          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
           <div className="flex-1 flex items-center justify-center">
             <div className="text-gray-500">User not found</div>
           </div>
@@ -121,17 +131,25 @@ export default function AdminUserProfile() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-      <Sidebar activeView={"users"} setActiveView={() => {}} menuItems={menuItems} />
+      <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+        ]}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}/>
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} />
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             {/* Header */}
             <div className="flex items-center gap-4 mb-8">
               <button
                 onClick={() => navigate("/admin/users")}
-                className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors"
+                className="inline-flex cursor-pointer items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors"
               >
                 <FaArrowLeft />
                 Back to Users List
@@ -188,11 +206,10 @@ export default function AdminUserProfile() {
                   {userProfile.role !== 'Admin' && (
                     <button
                       onClick={handleToggleUserStatus}
-                      className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors ${
-                        userProfile.verified_status
-                          ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                          : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                      }`}
+                      className={`inline-flex items-center cursor-pointer justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors ${userProfile.verified_status
+                        ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                        : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                        }`}
                     >
                       {userProfile.verified_status ? (
                         <>

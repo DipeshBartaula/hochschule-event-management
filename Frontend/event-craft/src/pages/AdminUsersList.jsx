@@ -4,11 +4,11 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { 
-  FaClock, 
-  FaCheckCircle, 
-  FaTimesCircle, 
-  FaExclamationTriangle, 
+import {
+  FaClock,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaExclamationTriangle,
   FaUsers,
   FaUserCheck,
   FaUserTimes,
@@ -28,15 +28,9 @@ export default function AdminUsersList() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const usersPerPage = 10;
-
-  const menuItems = [
-    { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
-    { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
-    { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-    { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
-    { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
-  ];
 
   useEffect(() => {
     loadUsers();
@@ -52,7 +46,7 @@ export default function AdminUsersList() {
         status: statusFilter !== "all" ? statusFilter : undefined,
         role: roleFilter !== "all" ? roleFilter : undefined,
       };
-      
+
       const response = await fetchUsers(params);
       setUsers(response.users || []);
       setTotalPages(Math.ceil((response.total || 0) / usersPerPage));
@@ -68,14 +62,14 @@ export default function AdminUsersList() {
     try {
       const newStatus = !currentStatus;
       await toggleUserStatus(userId, newStatus);
-      
+
       // Update the user in the local state
-      setUsers(users.map(u => 
-        u.user_id === userId 
+      setUsers(users.map(u =>
+        u.user_id === userId
           ? { ...u, verified_status: newStatus }
           : u
       ));
-      
+
       toast.success(`User ${newStatus ? 'activated' : 'deactivated'} successfully`);
     } catch (error) {
       console.error("Error toggling user status:", error);
@@ -108,8 +102,8 @@ export default function AdminUsersList() {
   };
 
   const getStatusColor = (status) => {
-    return status 
-      ? "bg-emerald-50 text-emerald-700" 
+    return status
+      ? "bg-emerald-50 text-emerald-700"
       : "bg-red-50 text-red-700";
   };
 
@@ -117,12 +111,20 @@ export default function AdminUsersList() {
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar
         activeView={"users"}
-        setActiveView={() => {}}
-        menuItems={menuItems}
+        setActiveView={() => { }}
+        menuItems={[
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+        ]}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} />
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
@@ -153,31 +155,28 @@ export default function AdminUsersList() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleStatusFilter("all")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      statusFilter === "all" 
-                        ? "bg-blue-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${statusFilter === "all"
+                        ? "bg-blue-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     All Status
                   </button>
                   <button
                     onClick={() => handleStatusFilter("active")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      statusFilter === "active" 
-                        ? "bg-emerald-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${statusFilter === "active"
+                        ? "bg-emerald-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     Active
                   </button>
                   <button
                     onClick={() => handleStatusFilter("inactive")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      statusFilter === "inactive" 
-                        ? "bg-red-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${statusFilter === "inactive"
+                        ? "bg-red-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     Inactive
                   </button>
@@ -187,31 +186,28 @@ export default function AdminUsersList() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleRoleFilter("all")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      roleFilter === "all" 
-                        ? "bg-blue-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${roleFilter === "all"
+                        ? "bg-blue-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     All Roles
                   </button>
                   <button
                     onClick={() => handleRoleFilter("EventOwner")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      roleFilter === "EventOwner" 
-                        ? "bg-blue-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${roleFilter === "EventOwner"
+                        ? "bg-blue-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     Organizers
                   </button>
                   <button
                     onClick={() => handleRoleFilter("Participant")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      roleFilter === "Participant" 
-                        ? "bg-blue-500 text-white" 
+                    className={`px-4 py-2 cursor-pointer rounded-lg text-sm font-medium transition-colors ${roleFilter === "Participant"
+                        ? "bg-blue-500 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                      }`}
                   >
                     Participants
                   </button>
@@ -259,7 +255,7 @@ export default function AdminUsersList() {
                           {userItem.email}
                         </div>
                         <div className="text-xs text-slate-400">
-                          Phone: {userItem.phone_number || 'Not provided'} • 
+                          Phone: {userItem.phone_number || 'Not provided'} •
                           Joined: {new Date(userItem.joined_date || Date.now()).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "short",
@@ -273,11 +269,10 @@ export default function AdminUsersList() {
                         {userItem.role !== 'Admin' && (
                           <button
                             onClick={() => handleToggleUserStatus(userItem.user_id, userItem.verified_status)}
-                            className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                              userItem.verified_status
+                            className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${userItem.verified_status
                                 ? 'bg-red-100 text-red-700 hover:bg-red-200'
                                 : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                            }`}
+                              }`}
                           >
                             {userItem.verified_status ? (
                               <>
@@ -292,12 +287,12 @@ export default function AdminUsersList() {
                             )}
                           </button>
                         )}
-                        <button 
+                        <button
                           onClick={() => {
                             console.log("Navigating to profile for user:", userItem.user_id);
                             navigate(`/admin/users/${userItem.user_id}/profile`);
                           }}
-                          className="inline-flex items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                          className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
                         >
                           View Profile
                         </button>
@@ -318,12 +313,12 @@ export default function AdminUsersList() {
                   <button
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className="inline-flex items-center justify-center rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <FaChevronLeft className="mr-1" />
                     Previous
                   </button>
-                  
+
                   {/* Page Numbers */}
                   <div className="flex items-center gap-1">
                     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -332,11 +327,10 @@ export default function AdminUsersList() {
                         <button
                           key={pageNum}
                           onClick={() => setCurrentPage(pageNum)}
-                          className={`w-8 h-8 rounded-full text-sm font-medium transition-colors ${
-                            currentPage === pageNum
+                          className={`w-8 h-8 cursor-pointer rounded-full text-sm font-medium transition-colors ${currentPage === pageNum
                               ? 'bg-blue-500 text-white'
                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>
@@ -347,7 +341,7 @@ export default function AdminUsersList() {
                   <button
                     onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
-                    className="inline-flex items-center justify-center rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Next
                     <FaChevronRight className="ml-1" />

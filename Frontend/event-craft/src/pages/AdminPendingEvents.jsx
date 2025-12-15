@@ -11,6 +11,8 @@ export default function AdminPendingEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const nav = useNavigate();
 
   useEffect(() => {
@@ -21,8 +23,8 @@ export default function AdminPendingEvents() {
         console.log("Pending events data:", data);
         // The data is now correctly extracted in the API function
         // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(data) ? 
-          data.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) : 
+        const eventsForReview = Array.isArray(data) ?
+          data.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
           [];
         if (mounted) setEvents(eventsForReview);
       } catch (e) {
@@ -40,18 +42,20 @@ export default function AdminPendingEvents() {
       {/* Sidebar expects props similar to your user dashboard; adjust if needed */}
       <Sidebar
         activeView={"pending-events"}
-        setActiveView={() => {}}
+        setActiveView={() => { }}
         menuItems={[
-          { id: "pending-events", label: "Pending Events", icon: <FaClock />, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: <FaExclamationTriangle />, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: <FaCheckCircle />, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: <FaTimesCircle />, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: <FaUsers />, path: "/admin/users" },
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
         ]}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} />
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Pending Events for Approval</h1>
@@ -79,15 +83,15 @@ export default function AdminPendingEvents() {
                         </span>
                       </div>
                       <div className="text-sm text-slate-500 mb-2">
-                         {new Date(ev.event_date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        })} • {ev.location}
+                        {new Date(ev.event_date).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false
+                        })} • {ev.location}
                       </div>
                       <div className="text-sm text-slate-600 line-clamp-2">
                         {ev.description}
@@ -97,13 +101,13 @@ export default function AdminPendingEvents() {
                     <div className="flex flex-col gap-2">
                       <button
                         onClick={() => nav(`/admin/events/${ev.event_id}`)}
-                        className="inline-flex items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
                       >
                         Review
                       </button>
                       <button
                         onClick={() => nav(`/admin/events/${ev.event_id}?action=quick-approve`)}
-                        className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
+                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
                       >
                         Quick Approve
                       </button>

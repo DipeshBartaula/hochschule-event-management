@@ -146,7 +146,7 @@ const ChatView = ({ user, chatData, onBack }) => {
         <div className="flex items-center gap-4">
           <button
             onClick={goBackToInbox}
-            className="text-gray-600 hover:text-gray-900 transition-colors"
+            className="text-gray-600 cursor-pointer hover:text-gray-900 transition-colors"
           >
             <FaArrowLeft size={20} />
           </button>
@@ -246,7 +246,7 @@ const ChatView = ({ user, chatData, onBack }) => {
           <button
             type="submit"
             disabled={!newMessage.trim()}
-            className="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="bg-green-500 cursor-pointer text-white px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
             Send
             <FaPaperPlane size={14} />

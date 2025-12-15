@@ -30,14 +30,14 @@ const LoginPromptModal = ({ onClose }) => {
                 <div className="w-full flex flex-col gap-3">
                     <button
                         onClick={handleLogin}
-                        className="w-full bg-black hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2"
+                        className="w-full bg-black cursor-pointer hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2"
                     >
                         <FaSignInAlt /> Log In / Sign Up
                     </button>
 
                     <button
                         onClick={onClose}
-                        className="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded-lg transition-colors"
+                        className="w-full cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded-lg transition-colors"
                     >
                         Cancel
                     </button>

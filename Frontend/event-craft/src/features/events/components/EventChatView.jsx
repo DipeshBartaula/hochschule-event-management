@@ -166,7 +166,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={onBack}
-                        className="text-gray-600 hover:text-gray-900 transition-colors"
+                        className="text-gray-600 cursor-pointer hover:text-gray-900 transition-colors"
                     >
                         <FaArrowLeft size={20} />
                     </button>
@@ -178,79 +178,6 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                     </div>
                 </div>
             </div>
-
-            {/* Messages Container */}
-            {/* <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
-                {loading ? (
-                    <div className="flex items-center justify-center h-full">
-                        <div className="text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-2"></div>
-                            <p className="text-sm text-gray-500">Loading messages...</p>
-                        </div>
-                    </div>
-                ) : error ? (
-                    <div className="flex items-center justify-center h-full">
-                        <div className="text-center">
-                            <p className="text-red-600 mb-2">Error loading chat</p>
-                            <p className="text-sm text-gray-500">{error}</p>
-                            <button 
-                                onClick={() => window.location.reload()}
-                                className="mt-4 px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
-                            >
-                                Retry
-                            </button>
-                        </div>
-                    </div>
-                ) : messages.length === 0 ? (
-                    <div className="flex items-center justify-center h-full">
-                        <p className="text-gray-500">No messages yet. Start the conversation!</p>
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {messages.map((msg) => {
-                            const isOwnMessage = msg.sender_id === user.user_id;
-                            const messageTime = msg.timestamp || msg.created_at;
-                            
-                            return (
-                                <div
-                                    key={msg.message_id || msg.tempId}
-                                    className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
-                                >
-                                    <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
-                                        {!isOwnMessage && (
-                                            <span className="text-xs text-gray-500 mb-1 ml-1">
-                                                {msg.sender_name || 'Unknown User'}
-                                            </span>
-                                        )}
-                                        <div
-                                            className={`px-4 py-2 rounded-lg shadow-sm ${
-                                                isOwnMessage
-                                                    ? 'bg-green-500 text-white'
-                                                    : 'bg-white text-gray-900 border border-gray-200'
-                                            }`}
-                                        >
-                                            <p className="text-sm break-words">{msg.content}</p>
-                                            <div className="flex items-center gap-2 mt-1">
-                                                {messageTime && formatTime(messageTime) && (
-                                                    <span className={`text-xs ${
-                                                        isOwnMessage ? 'text-green-100' : 'text-gray-500'
-                                                    }`}>
-                                                        {formatTime(messageTime)}
-                                                    </span>
-                                                )}
-                                                {isOwnMessage && !msg.sent && (
-                                                    <span className="text-xs text-green-100">⏳</span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                        <div ref={messagesEndRef} />
-                    </div>
-                )}
-            </div> */}
             <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
@@ -266,7 +193,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                             <p className="text-sm text-gray-500">{error}</p>
                             <button
                                 onClick={() => window.location.reload()}
-                                className="mt-4 px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+                                className="mt-4 cursor-pointer px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
                             >
                                 Retry
                             </button>
@@ -339,7 +266,7 @@ const EventChatView = ({ user, eventId, eventName, onBack }) => {
                     <button
                         type="submit"
                         disabled={!newMessage.trim() || loading || error}
-                        className="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                        className="bg-green-500 cursor-pointer text-white px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
                     >
                         Send
                         <FaPaperPlane size={14} />

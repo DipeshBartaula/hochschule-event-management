@@ -37,14 +37,14 @@ const TicketModal = ({ event, onClose, user }) => {
                 <div className="w-full flex flex-col gap-3">
                     <button
                         onClick={() => alert("Ticket Downloaded!")}
-                        className="w-full bg-white border border-black hover:bg-gray-50 text-black font-bold py-3 px-6 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
+                        className="w-full bg-white border cursor-pointer border-black hover:bg-gray-50 text-black font-bold py-3 px-6 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
                     >
                         Download Ticket
                     </button>
 
                     <button
                         onClick={onClose}
-                        className="w-full bg-black hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md"
+                        className="w-full bg-black cursor-pointer hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md"
                     >
                         Go to My Events
                     </button>

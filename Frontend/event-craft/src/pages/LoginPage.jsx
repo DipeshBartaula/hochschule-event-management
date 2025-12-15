@@ -1,4 +1,4 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -9,7 +9,7 @@ import Navbar from "../components/Navbar";
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user,login } = useAuth();
+  const { user, login } = useAuth();
   const [emailError, setEmailError] = useState("");
 
   const [form, setForm] = useState({ email: "", password: "" });
@@ -18,84 +18,51 @@ export default function LoginPage() {
   const from = location.state?.from?.pathname || "/dashboard";
 
   const handleChange = (e) => {
-    
+
     const { name, value } = e.target;
-        setForm({ ...form, [name]: value });
+    setForm({ ...form, [name]: value });
 
     if (name === "email") {
-        const err = validateEmail(value);
-        setEmailError(err);
+      const err = validateEmail(value);
+      setEmailError(err);
     }
   };
 
   useEffect(() => {
-  if (user) {
-    const target = roleToPath(user.role);
-    navigate(target, { replace: true });
-  }
-}, [user, navigate]);
+    if (user) {
+      const target = roleToPath(user.role);
+      navigate(target, { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const emailValidation = validateEmail(form.email);
     if (!form.email || !form.password) {
-        toast.error("Please enter both email and password.");
-        return;
+      toast.error("Please enter both email and password.");
+      return;
     }
     if (emailValidation) {
-        setEmailError(emailValidation);
-        toast.error(emailValidation);
-        return;
+      setEmailError(emailValidation);
+      toast.error(emailValidation);
+      return;
     }
     setLoadingLocal(true);
     try {
-    
-    
-    
-
-    const result = await login({ email: form.email, password: form.password });
-        console.log("Login result:", result);
-
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-
-    const loggedUser = result?.user;
-    if (!loggedUser) {
-      const stored = localStorage.getItem("user");
-      console.warn("No user returned in login response, using localStorage:", stored);
-      const parsed = stored ? JSON.parse(stored) : null;
-      const targetFallback = roleToPath(parsed?.role);
-      navigate(targetFallback || "/dashboard/participant", { replace: true });
-      return;
-    }
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    const target = roleToPath(loggedUser.role);
-    console.log("Redirecting user with role", loggedUser.role, "->", target);
-    navigate(target, { replace: true, state: { user: loggedUser } });
+      const result = await login({ email: form.email, password: form.password });
+      console.log("Login result:", result);
+      const loggedUser = result?.user;
+      if (!loggedUser) {
+        const stored = localStorage.getItem("user");
+        console.warn("No user returned in login response, using localStorage:", stored);
+        const parsed = stored ? JSON.parse(stored) : null;
+        const targetFallback = roleToPath(parsed?.role);
+        navigate(targetFallback || "/dashboard/participant", { replace: true });
+        return;
+      }
+      const target = roleToPath(loggedUser.role);
+      console.log("Redirecting user with role", loggedUser.role, "->", target);
+      navigate(target, { replace: true, state: { user: loggedUser } });
     } catch (err) {
       const msg = err.response?.data?.message || err.response?.data?.error || err.message || "Login failed";
       toast.error(msg);
@@ -104,21 +71,19 @@ export default function LoginPage() {
     }
   };
 
-
- const validateEmail = (value) => {
+  const validateEmail = (value) => {
     const trimmed = (value || "").trim();
     if (!trimmed) return "Email is required.";
 
     const domainRegex = /^[^\s@]+@hs-fulda\.de$/i;
     if (!domainRegex.test(trimmed))
-        return "Email must end with @hs-fulda.de";
+      return "Email must end with @hs-fulda.de";
 
     return "";
-};
+  };
 
-    
   return (<>
-        <Navbar/>
+    <Navbar />
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8">
         <h1 className="text-2xl font-semibold mb-4">Sign in</h1>
@@ -131,14 +96,13 @@ export default function LoginPage() {
               type="email"
               value={form.email}
               onChange={handleChange}
-                className={`mt-1 block w-full rounded-md border px-3 py-2 ${
-                emailError ? "border-red-500" : ""
-                }`}              
-                placeholder="you@hs-fulda.de"
+              className={`mt-1 block w-full rounded-md border px-3 py-2 ${emailError ? "border-red-500" : ""
+                }`}
+              placeholder="you@hs-fulda.de"
             />
-              {emailError && (
-                    <p className="text-red-600 text-sm mt-1">{emailError}</p>
-                )}
+            {emailError && (
+              <p className="text-red-600 text-sm mt-1">{emailError}</p>
+            )}
           </label>
 
           <label className="block">
@@ -153,7 +117,7 @@ export default function LoginPage() {
             />
           </label>
 
-        <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2">
               <input type="checkbox" className="form-checkbox" />
               <span className="text-gray-600">Remember me</span>
@@ -164,7 +128,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loadingLocal}
-            className={`w-full mt-2 rounded-xl px-4 py-2 text-white ${loadingLocal ? "bg-emerald-300" : "bg-emerald-400 hover:bg-emerald-500"}`}
+            className={`w-full mt-2 cursor-pointer rounded-xl px-4 py-2 text-white ${loadingLocal ? "bg-emerald-300" : "bg-emerald-400 hover:bg-emerald-500"}`}
           >
             {loadingLocal ? "Signing in..." : "Sign in"}
           </button>
@@ -175,6 +139,6 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-    </>
+  </>
   );
 }

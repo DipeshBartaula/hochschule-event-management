@@ -92,7 +92,7 @@ const LatestEvents = () => {
                     <h2 className="text-2xl font-bold text-gray-900">Upcoming Events</h2>
                     <button
                         onClick={() => setShowAll(!showAll)}
-                        className="text-sm font-bold underline hover:text-gray-600"
+                        className="text-sm cursor-pointer font-bold underline hover:text-gray-600"
                     >
                         {showAll ? 'Show Less' : 'View All'}
                     </button>
@@ -126,7 +126,7 @@ const LatestEvents = () => {
                             <div className="flex items-center justify-end">
                                 <button
                                     onClick={() => setSelectedEvent(event)}
-                                    className="px-6 py-2 rounded-full border border-gray-300 font-bold text-sm hover:bg-black hover:text-white hover:border-black transition-all whitespace-nowrap"
+                                    className="px-6 cursor-pointer py-2 rounded-full border border-gray-300 font-bold text-sm hover:bg-black hover:text-white hover:border-black transition-all whitespace-nowrap"
                                 >
                                     View Details
                                 </button>
@@ -148,7 +148,7 @@ const LatestEvents = () => {
                                 </div>
                                 <button
                                     onClick={() => setSelectedEvent(null)}
-                                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    className="p-2 cursor-pointer hover:bg-gray-100 rounded-full transition-colors"
                                 >
                                     ✕
                                 </button>
@@ -187,7 +187,7 @@ const LatestEvents = () => {
                             <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
                                 <button
                                     onClick={() => setSelectedEvent(null)}
-                                    className="px-6 py-2.5 font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                                    className="px-6 cursor-pointer py-2.5 font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
                                 >
                                     Close
                                 </button>

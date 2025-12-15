@@ -11,12 +11,14 @@ import { getSidebarItems } from '../config/sidebarConfig';
 import JoinEventForm from '../components/dashboard/JoinEventForm';
 import LoginPromptModal from '../components/dashboard/LoginPromptModal';
 import { useEvents } from '../context/EventContext';
+import Swal from 'sweetalert2';
 
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { events } = useEvents(); 
-    const event = events.find(e => e.eventId === parseInt(id)); 
+    const { events } = useEvents();
+    const event = events.find(e => e.eventId === parseInt(id));
+    console.log('Event in details:', event);
     const { user } = useAuth();
 
     const [activeView, setActiveView] = useState("event-details");
@@ -24,21 +26,21 @@ const EventDetails = () => {
     const [showJoinModal, setShowJoinModal] = useState(false);
     const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
-    
+
     const sidebarItems = getSidebarItems(user);
 
-    
+
     const handleSidebarNavigation = (viewId) => {
         console.log('Navigating to:', viewId, 'User role:', user?.role);
 
-        
+
         const item = sidebarItems.find(i => i.id === viewId);
         if (item?.path) {
             navigate(item.path);
             return;
         }
 
-        
+
         if (!user) {
             navigate('/');
             return;
@@ -72,6 +74,20 @@ const EventDetails = () => {
             return;
         }
 
+        // block chatting with yourself
+        if (user.role === 'EventOwner') {
+            Swal.fire({
+                icon: 'info',
+                title: 'You cannot chat with yourself',
+                text: 'Please open the chat from Chats/Messages.',
+                confirmButtonColor: '#008000',   // green
+                confirmButtonText: 'OK',
+                background: '#ffffff',
+                color: '#000000',
+            });
+            return;
+        }
+
         const userId = user.user_id;
 
         if (!userId) {
@@ -100,7 +116,7 @@ const EventDetails = () => {
 
             console.log('Chat group created successfully:', chatGroup);
 
-            
+
             navigate('/user-dashboard', {
                 state: {
                     activeView: 'private-chat',
@@ -127,7 +143,7 @@ const EventDetails = () => {
                     <h2 className="text-2xl font-semibold text-gray-900 mb-2">Event not found</h2>
                     <button
                         onClick={() => navigate('/')}
-                        className="text-green-600 hover:text-green-700 underline"
+                        className="text-green-600 cursor-pointer hover:text-green-700 underline"
                     >
                         Go back to home
                     </button>
@@ -161,13 +177,12 @@ const EventDetails = () => {
                             </div>
 
                             <div className="md:w-1/2 relative pt-2">
-                                {}
                                 {user && (
                                     <div className="absolute top-0 right-0">
                                         <button
                                             onClick={handleChatWithOwner}
                                             disabled={chatLoading}
-                                            className={`transition-all duration-200 ${chatLoading
+                                            className={`transition-all cursor-pointer duration-200 ${chatLoading
                                                 ? 'opacity-50 cursor-not-allowed'
                                                 : 'hover:opacity-70 cursor-pointer'
                                                 }`}
@@ -187,7 +202,7 @@ const EventDetails = () => {
                                 <div className="mb-4">
                                     <span className="text-lg text-gray-600">Organizer: </span>
                                     <span className="text-lg text-gray-900 underline cursor-pointer hover:text-gray-700">
-                                        {event.organizerName}
+                                        {event.organizerName ?? "Event Owner"}
                                     </span>
                                 </div>
 
@@ -202,18 +217,29 @@ const EventDetails = () => {
                                         <p className="font-medium text-gray-900 mb-1">Date:</p>
                                         <p>{event.eventDate}</p>
                                     </div>
-                                    <div className="flex items-start gap-2">
-                                        <FaBan className="mt-1 text-gray-400" />
-                                        <span>Pets Not Allowed</span>
+                                    <div>
+                                        <p className="font-medium text-gray-900 mb-1">Time:</p>
+                                        <p>
+                                            {event.eventStartTime} – {event.eventEndTime}
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <div className="flex gap-2 items-start">
+                                            <FaBan className="mt-1 text-gray-400" />
+                                            <span>{event.petsAllowed}</span>
+                                        </div>
+                                        <div className="flex gap-2 items-start">
+                                            <FaInfoCircle className="mt-1 text-gray-400" />
+                                            <span>{event.specialArrangements}</span>
+                                        </div>
+                                        <div className="flex gap-2 items-start">
+                                            <FaInfoCircle className="mt-1 text-gray-400" />
+                                            <span>{event.maxParticipants}</span>
+                                        </div>
                                     </div>
                                     <div>
                                         <p className="font-medium text-gray-900 mb-1">Location:</p>
                                         <p>{event.location}</p>
-                                        <p>Fulda</p>
-                                    </div>
-                                    <div className="flex items-start gap-2">
-                                        <FaInfoCircle className="mt-1 text-gray-400" />
-                                        <span>No Special Arrangements</span>
                                     </div>
                                 </div>
 
@@ -223,9 +249,21 @@ const EventDetails = () => {
                                             setShowLoginPrompt(true);
                                             return;
                                         }
+                                        if (user.role === 'EventOwner') {
+                                            Swal.fire({
+                                                icon: 'info',
+                                                title: 'You are the organizer',
+                                                text: 'Event owners cannot join their own event as participants.',
+                                                confirmButtonColor: '#008000',
+                                                confirmButtonText: 'OK',
+                                                background: '#ffffff',
+                                                color: '#000000',
+                                            });
+                                            return;
+                                        }
                                         setShowJoinModal(true);
                                     }}
-                                    className="w-full md:w-auto px-10 py-3 border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
+                                    className="w-full md:w-auto px-10 py-3 cursor-pointer border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
                                 >
                                     Join Event
                                 </button>
@@ -236,7 +274,7 @@ const EventDetails = () => {
                             <div className="md:w-1/2 border border-gray-200 p-6 rounded-lg">
                                 <h3 className="text-lg font-normal mb-4 text-gray-800">Description:</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">
-                                    {event.description}
+                                    {event.eventDescription}
                                 </p>
                             </div>
 
@@ -254,7 +292,7 @@ const EventDetails = () => {
                 </div>
             </main>
 
-            {}
+            { }
             {showJoinModal && (
                 <JoinEventForm
                     onClose={() => setShowJoinModal(false)}
@@ -262,7 +300,7 @@ const EventDetails = () => {
                 />
             )}
 
-            {}
+            { }
             {showLoginPrompt && (
                 <LoginPromptModal
                     onClose={() => setShowLoginPrompt(false)}
