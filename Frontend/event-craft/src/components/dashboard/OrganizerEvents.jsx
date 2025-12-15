@@ -1,17 +1,31 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaPlusCircle, FaEllipsisV, FaCalendarAlt, FaEdit, FaTrash } from 'react-icons/fa';
-const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick }) => {
+const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick, statusFilter, setStatusFilter }) => {
     return (
         <>
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">My Events</h2>
-                <button
-                    onClick={onCreateClick}
-                    className="bg-black text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors flex items-center gap-2"
-                >
-                    <FaPlusCircle /> Create New
-                </button>
+                <div className="flex items-center gap-3">
+                    <select
+                        value={statusFilter}
+                        onChange={e => setStatusFilter(e.target.value || '')}
+                        className="border rounded-lg px-3 py-1 text-sm"
+                    >
+                        <option value="">All</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Disapproved">Disapproved</option>
+                        <option value="Ended">Ended</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button
+                        onClick={onCreateClick}
+                        className="bg-black text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors flex items-center gap-2"
+                    >
+                        <FaPlusCircle /> Create New
+                    </button>
+                </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {events.map((event) => (

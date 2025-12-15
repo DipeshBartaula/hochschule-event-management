@@ -74,7 +74,51 @@ const apiService = {
             console.error('Error verifying ticket:', error);
             throw error;
         }
-    }
+    },
+
+    // post request to create a new event organizer
+    async createEvent(form) {
+        const data = new FormData();
+        data.append('banner', form.bannerFile);
+        data.append('eventTitle', form.eventTitle);
+        data.append('eventDescription', form.eventDescription);
+        data.append('eventCategory', Number(form.eventCategory));
+        data.append('eventDate', form.eventDate);
+        data.append('eventStartTime', form.eventStartTime);
+        data.append('eventEndTime', form.eventEndTime);
+        data.append('petsAllowed', form.petsAllowed === 'Yes');
+        data.append('specialArrangements', form.specialArrangements);
+        data.append('eventLocation', form.eventLocation);
+        data.append('maxParticipants', Number(form.maxParticipants) || 0);
+        data.append('price', Number(form.price) || 0);
+        data.append('latitude', form.latitude || '');
+        data.append('longitude', form.longitude || '');
+        data.append('eventType', form.eventType || 'Sports');
+
+        try {
+            const response = await api.post('/events/owner', data, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error creating event:', error);
+            throw error;
+        }
+    },
+
+    // owner events API calls
+    async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId } = {}) {
+        const params = new URLSearchParams();
+        params.append('page', page);
+        params.append('pageSize', pageSize);
+        if (search) params.append('search', search);
+        if (status) params.append('status', status);
+        if (eventId) params.append('eventId', eventId);
+        if (categoryId) params.append('categoryId', categoryId);
+
+        const response = await api.get(`/events/owner?${params.toString()}`);
+        return response.data;
+    },
 };
 
 export default apiService;
