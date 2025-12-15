@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import QrScannerReader from "./QrScannerReader";
 import { useAttendance } from "../../context/AttendanceContext";
 import { useNavigate } from "react-router-dom";
@@ -7,15 +7,11 @@ import apiService from "../../services/api";
 const verifyTicketApi = async (code, extra = {}) => {
   let parsedData = {};
   try {
-    parsedData = JSON.parse(code);
-    const response = await apiService.verifyTicket(
-      parsedData.ticketCode,
-      extra
-    );
+    const response = await apiService.verifyTicket(code);
 
     return {
       valid: true,
-      attendeeName: response.user?.full_name ,
+      attendeeName: response.user?.full_name,
       eventName: response.event?.title,
       eventId: parsedData.eventId || extra.eventId,
       checkedInAt: response.checkInTime
@@ -43,17 +39,21 @@ const verifyTicketApi = async (code, extra = {}) => {
 const TicketVerifier = () => {
   const [mode, setMode] = useState(null);
   const [lastCode, setLastCode] = useState("");
+  const lastCodeRef = useRef("");
   const [manualCode, setManualCode] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const { addAttendance } = useAttendance();
   const navigate = useNavigate();
 
-  const verifyCode = async (code, extra = {}) => {
-    if (!code || code === lastCode) return;
+  const verifyCode = async (code, extra = {}, restartScanner) => {
+    setTimeout(() => {
+      restartScanner();
+    }, 1000);
+    if (!code || code === lastCodeRef.current) return;
+    lastCodeRef.current = code;
     setLastCode(code);
     setLoading(true);
-    // setResult(null);
     const res = await verifyTicketApi(code.trim(), extra);
     const merged = { ...res };
     setResult(merged);
@@ -68,14 +68,12 @@ const TicketVerifier = () => {
     }
   };
 
-  const handleScan = (raw) => {
-    console.log("Scanned QR data:", raw);
-    verifyCode(raw, {});
+  const handleScan = (code, restartScanner) => {
+    verifyCode(code, {}, restartScanner);
   };
 
   const handleManualSubmit = (e) => {
     e.preventDefault();
-
     verifyCode(manualCode, { eventId: 2, attendeeName: "Manual Attendee" });
   };
 
@@ -169,7 +167,6 @@ const TicketVerifier = () => {
               <div className="font-semibold text-emerald-700 mb-1">
                 Valid Ticket
               </div>
-              <div>Code: {result.code}</div>
               <div>Attendee: {result.attendeeName}</div>
               <div>Event: {result.eventName}</div>
               <div>Checked in at: {result.checkedInAt}</div>
@@ -190,7 +187,6 @@ const TicketVerifier = () => {
               <div className="font-semibold text-red-700 mb-1">
                 Invalid Ticket
               </div>
-              <div>Code: {result.code}</div>
               <div className="text-red-600">
                 {result.message || "This ticket is not recognized."}
               </div>
