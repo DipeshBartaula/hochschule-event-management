@@ -74,13 +74,27 @@ export default function EventsWithChat() {
                     </div>
                 );
 
-      case "coffee":
-        return (
-          <div className="flex flex-col items-center justify-center h-full text-gray-500">
-            <FaCoffee size={48} className="mb-4 text-gray-300" />
-            <p className="text-lg">Coffee Buddies coming soon…</p>
-          </div>
-        );
+            case "inbox":
+                return <InboxView user={user} onOpenChat={handleOpenPrivateChat} />;
+
+            case "private-chat":
+                return activeChatData ? (
+                    <ChatView
+                        user={user} 
+                        chatData={activeChatData} 
+                        onBack={handleBackToInbox} 
+                    />
+                ) : (
+                    <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
+                );
+
+            case "coffee":
+                return (
+                    <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                        <FaCoffee size={48} className="mb-4 text-gray-300" />
+                        <p className="text-lg">Coffee Buddies coming soon…</p>
+                    </div>
+                );
 
             default:
                 return (
