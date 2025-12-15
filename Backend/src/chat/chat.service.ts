@@ -20,7 +20,7 @@ export class ChatService {
           sender_id: sender_id,
           content: content,
         },
-        include: {User: {select: {full_name: true}}}
+        include: { User: { select: { full_name: true } } },
       });
       await this.prisma.chatGroupMember.updateMany({
         where: {
@@ -49,7 +49,7 @@ export class ChatService {
           chat_group_id: chat_group_id,
           message_id: before_cursor ? { lt: before_cursor } : undefined,
         },
-        include: {User: {select: {full_name: true}}},
+        include: { User: { select: { full_name: true } } },
         orderBy: { message_id: 'desc' },
         take: limit,
       });
@@ -61,12 +61,6 @@ export class ChatService {
   }
 
   async getUnreadMessages(user_id: number, chat_group_id: number) {
-    console.log(
-      'Fetching unread messages for user:',
-      user_id,
-      'in chat group:',
-      chat_group_id,
-    );
     try {
       const member = await this.prisma.chatGroupMember.findUnique({
         where: {
@@ -238,8 +232,6 @@ export class ChatService {
           };
         }),
       );
-
-      console.log('User inbox for user_id', user_id, ':', inbox);
 
       return inbox;
     } catch (error) {
