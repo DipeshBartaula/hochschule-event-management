@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaFutbol, FaPalette, FaBriefcase, FaUsers, FaTools, FaStore, FaCalendarAlt, FaMapMarkerAlt, FaSearch } from 'react-icons/fa';
+import api from '../lib/api';
 const fallbackCategories = [
     { name: 'Sports', icon: <FaFutbol />, id: 'sports' },
     { name: 'Arts', icon: <FaPalette />, id: 'arts' },
@@ -31,7 +32,7 @@ const CategorySection = ({
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await fetch('http://https://gdsd-project-group-3.onrender.com/home/categories');
+                const response = await api.get("home/categories");// await fetch('http://https://gdsd-project-group-3.onrender.com/home/categories');
                 if (!response.ok) throw new Error('Failed to fetch categories');
                 const data = await response.json();
                 if (data && data.length > 0) {
