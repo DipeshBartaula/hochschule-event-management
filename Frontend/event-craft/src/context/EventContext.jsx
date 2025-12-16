@@ -32,9 +32,6 @@ export const EventProvider = ({ children }) => {
         fetchEvents();
     }, [user]);
 
-    const [joinedEvents, setJoinedEvents] = useState([]);
-    const { user } = useAuth(); // Get user from AuthContext
-
     React.useEffect(() => {
         if (!user) {
             setJoinedEvents([]);
