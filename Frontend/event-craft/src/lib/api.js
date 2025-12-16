@@ -110,7 +110,7 @@ export async function fetchEventsForReview() {
   const res = await api.get("/events/admin?status=Pending");
   // Filter for events that need review (null disapproval_reason)
   const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-  const e =  events.filter(event => event.disapproval_reason === null);
+  const e = events.filter(event => event.disapproval_reason === null);
   return mapEvent(e);
 }
 

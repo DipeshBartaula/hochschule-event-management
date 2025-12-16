@@ -40,8 +40,8 @@ export default function Navbar({
       parts.length === 1
         ? parts[0].slice(0, 1).toUpperCase()
         : (
-            parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)
-          ).toUpperCase();
+          parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)
+        ).toUpperCase();
     return initials;
   })();
 
@@ -63,7 +63,7 @@ export default function Navbar({
   };
 
   return (
-    <nav className="w-full border-b border-gray-300 bg-white">
+    <nav className="sticky top-0 z-50 w-full border-b border-gray-300 bg-white">
       {/* ROW 1: logo + search (desktop) + avatar/links (desktop) + hamburger (mobile) */}
       <div className="flex items-center justify-between px-4 py-3 md:py-4 max-w-6xl mx-auto">
         {/* Left: logo */}
@@ -190,28 +190,24 @@ export default function Navbar({
           aria-label="Toggle navigation"
         >
           <span
-            className={`block h-[2px] w-4 bg-black transform transition-all duration-300 ${
-              open ? "translate-y-[6px] rotate-45" : ""
-            }`}
+            className={`block h-[2px] w-4 bg-black transform transition-all duration-300 ${open ? "translate-y-[6px] rotate-45" : ""
+              }`}
           />
           <span
-            className={`mt-1 block h-[2px] w-4 bg-black transition-opacity duration-300 ${
-              open ? "opacity-0" : "opacity-100"
-            }`}
+            className={`mt-1 block h-[2px] w-4 bg-black transition-opacity duration-300 ${open ? "opacity-0" : "opacity-100"
+              }`}
           />
           <span
-            className={`mt-1 block h-[2px] w-4 bg-black transform transition-all duration-300 ${
-              open ? "-translate-y-[6px] -rotate-45" : ""
-            }`}
+            className={`mt-1 block h-[2px] w-4 bg-black transform transition-all duration-300 ${open ? "-translate-y-[6px] -rotate-45" : ""
+              }`}
           />
         </button>
       </div>
 
       {/* ROW 2: mobile dropdown, full width under navbar */}
       <div
-        className={`md:hidden w-full border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out ${
-          open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"
-        }`}
+        className={`md:hidden w-full border-t border-gray-300 bg-white overflow-hidden transition-[max-height,opacity,transform] duration-500 ease-out ${open ? "max-h-96 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-2"
+          }`}
       >
         <div className="px-4 pb-4 pt-2 max-w-6xl mx-auto">
           {/* Mobile search */}

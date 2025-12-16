@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import EventCard from './EventCard';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
+import apiService from '../services/api';
+
 const filters = ['All', 'Popular', 'Upcoming', 'Today', 'This Weekend'];
 const EventSection = ({
     searchQuery = '',
@@ -21,6 +23,79 @@ const EventSection = ({
     const effectiveActiveFilter = setActiveFilter ? activeFilter : internalActiveFilter;
     const [currentIndex, setCurrentIndex] = useState(0);
     const itemsPerPage = 3;
+
+    // State for API-driven events and category mapping
+    const [displayedEvents, setDisplayedEvents] = useState([]);
+    const [isSearching, setIsSearching] = useState(false);
+    const [categoriesMap, setCategoriesMap] = useState({});
+
+    // 1. Fetch Filter Options (Categories)
+    React.useEffect(() => {
+        const loadOptions = async () => {
+            const data = await apiService.getFilterOptions();
+            // Map category name -> id
+            // data.categories = [{ categoryId: 1, categoryName: 'Sports' }, ...]
+            if (data && data.categories) {
+                const map = {};
+                data.categories.forEach(c => {
+                    map[c.categoryName] = c.categoryId;
+                });
+                setCategoriesMap(map);
+            }
+        };
+        loadOptions();
+    }, []);
+
+    // 2. Fetch Events (Search or Filter)
+    React.useEffect(() => {
+        const fetchEvents = async () => {
+            setIsSearching(true);
+            try {
+                if (searchQuery && searchQuery.trim().length > 0) {
+                    // Text Search API
+                    console.log("Searching with query:", searchQuery);
+                    const results = await apiService.searchEvents(searchQuery);
+                    setDisplayedEvents(results);
+                } else {
+                    // Filter API
+                    const apiFilters = {};
+
+                    // Map category name to ID
+                    if (selectedCategory && categoriesMap[selectedCategory]) {
+                        apiFilters.categories = String(categoriesMap[selectedCategory]);
+                    }
+
+                    // Map tab selection to category if applicable
+                    if (effectiveActiveFilter !== 'All' &&
+                        !['Popular', 'Upcoming', 'Today', 'This Weekend'].includes(effectiveActiveFilter)) {
+                        if (categoriesMap[effectiveActiveFilter]) {
+                            // If a tab is selected and it matches a category ID, use it
+                            apiFilters.categories = String(categoriesMap[effectiveActiveFilter]);
+                        }
+                    }
+
+                    if (selectedLocation) apiFilters.location = selectedLocation;
+                    if (advancedFilters?.dateRange?.start) apiFilters.startDate = advancedFilters.dateRange.start;
+                    if (advancedFilters?.dateRange?.end) apiFilters.endDate = advancedFilters.dateRange.end;
+                    if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') apiFilters.eventType = advancedFilters.eventType;
+
+                    console.log("Fetching filtered events with params:", apiFilters);
+                    const results = await apiService.getFilteredEvents(apiFilters);
+                    setDisplayedEvents(results);
+                }
+            } catch (err) {
+                console.error("Error loading events in EventSection", err);
+            } finally {
+                setIsSearching(false);
+            }
+        };
+
+        const timeoutId = setTimeout(() => {
+            fetchEvents();
+        }, 300); // debounce
+        return () => clearTimeout(timeoutId);
+
+    }, [searchQuery, effectiveActiveFilter, selectedCategory, selectedLocation, advancedFilters, categoriesMap]);
     const handleFilterClick = (filter) => {
         if (setActiveFilter) {
             setActiveFilter(filter);
@@ -35,8 +110,6 @@ const EventSection = ({
         if (setSelectedLocation) setSelectedLocation('');
         if (setActiveFilter) setActiveFilter('All');
         if (setAdvancedFilters) setAdvancedFilters({
-            minPrice: '',
-            maxPrice: '',
             eventType: 'All',
             dateRange: { start: '', end: '' }
         });
@@ -44,37 +117,50 @@ const EventSection = ({
     };
     const categories = [...new Set(events.map(e => e.category))];
     const locations = [...new Set(events.map(e => e.location))];
-    const filteredEvents = events.filter((event) => {
-        const matchesSearch = event.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            event.category.toLowerCase().includes(searchQuery.toLowerCase());
+    // Client-side filtering wrapper (Hybrid)
+    const filteredEvents = displayedEvents.filter((event) => {
+
+        if (searchQuery && searchQuery.trim().length > 0) {
+            // Fallback to full client-side filtering logic for Search Results
+            const matchesDate = selectedDate ? event.eventDate === selectedDate : true;
+            const matchesCategory = selectedCategory ? event.category === selectedCategory : true;
+            const matchesLocation = selectedLocation ? event.location.toLowerCase().includes(selectedLocation.toLowerCase()) : true;
+
+            let matchesTabFilter = true;
+            if (effectiveActiveFilter !== 'All') {
+                if (effectiveActiveFilter === 'Popular') matchesTabFilter = event.eventId % 2 === 0;
+                else if (effectiveActiveFilter === 'Upcoming') matchesTabFilter = true;
+                else if (effectiveActiveFilter === 'Today') matchesTabFilter = event.eventDate === '2025-10-25';
+                else if (effectiveActiveFilter === 'This Weekend') matchesTabFilter = ['2025-10-25', '2025-10-26'].includes(event.eventDate);
+                else matchesTabFilter = event.category === effectiveActiveFilter;
+            }
+
+            // Note: Price filter removed as requested
+            let matchesEventType = true;
+            if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') {
+                matchesEventType = event.eventType === advancedFilters.eventType;
+            }
+
+            let matchesDateRange = true;
+            if (advancedFilters?.dateRange?.start) matchesDateRange = matchesDateRange && (event.eventDate >= advancedFilters.dateRange.start);
+            if (advancedFilters?.dateRange?.end) matchesDateRange = matchesDateRange && (event.eventDate <= advancedFilters.dateRange.end);
+
+            return matchesDate && matchesCategory && matchesLocation && matchesTabFilter && matchesEventType && matchesDateRange;
+        }
+
+        // If NOT searching (using Filter API), simply return the event provided by backend
+        // Use client-side logic only for tabs like 'Popular' if needed, but for now we trust backend generally
+        // except for static tabs that backend might not handle yet or specific ID logic
         let matchesTabFilter = true;
-        if (effectiveActiveFilter === 'All') {
-            matchesTabFilter = true;
-        } else if (effectiveActiveFilter === 'Popular') {
+        if (effectiveActiveFilter === 'Popular') {
             matchesTabFilter = event.eventId % 2 === 0;
-        } else if (effectiveActiveFilter === 'Upcoming') {
-            matchesTabFilter = true;
         } else if (effectiveActiveFilter === 'Today') {
             matchesTabFilter = event.eventDate === '2025-10-25';
         } else if (effectiveActiveFilter === 'This Weekend') {
             matchesTabFilter = ['2025-10-25', '2025-10-26'].includes(event.eventDate);
-        } else {
-            matchesTabFilter = event.category === effectiveActiveFilter;
         }
-        const matchesDate = selectedDate ? event.eventDate === selectedDate : true;
-        const matchesCategory = selectedCategory ? event.category === selectedCategory : true;
-        const matchesLocation = selectedLocation ? event.location.toLowerCase().includes(selectedLocation.toLowerCase()) : true;
-        let matchesPrice = true;
-        if (advancedFilters?.minPrice) matchesPrice = matchesPrice && (event.priceValue >= parseFloat(advancedFilters.minPrice));
-        if (advancedFilters?.maxPrice) matchesPrice = matchesPrice && (event.priceValue <= parseFloat(advancedFilters.maxPrice));
-        let matchesEventType = true;
-        if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') {
-            matchesEventType = event.eventType === advancedFilters.eventType;
-        }
-        let matchesDateRange = true;
-        if (advancedFilters?.dateRange?.start) matchesDateRange = matchesDateRange && (event.eventDate >= advancedFilters.dateRange.start);
-        if (advancedFilters?.dateRange?.end) matchesDateRange = matchesDateRange && (event.eventDate <= advancedFilters.dateRange.end);
-        return matchesSearch && matchesTabFilter && matchesDate && matchesCategory && matchesLocation && matchesPrice && matchesEventType && matchesDateRange;
+
+        return matchesTabFilter;
     });
     const nextSlide = () => {
         if (currentIndex + itemsPerPage < filteredEvents.length) {
@@ -125,7 +211,7 @@ const EventSection = ({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         {visibleEvents.length > 0 ? (
                             visibleEvents.map((event) => (
-                                <EventCard key={event.id} event={event} />
+                                <EventCard key={event.eventId} event={event} />
                             ))
                         ) : (
                             <div className="col-span-full text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-300">

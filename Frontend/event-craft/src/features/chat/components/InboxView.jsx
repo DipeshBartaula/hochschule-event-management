@@ -20,11 +20,11 @@ const InboxView = ({ user, onOpenChat }) => {
         try {
             setLoading(true);
             setError(null);
-            
+
             const userId = user.user_id;
             const inbox = await chatService.getUserInbox(userId);
             console.log('Inbox loaded:', inbox);
-            
+
             if (Array.isArray(inbox)) {
                 setConversations(inbox);
             } else {
@@ -44,7 +44,7 @@ const InboxView = ({ user, onOpenChat }) => {
         try {
             const isPrivate = conversation.type === 'Private';
             const isEvent = conversation.type === 'Event';
-            
+
             const chatData = {
                 chatGroupId: conversation.chat_group_id,
                 chatType: isPrivate ? 'private' : 'group',
@@ -64,10 +64,10 @@ const InboxView = ({ user, onOpenChat }) => {
     const formatTime = (timestamp) => {
         try {
             if (!timestamp) return '';
-            
+
             const date = new Date(timestamp);
             if (isNaN(date.getTime())) return '';
-            
+
             const now = new Date();
             const diffMs = now - date;
             const diffMins = Math.floor(diffMs / 60000);
@@ -106,7 +106,7 @@ const InboxView = ({ user, onOpenChat }) => {
                 <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
                     <p className="text-red-600 mb-2">Error loading conversations</p>
                     <p className="text-sm text-red-500">{error}</p>
-                    <button 
+                    <button
                         onClick={loadInbox}
                         className="mt-4 px-4 py-2 cursor-pointer bg-red-600 text-white rounded hover:bg-red-700"
                     >
@@ -127,12 +127,12 @@ const InboxView = ({ user, onOpenChat }) => {
                         try {
                             const isPrivate = conv.type === 'Private';
                             const isEvent = conv.type === 'Event';
-                            
+
                             const displayName = safeString(conv.title, isPrivate ? 'Private Chat' : 'Group Chat');
-                            
+
                             let lastMessage = 'No messages yet';
                             let lastMessageTime = conv.created_at;
-                            
+
                             if (conv.last_message) {
                                 if (typeof conv.last_message === 'object' && conv.last_message.content) {
                                     lastMessage = conv.last_message.content;
@@ -141,7 +141,7 @@ const InboxView = ({ user, onOpenChat }) => {
                                     lastMessage = conv.last_message;
                                 }
                             }
-                            
+
                             return (
                                 <div
                                     key={conv.chat_group_id}
@@ -169,17 +169,16 @@ const InboxView = ({ user, onOpenChat }) => {
                                                         {isEvent ? 'Group Chat' : 'Private Chat'}
                                                     </p>
                                                 </div>
-                                                
+
                                                 <span className="text-xs text-gray-500 ml-2 flex-shrink-0">
                                                     {formatTime(lastMessageTime)}
                                                 </span>
                                             </div>
-                                            
-                                            <p className={`text-sm truncate mt-1 ${
-                                                lastMessage === 'No messages yet' 
-                                                    ? 'text-gray-400 italic' 
+
+                                            <p className={`text-sm truncate mt-1 ${lastMessage === 'No messages yet'
+                                                    ? 'text-gray-400 italic'
                                                     : 'text-gray-600'
-                                            }`}>
+                                                }`}>
                                                 {lastMessage}
                                             </p>
                                         </div>

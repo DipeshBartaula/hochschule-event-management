@@ -14,6 +14,7 @@ import InboxView from '../features/chat/components/InboxView';
 import ChatView from '../features/chat/components/ChatView';
 import apiService from '../services/api';
 import { CATEGORY_LABEL_BY_ID } from '../config/categories';
+import Swal from 'sweetalert2';
 
 const OrganizerDashboard = () => {
     const location = useLocation();
@@ -27,6 +28,7 @@ const OrganizerDashboard = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [editingEvent, setEditingEvent] = useState(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const organizerMenuItems = getSidebarItems(user);
 
@@ -47,37 +49,25 @@ const OrganizerDashboard = () => {
     };
     useEffect(() => {
         const loadEvents = async () => {
+            setLoading(true);
             try {
-                const res = await apiService.ownerEvents({
-                    page: 1,
-                    pageSize: 20,
+                // Use the correct API: ownerEvents (GET /events/owner)
+                // This filters by the logged-in user and returns full event details (unlike /organizer/events)
+                const response = await apiService.ownerEvents({
                     search: searchTerm,
                     status: statusFilter || undefined,
+                    pageSize: 50 // Backend limit is 50
                 });
 
-                const items = (res.data || res).map(e => ({
-                    eventId: e.event_id,
-                    eventName: e.title,
-                    eventDescription: e.description,
-                    category: CATEGORY_LABEL_BY_ID[e.category_id] || 'other',
-                    eventDate: e.event_date?.split('T')[0],
-                    location: e.location,
-                    eventThumbnail: e.event_banner
-                        ? `${FILE_BASE}/${e.event_banner}`
-                        : 'fallback-image-url',
-                    status: e.status,
-                    organizerName: e.organizer_name,
-                    eventStartTime: formatTime(e.event_start_time),
-                    eventEndTime: formatTime(e.event_end_time),
-                    maxParticipants: e.max_participants,
-                    specialArrangements: e.special_arrangements || 'No Special Arrangements',
-                    petsAllowed: e.pets_allowed ? 'Pets Allowed' : 'Pets Not Allowed',
-                    disapprovalReason: e.disapproval_reason,
-                }));
+                // ownerEvents returns { data: [...], meta: ... }
+                // We normalize the data array to ensure images/dates are formatted correctly
+                const items = apiService.normalizeEvents(response.data || []);
 
                 setEvents(items);
             } catch (err) {
                 console.error('Failed to load owner events', err);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -87,6 +77,7 @@ const OrganizerDashboard = () => {
     const eventData = (e) => ({
         eventId: e.event_id,
         eventName: e.title,
+        eventTitle: e.title, // Added for CreateEventForm compatibility
         eventDescription: e.description,
         category: CATEGORY_LABEL_BY_ID[e.category_id] || 'other',
         eventDate: e.event_date?.split('T')[0],
@@ -112,9 +103,20 @@ const OrganizerDashboard = () => {
             }
             setActiveView('my-events');
             setEditingEvent(null);
+            Swal.fire({
+                title: 'Success!',
+                text: editingEvent ? 'Event updated successfully.' : 'Event created successfully.',
+                icon: 'success',
+                confirmButtonColor: '#000000'
+            });
         } catch (err) {
             console.error('Save event failed', err);
-            alert('Failed to save event. Please try again.');
+            Swal.fire({
+                title: 'Error',
+                text: 'Failed to save event. Please try again.',
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
         }
     };
 
@@ -125,9 +127,36 @@ const OrganizerDashboard = () => {
     };
 
     const handleDeleteEvent = (eventId) => {
-        if (window.confirm("Are you sure you want to delete this event?")) {
-            deleteEvent(eventId);
-        }
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#000000',
+            confirmButtonText: 'Yes, delete it!'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await apiService.deleteEvent(eventId);
+                    deleteEvent(eventId);
+                    Swal.fire({
+                        title: 'Deleted!',
+                        text: 'Your event has been deleted.',
+                        icon: 'success',
+                        confirmButtonColor: '#000000'
+                    });
+                } catch (error) {
+                    console.error("Delete failed", error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Failed to delete event. Please try again.',
+                        icon: 'error',
+                        confirmButtonColor: '#000000'
+                    });
+                }
+            }
+        });
     };
 
     const handleMenuClick = (viewId) => {
@@ -161,6 +190,13 @@ const OrganizerDashboard = () => {
                 return <DashboardOverview events={filteredEvents} />;
 
             case 'my-events':
+                if (loading) {
+                    return (
+                        <div className="flex justify-center items-center h-64">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+                        </div>
+                    );
+                }
                 return (
                     <OrganizerEvents
                         events={filteredEvents}
@@ -180,6 +216,10 @@ const OrganizerDashboard = () => {
                     <CreateEventForm
                         onSubmit={handleSubmitEvent}
                         initialData={editingEvent}
+                        onCancel={() => {
+                            setEditingEvent(null);
+                            setActiveView('my-events');
+                        }}
                     />
                 );
 

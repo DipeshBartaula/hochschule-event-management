@@ -1,8 +1,10 @@
 import React, { createContext, useState, useContext } from 'react';
 import apiService from '../services/api';
+import { useAuth } from './AuthProvider';
 
 const EventContext = createContext();
 export const useEvents = () => useContext(EventContext);
+
 export const EventProvider = ({ children }) => {
     const [events, setEvents] = useState([]);
 
@@ -20,28 +22,34 @@ export const EventProvider = ({ children }) => {
     }, []);
 
     const [joinedEvents, setJoinedEvents] = useState([]);
+    const { user } = useAuth(); // Get user from AuthContext
+
+    const fetchJoinedEvents = async () => {
+        if (!user) return;
+        try {
+            const joined = await apiService.myEvents();
+            console.log("Fetched joined events:", joined);
+            if (joined && Array.isArray(joined)) {
+                setJoinedEvents(joined);
+            }
+        } catch (error) {
+            console.error("Failed to fetch joined events:", error);
+        }
+    };
 
     React.useEffect(() => {
-        const fetchJoinedEvents = async () => {
-            try {
-                const joined = await apiService.myEvents();
-                console.log("Fetched joined events:", joined);
-                if (joined && Array.isArray(joined)) {
-                    setJoinedEvents(joined);
-                }
-            } catch (error) {
-                console.error("Failed to fetch joined events:", error);
-            }
-        };
-        fetchJoinedEvents();
-    }, []);
+        if (user) {
+            fetchJoinedEvents();
+        } else {
+            setJoinedEvents([]);
+        }
+    }, [user]);
 
-    const joinEvent = (event) => {
-        setJoinedEvents((prev) => {
-            if (prev.find(e => e.eventId === event.eventId)) return prev;
-            return [...prev, event];
-        });
+    const joinEvent = async () => {
+        // Refresh the list from the backend to get the correct status
+        await fetchJoinedEvents();
     };
+
     const addEvent = (newEvent) => {
         setEvents(prevEvents => [
             { ...newEvent, eventId: Date.now(), status: 'Pending', isLocal: true },

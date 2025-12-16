@@ -6,14 +6,15 @@ import { useEvents } from '../../context/EventContext';
 import { useAuth } from '../../context/AuthProvider';
 import html2canvas from 'html2canvas';
 import { QRCodeCanvas } from 'qrcode.react';
+import Swal from 'sweetalert2';
 
 const JoinEventForm = (props) => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const eventId = searchParams.get('eventId');
     const { joinEvent } = useEvents();
-    const { user } = useAuth(); 
-    
+    const { user } = useAuth();
+
     const [eventDetails, setEventDetails] = useState(null);
     const [loading, setLoading] = useState(false);
     const [qrString, setQRString] = useState('');
@@ -22,8 +23,9 @@ const JoinEventForm = (props) => {
         if (props.event) {
             setEventDetails(props.event);
         } else if (eventId) {
-            const event = apiService.getEventById(eventId);
-            setEventDetails(event);
+            apiService.getEventById(eventId).then(event => {
+                setEventDetails(event);
+            });
         }
     }, [eventId, props.event]);
 
@@ -44,7 +46,7 @@ const JoinEventForm = (props) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        
+
         if (!user || !user.user_id) {
             alert('Please login to join events');
             navigate('/login');
@@ -53,11 +55,25 @@ const JoinEventForm = (props) => {
 
         setLoading(true);
 
+        const eId = parseInt(eventDetails.eventId);
+        const uId = parseInt(user.user_id);
+
+        if (isNaN(eId) || isNaN(uId)) {
+            setLoading(false);
+            Swal.fire({
+                title: 'Invalid Data',
+                text: `Event ID (${eventDetails.eventId}) or User ID (${user.user_id}) is missing.`,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+            return;
+        }
+
         try {
-            
-            const response = await apiService.joinEvent(eventDetails.eventId, user.user_id);
-            if (response && !response.error) {setQRString(response.qrToken)}
-            
+            console.log("Joining event:", eId, "User:", uId);
+            const response = await apiService.joinEvent(eId, uId);
+            if (response && !response.error) { setQRString(response.qrToken) }
+
             if (joinEvent) {
                 joinEvent(eventDetails);
             }
@@ -65,7 +81,13 @@ const JoinEventForm = (props) => {
             setShowSuccessModal(true);
         } catch (error) {
             console.error("Failed to join event:", error);
-            alert(`Failed to join event: ${error.message}`);
+            const message = error.response?.data?.message || error.message || "Unknown error";
+            Swal.fire({
+                title: 'Join Failed',
+                text: `Failed to join event: ${message}`,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
         } finally {
             setLoading(false);
         }
@@ -74,7 +96,12 @@ const JoinEventForm = (props) => {
     const handleDownload = async () => {
         const element = document.getElementById('ticket-modal-content');
         if (!element) {
-            alert("Error: Ticket element not found!");
+            Swal.fire({
+                title: 'Error',
+                text: "Ticket element not found!",
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
             return;
         }
 
@@ -94,7 +121,12 @@ const JoinEventForm = (props) => {
             link.click();
         } catch (error) {
             console.error("Download failed", error);
-            alert("Download failed! Error: " + error.message);
+            Swal.fire({
+                title: 'Download Failed',
+                text: "Error: " + error.message,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
         }
     };
 
@@ -123,8 +155,8 @@ const JoinEventForm = (props) => {
                 Join Event
             </h2>
 
-            <form 
-                onSubmit={handleSubmit} 
+            <form
+                onSubmit={handleSubmit}
                 className={`bg-white ${isModal ? '' : 'p-8 rounded-2xl border border-gray-200 shadow-sm'} relative`}
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
@@ -212,9 +244,8 @@ const JoinEventForm = (props) => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className={`px-12 py-3 cursor-pointer bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${
-                            loading ? 'opacity-50 cursor-not-allowed' : ''
-                        }`}
+                        className={`px-12 py-3 cursor-pointer bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${loading ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
                     >
                         {loading ? (
                             <span className="flex items-center gap-2">
@@ -228,7 +259,7 @@ const JoinEventForm = (props) => {
                 </div>
             </form>
 
-            {}
+            { }
             {showSuccessModal && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative flex flex-col items-center animate-in fade-in zoom-in duration-300">
@@ -243,7 +274,7 @@ const JoinEventForm = (props) => {
                             <p className="text-sm mb-6 text-center" style={{ color: '#6b7280' }}>
                                 Scan at the entrance
                             </p>
-                            
+
                             <div className="p-4 rounded-xl mb-6" style={{ backgroundColor: '#ffffff', border: '2px dashed #d1d5db' }}>
                                 <QRCodeCanvas
                                     value={qrString}
@@ -251,7 +282,7 @@ const JoinEventForm = (props) => {
                                     level="H"
                                 />
                             </div>
-                            
+
                             <div className="text-center mb-6">
                                 <p className="font-bold text-lg" style={{ color: '#000000' }}>
                                     {eventDetails.eventName}
@@ -261,7 +292,7 @@ const JoinEventForm = (props) => {
                                 </p>
                             </div>
                         </div>
-                        
+
                         <div className="flex flex-col gap-3 w-full">
                             <button
                                 onClick={handleDownload}

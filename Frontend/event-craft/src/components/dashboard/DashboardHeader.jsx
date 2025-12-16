@@ -1,7 +1,7 @@
 import React from 'react';
-import { FaSearch, FaBell, FaUserCircle, FaBars } from 'react-icons/fa';
+import { FaSearch, FaUserCircle, FaBars } from 'react-icons/fa';
 
-const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar  }) => {
+const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar }) => {
   const avatar = (() => {
     if (!user) return null;
     const name = user.full_name || user.email || '';
@@ -41,10 +41,7 @@ const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar  })
 
       {/* Right: notifications + user */}
       <div className="flex items-center gap-4 ml-4">
-        <button className="relative hidden sm:inline-flex cursor-pointer text-gray-500 hover:text-black transition-colors">
-          <FaBell size={18} />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
-        </button>
+
 
         {!user ? (
           <div className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded-lg transition-colors">

@@ -6,7 +6,7 @@ export default function Banner({ onDiscoverEvents }) {
   useEffect(() => {
     const fetchBannerData = async () => {
       try {
-        const response = await fetch('http://localhost:8080/home/banner_events');
+        const response = await fetch('http://localhost:8080/home/banner-events');
         if (!response.ok) throw new Error('Network response was not ok');
         const data = await response.json();
         if (data && data.length > 0) {

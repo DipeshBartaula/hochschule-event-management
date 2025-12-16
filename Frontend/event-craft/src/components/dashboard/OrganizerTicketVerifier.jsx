@@ -3,6 +3,7 @@ import QrScannerReader from "./QrScannerReader";
 import { useAttendance } from "../../context/AttendanceContext";
 import { useNavigate } from "react-router-dom";
 import apiService from "../../services/api";
+import Swal from 'sweetalert2';
 
 const verifyTicketApi = async (code, extra = {}) => {
   let parsedData = {};
@@ -15,7 +16,7 @@ const verifyTicketApi = async (code, extra = {}) => {
 
     return {
       valid: true,
-      attendeeName: response.user?.full_name ,
+      attendeeName: response.user?.full_name,
       eventName: response.event?.title,
       eventId: parsedData.eventId || extra.eventId,
       checkedInAt: response.checkInTime
@@ -58,6 +59,12 @@ const TicketVerifier = () => {
     const merged = { ...res };
     setResult(merged);
     setLoading(false);
+
+    if (merged.valid) {
+      alert(`Valid Ticket!\nAttendee: ${merged.attendeeName}\nEvent: ${merged.eventName}\nTime: ${merged.checkedInAt}`);
+    } else {
+      alert(`Invalid Ticket: ${merged.message || 'This ticket is not valid.'}`);
+    }
 
     if (merged.valid && merged.eventId) {
       addAttendance({
@@ -158,11 +165,10 @@ const TicketVerifier = () => {
 
       {result && (
         <div
-          className={`mt-3 border rounded-lg p-4 text-sm ${
-            result.valid
+          className={`mt-3 border rounded-lg p-4 text-sm ${result.valid
               ? "border-emerald-400 bg-emerald-50"
               : "border-red-400 bg-red-50"
-          }`}
+            }`}
         >
           {result.valid ? (
             <>
