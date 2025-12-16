@@ -73,7 +73,8 @@ export class UsersService {
         },
       },
       include: {
-        Event: { select: { event_id: true, title: true } },
+        Event: { select: { event_id: true, title: true, ChatGroup: true } },
+        // ChatGroup: true,
       },
       orderBy: {
         Event: { event_date: 'desc' },
@@ -84,6 +85,7 @@ export class UsersService {
       eventId: p.Event.event_id,
       eventName: p.Event.title,
       status: 'Confirmed',
+      chatGroupId: p.Event.ChatGroup?.chat_group_id || null,
     }));
   }
 

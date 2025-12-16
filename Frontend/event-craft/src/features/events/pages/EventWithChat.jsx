@@ -58,6 +58,7 @@ export default function EventsWithChat() {
                             {selectedEvent ? (
                                 <EventChatView
                                     user={user}
+                                    event={selectedEvent}
                                     eventId={selectedEvent.id}
                                     eventName={selectedEvent.eventName}
                                     onBack={handleBackToEventList}

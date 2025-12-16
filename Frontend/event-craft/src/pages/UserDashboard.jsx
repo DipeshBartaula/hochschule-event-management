@@ -10,129 +10,133 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
 import { useLocation } from "react-router-dom";
 const UserDashboard = () => {
-    const location = useLocation();
-    const { user } = useAuth();
+  const location = useLocation();
+  const { user } = useAuth();
 
+  const [activeView, setActiveView] = useState(
+    location.state?.activeView || "my-events"
+  );
+  const [activeChatData, setActiveChatData] = useState(
+    location.state?.chatData || null
+  );
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-    const [activeView, setActiveView] = useState(
-        location.state?.activeView || "my-events"
-    );
-    const [activeChatData, setActiveChatData] = useState(
-        location.state?.chatData || null
-    );
-    const [selectedEvent, setSelectedEvent] = useState(null);
-    const [searchTerm, setSearchTerm] = useState("");
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const userMenuItems = getSidebarItems(user);
 
-    const userMenuItems = getSidebarItems(user);
+  useEffect(() => {
+    if (location.state?.activeView) {
+      setActiveView(location.state.activeView);
+    }
+    if (location.state?.chatData) {
+      setActiveChatData(location.state.chatData);
+    }
+  }, [location.state]);
 
+  const handleOpenPrivateChat = (chatData) => {
+    setActiveChatData(chatData);
+    setSelectedEvent(null);
+    setActiveView("private-chat");
+  };
 
-    useEffect(() => {
-        if (location.state?.activeView) {
-            setActiveView(location.state.activeView);
-        }
-        if (location.state?.chatData) {
-            setActiveChatData(location.state.chatData);
-        }
-    }, [location.state]);
+  const handleOpenEventChat = (event) => {
+    setSelectedEvent(event);
+    setActiveChatData(null);
+    setActiveView("event-chat");
+  };
 
-    const handleOpenPrivateChat = (chatData) => {
-        setActiveChatData(chatData);
-        setSelectedEvent(null);
-        setActiveView("private-chat");
-    };
+  const handleBackToMyEvents = () => {
+    setSelectedEvent(null);
+    setActiveView("my-events");
+  };
 
-    const handleOpenEventChat = (event) => {
-        setSelectedEvent(event);
-        setActiveChatData(null);
-        setActiveView("event-chat");
-    };
+  const handleBackToInbox = () => {
+    setActiveChatData(null);
+    setActiveView("inbox");
+  };
 
-    const handleBackToMyEvents = () => {
-        setSelectedEvent(null);
-        setActiveView("my-events");
-    };
+  const renderContent = () => {
+    switch (activeView) {
+      case "my-events":
+        return (
+          <MyEventsList
+            userId={user?.user_id}
+            onOpenEventChat={handleOpenEventChat}
+            searchTerm={searchTerm}
+          />
+        );
 
-    const handleBackToInbox = () => {
-        setActiveChatData(null);
-        setActiveView("inbox");
-    };
+      case "event-chat":
+        return selectedEvent ? (
+          <EventChatView
+            user={user}
+            event={selectedEvent}
+            eventId={selectedEvent.id || selectedEvent.eventId}
+            eventName={selectedEvent.eventName}
+            onBack={handleBackToMyEvents}
+          />
+        ) : (
+          <MyEventsList
+            userId={user?.user_id}
+            onOpenEventChat={handleOpenEventChat}
+            searchTerm={searchTerm}
+          />
+        );
 
-    const renderContent = () => {
-        switch (activeView) {
-            case "my-events":
-                return (
-                    <MyEventsList
-                        userId={user?.user_id}
-                        onOpenEventChat={handleOpenEventChat}
-                        searchTerm={searchTerm}
-                    />
-                );
+      case "inbox":
+        return <InboxView user={user} onOpenChat={handleOpenPrivateChat} />;
 
-            case "event-chat":
-                return selectedEvent ? (
-                    <EventChatView
-                        user={user}
-                        eventId={selectedEvent.id || selectedEvent.eventId}
-                        eventName={selectedEvent.eventName}
-                        onBack={handleBackToMyEvents}
-                    />
-                ) : (
-                    <MyEventsList
-                        userId={user?.user_id}
-                        onOpenEventChat={handleOpenEventChat}
-                        searchTerm={searchTerm}
-                    />
-                );
+      case "private-chat":
+        return activeChatData ? (
+          <ChatView
+            user={user}
+            chatData={activeChatData}
+            onBack={handleBackToInbox}
+          />
+        ) : (
+          <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
+        );
 
-            case "inbox":
-                return <InboxView user={user} onOpenChat={handleOpenPrivateChat} />;
+        return <MyEventsList userId={1} searchTerm={searchTerm} />;
+      case "coffee":
+        return (
+          <div className="flex flex-col items-center justify-center h-full text-gray-500">
+            <FaCoffee size={48} className="mb-4 text-gray-300" />
+            <p className="text-lg">Coffee Buddies coming soon…</p>
+          </div>
+        );
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center h-full text-gray-500">
+            <FaUserFriends size={48} className="mb-4 text-gray-300" />
+            <p className="text-lg">Select an item from the menu</p>
+          </div>
+        );
+    }
+  };
+  return (
+    <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
+      <Sidebar
+        activeView={activeView}
+        setActiveView={setActiveView}
+        menuItems={userMenuItems}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
-            case "private-chat":
-                return activeChatData ? (
-                    <ChatView
-                        user={user}
-                        chatData={activeChatData}
-                        onBack={handleBackToInbox}
-                    />
-                ) : (
-                    <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
-                );
-
-                return <MyEventsList userId={1} searchTerm={searchTerm} />;
-            case "coffee":
-                return (
-                    <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                        <FaCoffee size={48} className="mb-4 text-gray-300" />
-                        <p className="text-lg">Coffee Buddies coming soon…</p>
-                    </div>
-                );
-            default:
-                return (
-                    <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                        <FaUserFriends size={48} className="mb-4 text-gray-300" />
-                        <p className="text-lg">Select an item from the menu</p>
-                    </div>
-                );
-        }
-    };
-    return (
-        <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
-            <Sidebar
-                activeView={activeView}
-                setActiveView={setActiveView}
-                menuItems={userMenuItems}
-                isOpen={isSidebarOpen}
-                onClose={() => setIsSidebarOpen(false)}
-            />
-
-            <main className="flex-1 flex flex-col h-full overflow-hidden">
-                <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
-                <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-5xl mx-auto">{renderContent()}</div>
-                </div>
-            </main>
+      <main className="flex-1 flex flex-col h-full overflow-hidden">
+        <DashboardHeader
+          user={user}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        />
+        <div className="flex-1 overflow-y-auto p-8">
+          <div className="max-w-5xl mx-auto">{renderContent()}</div>
         </div>
-    );
+      </main>
+    </div>
+  );
 };
 export default UserDashboard;

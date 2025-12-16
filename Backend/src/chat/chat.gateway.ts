@@ -46,13 +46,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       console.log(
         `User ${payload.user_id} joined group chat_group_${payload.chat_group_id}`,
       );
-
-      // const getUnreadMessages = await this.chatService.getUnreadMessages(
-      //   payload.user_id,
-      //   payload.chat_group_id,
-      // );
-      // console.log('Sending unread messages to user:', getUnreadMessages);
-      // client.emit('unread_messages', getUnreadMessages);
     } catch (error) {
       console.error('Error joining group:', error);
       client.emit('error', { message: 'Failed to join group' });
@@ -62,25 +55,18 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('send_message')
   async handleSendMessage(client: Socket, dto: SendMessageDto) {
     try {
-      console.log(
-        'Received message from sender:',
-        dto.sender_id,
-        'with content:',
-        dto,
-      );
       const saveMessage = await this.chatService.saveMessage(
         dto.chat_group_id,
         dto.sender_id,
         dto.content,
       );
-      console.log('Saved message:', saveMessage);
       client
         .to(`chat_group_${dto.chat_group_id}`)
         .emit('new_message', saveMessage);
     } catch (error) {
       console.error('Error :', error);
       client.emit('error', { message: 'Failed to send message' });
-    } 
+    }
   }
 
   @SubscribeMessage('load_older_messages')
