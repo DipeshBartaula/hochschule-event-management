@@ -74,7 +74,6 @@ export class UsersService {
       },
       include: {
         Event: { select: { event_id: true, title: true, ChatGroup: true } },
-        // ChatGroup: true,
       },
       orderBy: {
         Event: { event_date: 'desc' },
@@ -84,8 +83,9 @@ export class UsersService {
     return participations.map((p) => ({
       eventId: p.Event.event_id,
       eventName: p.Event.title,
-      status: 'Confirmed',
+      status: p.status,
       chatGroupId: p.Event.ChatGroup?.chat_group_id || null,
+      qr_code: p.qr_check_in_token,
     }));
   }
 

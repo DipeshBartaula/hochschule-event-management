@@ -41,7 +41,6 @@ export const EventProvider = ({ children }) => {
             setIsLoadingJoinedEvents(true);
             try {
                 const joined = await apiService.myEvents();
-                console.log("Fetched joined events:", joined);
                 if (joined && Array.isArray(joined)) {
                     setJoinedEvents(joined);
                 }

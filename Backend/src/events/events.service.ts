@@ -184,7 +184,12 @@ export class EventsService {
     return event;
   }
 
-  async updateEvent(ownerId: number, eventId: number, dto: UpdateEventDto, bannerPath?: string) {
+  async updateEvent(
+    ownerId: number,
+    eventId: number,
+    dto: UpdateEventDto,
+    bannerPath?: string,
+  ) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
     const data: Prisma.EventUpdateInput = {};
@@ -197,7 +202,8 @@ export class EventsService {
     }
 
     if (dto.eventTitle !== undefined) data.title = dto.eventTitle;
-    if (dto.eventDescription !== undefined) data.description = dto.eventDescription;
+    if (dto.eventDescription !== undefined)
+      data.description = dto.eventDescription;
     if (dto.eventCategory !== undefined) {
       // Validate category exists
       const category = await this.prisma.category.findUnique({
@@ -226,14 +232,18 @@ export class EventsService {
       }
     }
     if (dto.eventStartTime !== undefined) {
-      (data as any).event_start_time = EventsService.buildEventTime(dto.eventStartTime);
+      (data as any).event_start_time = EventsService.buildEventTime(
+        dto.eventStartTime,
+      );
       // Set to Pending if not already set by disapproved check
       if (!isDisapproved) {
         data.status = Event_status.Pending;
       }
     }
     if (dto.eventEndTime !== undefined) {
-      (data as any).event_end_time = EventsService.buildEventTime(dto.eventEndTime);
+      (data as any).event_end_time = EventsService.buildEventTime(
+        dto.eventEndTime,
+      );
       // Set to Pending if not already set by disapproved check
       if (!isDisapproved) {
         data.status = Event_status.Pending;
@@ -250,12 +260,16 @@ export class EventsService {
         data.status = Event_status.Pending;
       }
     }
-    if (dto.petsAllowed !== undefined) (data as any).pets_allowed = dto.petsAllowed;
-    if (dto.specialArrangements !== undefined) (data as any).special_arrangements = dto.specialArrangements;
-    if (dto.eventLocation !== undefined) (data as any).location = dto.eventLocation;
-    if (dto.maxParticipants !== undefined) (data as any).max_participants = dto.maxParticipants;
+    if (dto.petsAllowed !== undefined)
+      (data as any).pets_allowed = dto.petsAllowed;
+    if (dto.specialArrangements !== undefined)
+      (data as any).special_arrangements = dto.specialArrangements;
+    if (dto.eventLocation !== undefined)
+      (data as any).location = dto.eventLocation;
+    if (dto.maxParticipants !== undefined)
+      (data as any).max_participants = dto.maxParticipants;
     if (dto.price !== undefined) (data as any).price = dto.price;
-    
+
     // Legacy fields for backward compatibility
     if (dto.latitude !== undefined) {
       (data as any).latitude = dto.latitude;
@@ -510,24 +524,38 @@ export class EventsService {
         },
       });
 
-      return {qrToken};
+      return { qrToken };
     });
   }
 
-  isValidTime(event_date: Date ,event_time : Date ): Boolean {
+  isValidTime(
+    event_date: Date,
+    event_start_time: Date,
+    event_end_time: Date,
+  ): Boolean {
     const eventDate = new Date(event_date);
-    const eventTime = new Date(event_time);
+    const eventStartTime = new Date(event_start_time);
+    const eventEndTime = new Date(event_end_time);
 
-    const eventDateTime = new Date(eventDate);
-    eventDateTime.setUTCHours(eventTime.getUTCHours());
-    eventDateTime.setUTCMinutes(eventTime.getUTCMinutes());
-    eventDateTime.setUTCSeconds(eventTime.getUTCSeconds());
+    const eventStartDateTime = new Date(eventDate);
+    eventStartDateTime.setUTCHours(eventStartTime.getUTCHours());
+    eventStartDateTime.setUTCMinutes(eventStartTime.getUTCMinutes());
+    eventStartDateTime.setUTCSeconds(eventStartTime.getUTCSeconds());
+
+    const eventEndDateTime = new Date(eventDate);
+    eventEndDateTime.setUTCHours(eventEndTime.getUTCHours());
+    eventEndDateTime.setUTCMinutes(eventEndTime.getUTCMinutes());
+    eventEndDateTime.setUTCSeconds(eventEndTime.getUTCSeconds());
 
     const now = new Date();
     const fourHoursMs = 4 * 60 * 60 * 1000;
-    const windowStart = new Date(eventDateTime.getTime() - fourHoursMs);
-    const windowEnd = new Date(eventDateTime.getTime() + fourHoursMs);
+    const windowStart = new Date(eventStartDateTime.getTime() - fourHoursMs);
+    const windowEnd = new Date(eventEndDateTime.getTime() + fourHoursMs);
 
+
+    console.log('Now:', now);
+    console.log('Window Start:', windowStart);
+    console.log('Window End:', windowEnd);
     return now >= windowStart && now <= windowEnd;
   }
 
@@ -546,6 +574,7 @@ export class EventsService {
             title: true,
             event_date: true,
             event_start_time: true,
+            event_end_time: true,
             status: true,
           },
         },
@@ -567,8 +596,16 @@ export class EventsService {
       throw new NotFoundException('Invalid QR Token');
     }
 
-    if(this.isValidTime(participation.Event.event_date, participation.Event.event_start_time) === false){
-      throw new BadRequestException('Check-in is only allowed within 4 hours before or after the event time');
+    if (
+      this.isValidTime(
+        participation.Event.event_date,
+        participation.Event.event_start_time,
+        participation.Event.event_end_time,
+      ) === false
+    ) {
+      throw new BadRequestException(
+        'Ticket is valid only 4 hours before the event starts and until 4 hours after it ends',
+      );
     }
 
     await this.prisma.participation.update({
@@ -590,7 +627,7 @@ export class EventsService {
       where: { event_id: eventId },
       include: {
         User: {
-          select: { 
+          select: {
             full_name: true,
             user_id: true,
           },
@@ -617,16 +654,19 @@ export class EventsService {
     }
 
     // Calculate average rating
-    const ratings = event.Review.map(r => r.rating);
-    const averageRating = ratings.length > 0
-      ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
-      : 0;
+    const ratings = event.Review.map((r) => r.rating);
+    const averageRating =
+      ratings.length > 0
+        ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+        : 0;
 
     return {
       eventId: event.event_id,
       eventTitle: event.title,
       eventDescription: event.description,
-      picture: event.event_banner ? `/event-banner/${event.event_banner.replace('event-banner/', '')}` : '',
+      picture: event.event_banner
+        ? `/event-banner/${event.event_banner.replace('event-banner/', '')}`
+        : '',
       eventCategory: event.Category.name,
       categoryId: event.Category.category_id,
       eventOrganizerName: event.User.full_name,
@@ -641,7 +681,7 @@ export class EventsService {
       price: event.price ? Number(event.price) : null,
       registeredCount: event.EventSummary?.total_registered || 0,
       coordinates: [event.latitude, event.longitude],
-      activities: event.EventActivity.map(activity => ({
+      activities: event.EventActivity.map((activity) => ({
         activityId: activity.activity_id,
         title: activity.title,
         startTime: activity.start_time,
@@ -677,11 +717,19 @@ export class EventsService {
     }
 
     if (EventsService.compareTime(startTime, endTime) >= 0) {
-      throw new BadRequestException('Activity start time must be before end time');
+      throw new BadRequestException(
+        'Activity start time must be before end time',
+      );
     }
 
-    const eventStartCompare = EventsService.compareTime((event as any).event_start_time, startTime);
-    const eventEndCompare = EventsService.compareTime(endTime, (event as any).event_end_time);
+    const eventStartCompare = EventsService.compareTime(
+      (event as any).event_start_time,
+      startTime,
+    );
+    const eventEndCompare = EventsService.compareTime(
+      endTime,
+      (event as any).event_end_time,
+    );
 
     if (eventStartCompare > 0) {
       throw new BadRequestException(
@@ -698,7 +746,9 @@ export class EventsService {
     const existingActivities = await this.prisma.eventActivity.findMany({
       where: {
         event_id: eventId,
-        ...(excludeActivityId ? { activity_id: { not: excludeActivityId } } : {}),
+        ...(excludeActivityId
+          ? { activity_id: { not: excludeActivityId } }
+          : {}),
       },
       orderBy: { start_time: 'asc' },
     });
@@ -709,23 +759,28 @@ export class EventsService {
       // 2. New end is between existing start and end (exclusive of start)
       // 3. New activity completely contains existing activity
       // 4. Existing activity completely contains new activity
-      const newStartInExisting = 
+      const newStartInExisting =
         EventsService.compareTime(existing.start_time, startTime) <= 0 &&
         EventsService.compareTime(startTime, existing.end_time) < 0;
-      
-      const newEndInExisting = 
+
+      const newEndInExisting =
         EventsService.compareTime(existing.start_time, endTime) < 0 &&
         EventsService.compareTime(endTime, existing.end_time) <= 0;
-      
-      const newContainsExisting = 
+
+      const newContainsExisting =
         EventsService.compareTime(startTime, existing.start_time) <= 0 &&
         EventsService.compareTime(existing.end_time, endTime) <= 0;
-      
-      const existingContainsNew = 
+
+      const existingContainsNew =
         EventsService.compareTime(existing.start_time, startTime) <= 0 &&
         EventsService.compareTime(endTime, existing.end_time) <= 0;
 
-      if (newStartInExisting || newEndInExisting || newContainsExisting || existingContainsNew) {
+      if (
+        newStartInExisting ||
+        newEndInExisting ||
+        newContainsExisting ||
+        existingContainsNew
+      ) {
         throw new BadRequestException(
           `Activity time (${EventsService.formatTime(startTime)} - ${EventsService.formatTime(endTime)}) overlaps with existing activity "${existing.title}" (${EventsService.formatTime(existing.start_time)} - ${EventsService.formatTime(existing.end_time)})`,
         );
@@ -736,10 +791,16 @@ export class EventsService {
     let insertAfter = -1;
     for (let i = 0; i < existingActivities.length; i++) {
       const existing = existingActivities[i];
-      const compareStart = EventsService.compareTime(startTime, existing.start_time);
-      
+      const compareStart = EventsService.compareTime(
+        startTime,
+        existing.start_time,
+      );
+
       if (compareStart < 0) {
-        const newEndBeforeExisting = EventsService.compareTime(endTime, existing.start_time);
+        const newEndBeforeExisting = EventsService.compareTime(
+          endTime,
+          existing.start_time,
+        );
         if (newEndBeforeExisting > 0) {
           throw new BadRequestException(
             `Activity end time (${EventsService.formatTime(endTime)}) must be before the next activity "${existing.title}" starts (${EventsService.formatTime(existing.start_time)})`,
@@ -747,7 +808,10 @@ export class EventsService {
         }
         break;
       } else {
-        const newStartAfterExisting = EventsService.compareTime(existing.end_time, startTime);
+        const newStartAfterExisting = EventsService.compareTime(
+          existing.end_time,
+          startTime,
+        );
         if (newStartAfterExisting > 0) {
           throw new BadRequestException(
             `Activity start time (${EventsService.formatTime(startTime)}) must be after the previous activity "${existing.title}" ends (${EventsService.formatTime(existing.end_time)})`,
@@ -787,7 +851,9 @@ export class EventsService {
     }
 
     if (event.owner_id !== ownerId) {
-      throw new ForbiddenException('You can only manage activities for your own events');
+      throw new ForbiddenException(
+        'You can only manage activities for your own events',
+      );
     }
 
     const startTime = EventsService.buildEventTime(dto.startTime);
@@ -823,11 +889,15 @@ export class EventsService {
     }
 
     if (activity.event_id !== eventId) {
-      throw new BadRequestException('Activity does not belong to the specified event');
+      throw new BadRequestException(
+        'Activity does not belong to the specified event',
+      );
     }
 
     if (activity.Event.owner_id !== ownerId) {
-      throw new ForbiddenException('You can only manage activities for your own events');
+      throw new ForbiddenException(
+        'You can only manage activities for your own events',
+      );
     }
 
     const newStartTime = dto.startTime
@@ -879,11 +949,15 @@ export class EventsService {
     }
 
     if (activity.event_id !== eventId) {
-      throw new BadRequestException('Activity does not belong to the specified event');
+      throw new BadRequestException(
+        'Activity does not belong to the specified event',
+      );
     }
 
     if (activity.Event.owner_id !== ownerId) {
-      throw new ForbiddenException('You can only manage activities for your own events');
+      throw new ForbiddenException(
+        'You can only manage activities for your own events',
+      );
     }
 
     await this.prisma.eventActivity.delete({

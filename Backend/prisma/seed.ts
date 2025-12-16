@@ -530,7 +530,7 @@ async function main() {
       user_id: participant.user_id,
       event_id: techEvent.event_id,
       status: 'Registered',
-      qr_check_in_token: 'unique-token-123',
+      qr_check_in_token: 'QR-CODE-1',
     },
   });
   await prisma.chatGroupMember.create({
@@ -545,7 +545,7 @@ async function main() {
       user_id: participant2.user_id,
       event_id: techEvent.event_id,
       status: 'Attended',
-      qr_check_in_token: 'unique-token-789',
+      qr_check_in_token: 'QR-CODE-2',
     },
   });
   await prisma.chatGroupMember.create({
@@ -561,7 +561,7 @@ async function main() {
       user_id: participant.user_id,
       event_id: businessMeetup.event_id,
       status: 'Registered',
-      qr_check_in_token: 'unique-token-456',
+      qr_check_in_token: 'QR-CODE-3',
     },
   });
   await prisma.chatGroupMember.create({
@@ -577,7 +577,7 @@ async function main() {
       user_id: participant2.user_id,
       event_id: techWorkshop.event_id,
       status: 'Registered',
-      qr_check_in_token: 'unique-token-101',
+      qr_check_in_token: 'QR-CODE-4',
     },
   });
   await prisma.chatGroupMember.create({
@@ -593,7 +593,7 @@ async function main() {
       user_id: participant3.user_id,
       event_id: artExhibition.event_id,
       status: 'Registered',
-      qr_check_in_token: 'unique-token-202',
+      qr_check_in_token: 'QR-CODE-5',
     },
   });
   await prisma.chatGroupMember.create({
@@ -609,7 +609,7 @@ async function main() {
       user_id: participant3.user_id,
       event_id: sportsTournament.event_id,
       status: 'Registered',
-      qr_check_in_token: 'unique-token-303',
+      qr_check_in_token: 'QR-CODE-6',
     },
   });
   await prisma.chatGroupMember.create({
