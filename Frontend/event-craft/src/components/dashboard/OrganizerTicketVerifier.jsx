@@ -79,36 +79,76 @@ const TicketVerifier = () => {
   };
 
   return (
-    <div
-      className="
-        relative mx-auto 
-        w-[430px] h-[100px]
-        max-w-full 
-        sm:h-[20vw]
-      "
-    >
-      <video
-        ref={videoEl}
-        className="w-full h-full object-cover rounded-xl shadow-sm"
-      />
+    <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+      <h2 className="text-xl font-semibold mb-4">Verify Ticket</h2>
+      <p className="text-sm text-gray-600 mb-4">
+        Choose how you want to verify the attendee&apos;s ticket.
+      </p>
 
-      <div
-        ref={qrBoxEl}
-        className="absolute inset-0 flex items-center justify-center pointer-events-none"
-      >
-        {!videoEl.current && (
-          <div
-            className="
-              px-3 py-2 
-              border-2 border-dashed border-emerald-500 
-              text-emerald-500 text-xs 
-              bg-white/60 
-              rounded-md
-            "
+      {!mode && (
+        <div className="flex gap-4 mb-4">
+          <button
+            onClick={() => setMode("scan")}
+            className="flex-1 px-4 py-2 cursor-pointer rounded-lg border border-emerald-600 text-emerald-600 text-sm font-medium hover:bg-emerald-50"
           >
-            Align QR code in the box
+            Scan QR with camera
+          </button>
+          <button
+            onClick={() => setMode("manual")}
+            className="flex-1 px-4 py-2 cursor-pointer rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+          >
+            Enter ticket code
+          </button>
+        </div>
+      )}
+
+      {mode === "scan" && (
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-sm font-medium text-gray-800">Scan QR</h3>
+            <button
+              onClick={() => setMode(null)}
+              className="text-xs cursor-pointer text-gray-500 hover:text-gray-700"
+            >
+              Change option
+            </button>
           </div>
-        )}
+          <QrScannerReader onResult={handleScan} />
+        </div>
+      )}
+
+      {mode === "manual" && (
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-sm font-medium text-gray-800">Enter code</h3>
+            <button
+              onClick={() => setMode(null)}
+              className="text-xs cursor-pointer text-gray-500 hover:text-gray-700"
+            >
+              Change option
+            </button>
+          </div>
+          <form onSubmit={handleManualSubmit} className="flex gap-3">
+            <input
+              type="text"
+              value={manualCode}
+              onChange={(e) => setManualCode(e.target.value)}
+              placeholder="Enter ticket code"
+              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            />
+            <button
+              type="submit"
+              disabled={loading || !manualCode.trim()}
+              className="px-4 py-2 cursor-pointer rounded-lg bg-emerald-600 text-white text-sm font-medium disabled:opacity-60"
+            >
+              Verify
+            </button>
+          </form>
+        </div>
+      )}
+
+      <div className="mt-2 text-xs text-gray-500">
+        Last checked code: {lastCode || "—"}
       </div>
 
       {loading && (
@@ -161,4 +201,4 @@ const TicketVerifier = () => {
   );
 };
 
-export default QrScannerReader;
+export default TicketVerifier;
