@@ -1,24 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const { events, joinedEvents } = useEvents();
-  const [filter, setFilter] = React.useState("Upcoming");
+  const [filter, setFilter] = React.useState("All");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
-  const pastEvents = [
-    {
-      id: 999,
-      eventId: 999,
-      eventName: "Past Photography Workshop",
-      organizerName: "Mr. Camera",
-      location: "City Art Center",
-      eventDate: "2023-09-15",
-      eventThumbnail:
-        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      status: "Completed",
-    },
-  ];
 
   const filteredBySearch = (list) => {
     if (!searchTerm) return list || [];
@@ -41,27 +29,32 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   });
   
 
-  const displayedEvents =
-    filter === "Upcoming" ? filteredBySearch(joinedWithDetails) : filteredBySearch(pastEvents);
+  const displayedEvents = useMemo(() => {
+    let list = joinedWithDetails;
+    if (filter && filter !== "All" && filter !== "all") {
+      list = list.filter(e => (e.status || "").toLowerCase() === filter.toLowerCase());
+    }
+    return filteredBySearch(list);
+  }, [joinedWithDetails, filter, searchTerm]);
+
   const getStatusColor = (status) => {
     switch (status) {
-      case "Confirmed":
+      case "Registered":
         return "bg-green-100 text-green-800";
-      case "Waitlist":
-        return "bg-yellow-100 text-yellow-800";
-      case "Cancelled":
-        return "bg-red-100 text-red-800";
-      case "Completed":
-        return "bg-gray-100 text-gray-800";
-      default:
+      case "Attended":
         return "bg-blue-100 text-blue-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
+
   const handleOpenChat = (event) => {
     if (onOpenEventChat) {
       onOpenEventChat(event);
     }
   };
+  const navigate = useNavigate();
+
   return (
     <>
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
@@ -73,8 +66,9 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
               onChange={(e) => setFilter(e.target.value)}
               className="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
             >
-              <option value="Upcoming">Upcoming</option>
-              <option value="Past">Past</option>
+              <option value="All">All</option>
+              <option value="Registered">Registered</option>
+              <option value="Attended">Attended</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
               <svg
@@ -96,7 +90,8 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
             displayedEvents.map((event) => (
               <div
                 key={event.id || event.eventId}
-                className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow"
+                className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+                onClick={() => navigate(`/event/${event.eventId}`)}
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
@@ -126,15 +121,23 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
                   </div>
                 </div>
 
-                <button
-                  className="px-6 py-2 cursor-pointer border border-emerald-600 text-emerald-600 font-medium rounded-lg hover:bg-emerald-50 transition-colors whitespace-nowrap mr-2"
-                  onClick={() => setSelectedTicketEvent(event)}
-                >
-                  View Ticket
-                </button>
+                {event.status === "Registered" && (
+                  <button
+                    className="px-6 py-2 cursor-pointer border border-emerald-600 text-emerald-600 font-medium rounded-lg hover:bg-emerald-50 transition-colors whitespace-nowrap mr-2"
+                    onClick={e => {
+                      e.stopPropagation();
+                      setSelectedTicketEvent(event);
+                    }}
+                  >
+                    View Ticket
+                  </button>
+                )}
                 <button
                   className="px-6 py-2 cursor-pointer border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
-                  onClick={() => handleOpenChat(event)}
+                  onClick={e => {
+                    e.stopPropagation();
+                    handleOpenChat(event);
+                  }}
                 >
                   Click here for group chat
                 </button>
@@ -145,11 +148,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
       </div>
       {
         selectedTicketEvent && (
-          <TicketModal
-            event={selectedTicketEvent}
-            onClose={() => setSelectedTicketEvent(null)}
-            user={{ full_name: "Valued Attendee" }}
-          />
+          <TicketModal qrString={selectedTicketEvent?.qr_code} eventDetails={selectedTicketEvent} onClose={() => setSelectedTicketEvent(null)} />
         )
       }
     </>
