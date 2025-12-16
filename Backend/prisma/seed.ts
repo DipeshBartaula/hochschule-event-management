@@ -29,11 +29,11 @@ async function main() {
 
   // 2. Create Categories
   const categoriesData = [
-    { name: 'Technology' },
-    { name: 'Music' },
-    { name: 'Business' },
-    { name: 'Art' },
-    { name: 'Sports' },
+    { name: 'Technology', default: true },
+    { name: 'Music',  default: true},
+    { name: 'Business',  default: true },
+    { name: 'Art' ,  default: true},
+    { name: 'Sports' ,  default: true},
   ];
   
   await prisma.category.createMany({ data: categoriesData });

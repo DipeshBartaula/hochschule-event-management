@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { FaPlusCircle, FaArrowRight, FaSpinner, FaUpload } from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
+import { fetchCategories } from '../../lib/api';
 import Swal from 'sweetalert2';
+import { s } from 'framer-motion/client';
 
 const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const defaultData = {
@@ -47,6 +49,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const [isArrangementOpen, setIsArrangementOpen] = useState(false);
     const [customArrangement, setCustomArrangement] = useState('');
     const [allArrangementOptions, setAllArrangementOptions] = useState(ARRANGEMENT_OPTIONS);
+    const [categories , setCategories] = useState([]);
 
     const [formData, setFormData] = useState({
         ...defaultData,
@@ -67,6 +70,15 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
             setFormData(defaultData);
             setSelectedArrangements([]);
         }
+        const loadCategories = async () => {
+            try {
+                const categories = await fetchCategories();
+                setCategories(categories);
+            } catch (error) {
+                console.error('Failed to fetch categories:', error);
+            }
+        };
+        loadCategories();
     }, [initialData]);
 
     const [bannerPreview, setBannerPreview] = useState(null);
@@ -243,9 +255,9 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                         onChange={handleChange}
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
                                     >
-                                        {CATEGORY_OPTIONS.map(option => (
-                                            <option key={option.id} value={option.id}>
-                                                {option.label}
+                                            {categories.map(option => (
+                                            <option key={option.category_id} value={option.category_id}>
+                                                {option.name}
                                             </option>
                                         ))}
                                     </select>
@@ -405,7 +417,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                 </button>
 
                                 {isArrangementOpen && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-hidden p-2">
+                                    <div className="absolute w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-hidden p-2">
                                         <div className="max-h-48 overflow-y-auto">
                                             {allArrangementOptions.map((option) => (
                                                 <label key={option} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
@@ -413,21 +425,21 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                                         type="checkbox"
                                                         checked={selectedArrangements.includes(option)}
                                                         onChange={() => toggleArrangement(option)}
-                                                        className="w-5 h-5 rounded border-gray-300 text-black focus:ring-black"
+                                                        className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black"
                                                     />
-                                                    <span className="text-sm text-gray-700">{option}</span>
+                                                    <span className="text-xs text-gray-700">{option}</span>
                                                 </label>
                                             ))}
                                         </div>
                                         <div className="border-t border-gray-200 mt-2 pt-2">
-                                            <div className="flex gap-2">
+                                            <div className="flex gap-1">
                                                 <input
                                                     type="text"
                                                     value={customArrangement}
                                                     onChange={(e) => setCustomArrangement(e.target.value)}
                                                     onKeyDown={handleCustomInputKeyDown}
                                                     placeholder="Add custom arrangement..."
-                                                    className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-black focus:ring-1 focus:ring-black outline-none"
+                                                    className="flex-1 px-2 py-2 text-xs border border-gray-300 rounded-lg focus:border-black focus:ring-1 focus:ring-black outline-none"
                                                 />
                                                 <button
                                                     type="button"
@@ -467,7 +479,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                             )}
                             <button
                                 type="submit"
-                                className="flex-1 cursor-pointer py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg"
+                                className="flex-1 text-sm cursor-pointer py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg"
                             >
                                 {initialData ? 'Update Event' : 'Submit for Approval'}
                             </button>
