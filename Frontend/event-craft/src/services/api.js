@@ -85,7 +85,7 @@ const apiService = {
     async searchEvents(query) {
         try {
             const response = await api.get('/events/search', { params: { title: query } });
-            const rawEvents = response.data.data || [];
+            const rawEvents = response.data?.events || [];
             return this.normalizeEvents(rawEvents);
         } catch (error) {
             console.error('Error searching events:', error);

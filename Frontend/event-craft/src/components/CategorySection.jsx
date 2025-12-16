@@ -1,25 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { FaFutbol, FaPalette, FaBriefcase, FaUsers, FaTools, FaStore, FaCalendarAlt, FaMapMarkerAlt, FaSearch } from 'react-icons/fa';
-import api from '../lib/api';
-const fallbackCategories = [
-    { name: 'Sports', icon: <FaFutbol />, id: 'sports' },
-    { name: 'Arts', icon: <FaPalette />, id: 'arts' },
-    { name: 'Business', icon: <FaBriefcase />, id: 'business' },
-    { name: 'Social', icon: <FaUsers />, id: 'social' },
-    { name: 'Workshops', icon: <FaTools />, id: 'workshops' },
-    { name: 'Fairs', icon: <FaStore />, id: 'fairs' },
-];
+import { FaFutbol, FaPalette, FaBriefcase, FaChevronDown , FaLaptopCode, FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaMusic , FaThLarge   } from 'react-icons/fa';
+import {fetchCategories} from '../lib/api';
+
 const iconMapping = {
     'Sports': <FaFutbol />,
-    'Arts': <FaPalette />,
     'Art': <FaPalette />,
+    'Technology': <FaLaptopCode />,
     'Business': <FaBriefcase />,
-    'Social': <FaUsers />,
-    'Workshops': <FaTools />,
-    'Fairs': <FaStore />,
-    'Music': <FaUsers />,
-    
+    'Music': <FaMusic />,
+    'Default': <FaThLarge  />
 };
+
 const CategorySection = ({
     activeFilter,
     setActiveFilter,
@@ -28,40 +19,45 @@ const CategorySection = ({
     advancedFilters,
     setAdvancedFilters
 }) => {
-    const locations = ['City Stadium', 'Convention Center', 'Central Park', 'Tech Hub', 'Grand Hotel'];
-    const [categories, setCategories] = useState([]);
+
+
+    const [defaultCategories, setDefaultCategories] = useState([]);
+    const [nonDefaultCategories, setNonDefaultCategories] = useState([]);
     useEffect(() => {
-        const fetchCategories = async () => {
+        const getCategories = async () => {
             try {
-                const response = await api.get("home/categories");
-                if (!response.ok) throw new Error('Failed to fetch categories');
-                const data = await response.json();
-                if (data && data.length > 0) {
-                    const mappedCategories = data.map(cat => ({
-                        id: cat.categoryId,
-                        name: cat.categoryName,
-                        icon: iconMapping[cat.categoryName] || <FaUsers />
-                    }));
-                    setCategories(mappedCategories);
-                } else {
-                    setCategories(fallbackCategories);
+                const data = await fetchCategories();
+                if (Array.isArray(data) && data.length > 0) {
+                    setDefaultCategories(
+                        data
+                            .filter(cat => cat.default)
+                            .map(cat => ({
+                                ...cat,
+                                icon: iconMapping[cat.name] || iconMapping['Default'],
+                            }))
+                    );
+                    setNonDefaultCategories(
+                        data.filter(cat => !cat.default).map(cat => ({
+                                ...cat
+                            }))
+                    );
                 }
-            } catch (error) {
-                console.log("Using fallback categories (backend offline):", error);
-                setCategories(fallbackCategories);
+            } catch (err) {
+                setDefaultCategories([]);
+                setNonDefaultCategories([]);
             }
         };
-        fetchCategories();
+        getCategories();
     }, []);
-    const displayCategories = categories.length > 0 ? categories : fallbackCategories;
+
     return (
         <section className="py-12 px-4">
             <div className="max-w-6xl mx-auto">
                 <h2 className="text-3xl font-bold text-center mb-10">Explore Categories</h2>
                 <div className="flex flex-wrap justify-center gap-8 md:gap-12 mb-16">
-                    {displayCategories.map((cat) => (
+                    {defaultCategories.map((cat) => (
                         <div
-                            key={cat.id}
+                            key={cat.category_id}
                             onClick={() => setActiveFilter && setActiveFilter(cat.name)}
                             className="flex flex-col items-center gap-4 group cursor-pointer"
                         >
@@ -80,6 +76,8 @@ const CategorySection = ({
                 </div>
                 <div className="max-w-5xl mx-auto">
                     <div className="bg-white rounded-[32px] shadow-xl border border-gray-100 p-4 flex flex-col lg:flex-row items-center gap-4 lg:gap-0 lg:divide-x divide-gray-100">
+                        
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaCalendarAlt size={18} />
@@ -122,10 +120,11 @@ const CategorySection = ({
                         </div>
 
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
-                            <div className="flex flex-col flex-1">
-                                <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
+                        <div className="flex flex-col flex-1 relative">
+                            <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
+                            <div className="relative">
                                 <select
-                                    className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none"
+                                    className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none pr-8"
                                     value={advancedFilters?.eventType || 'All'}
                                     onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, eventType: e.target.value }))}
                                 >
@@ -133,8 +132,32 @@ const CategorySection = ({
                                     <option value="In-Person">In-Person</option>
                                     <option value="Online">Online</option>
                                 </select>
+                                <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
                             </div>
                         </div>
+                        </div>
+
+                        {nonDefaultCategories.length > 0 && (
+                            <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
+                                <div className="flex flex-col flex-1 relative">
+                                    <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Other Categories</label>
+                                    
+                                    <div className="relative">
+                                        <select
+                                            className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none pr-8"
+                                            value={activeFilter && nonDefaultCategories.some(cat => cat.name === activeFilter) ? activeFilter : ''}
+                                            onChange={e => setActiveFilter && setActiveFilter(e.target.value)}
+                                        >
+                                            <option value="">Select Category</option>
+                                            {nonDefaultCategories.map(cat => (
+                                                <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                            ))}
+                                        </select>
+                                        <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
