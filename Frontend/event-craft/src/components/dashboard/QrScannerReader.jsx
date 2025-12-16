@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import QrScanner from "qr-scanner";
-import Swal from 'sweetalert2';
 
 const QrScannerReader = ({ onResult }) => {
   const scanner = useRef(null);
@@ -46,12 +45,9 @@ const QrScannerReader = ({ onResult }) => {
 
   useEffect(() => {
     if (!qrOn) {
-      Swal.fire({
-        title: 'Camera Access Blocked',
-        text: "Camera is blocked or not accessible. Please allow camera in your browser permissions and reload.",
-        icon: 'warning',
-        confirmButtonColor: '#000000'
-      });
+      alert(
+        "Camera is blocked or not accessible. Please allow camera in your browser permissions and reload."
+      );
     }
   }, [qrOn]);
 
