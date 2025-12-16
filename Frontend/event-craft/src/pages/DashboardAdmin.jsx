@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges, testAdminAPI } from "../lib/api";
 import { getSidebarItems } from "../config/sidebarConfig";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function DashboardAdmin() {
   const { user } = useAuth();
@@ -142,7 +143,9 @@ export default function DashboardAdmin() {
             <h1 className="text-2xl font-semibold mb-8">Admin Dashboard</h1>
 
             {loading && (
-              <div className="text-gray-500 text-center py-8">Loading dashboard...</div>
+              <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="admin dashboard" />
+            </div>
             )}
 
             {!loading && (

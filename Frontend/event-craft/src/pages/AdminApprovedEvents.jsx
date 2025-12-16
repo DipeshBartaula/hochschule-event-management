@@ -4,11 +4,12 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle,FaCog, FaUsers } from "react-icons/fa";
 import * as api from "../lib/api";
 
 import { MOCK_EVENTS } from "../data/mockEvents";
 import { getSidebarItems } from "../config/sidebarConfig";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminApprovedEvents() {
   const { user } = useAuth();
@@ -77,6 +78,7 @@ export default function AdminApprovedEvents() {
                   { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
                   { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
                   { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+                  { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
                 ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -88,7 +90,9 @@ export default function AdminApprovedEvents() {
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Approved Events</h1>
 
-            {loading && <div className="text-gray-500">Loading events…</div>}
+            {loading && <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your approved events" />
+            </div>}
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No approved events found.</div>
             )}

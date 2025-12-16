@@ -1,5 +1,4 @@
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
-import { EventMedia_media_type } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 
 @Injectable()
@@ -12,21 +11,16 @@ export class HomeService {
                 where: { status: 'Approved' },
                 take: 5,
                 orderBy: { created_at: 'desc' },
-                include: {
-                    EventMedia: {
-                        where: { media_type: { in: ['Image', 'Poster'] } },
-                        take: 1,
-                    }
-                }
             })
 
             return events.map(e => ({
                 eventId: e.event_id,
                 eventName: e.title,
-                eventThumbnail: e.EventMedia[0]?.file_path ?? null,
+                eventThumbnail: e.event_banner ? `/event-banner/${e.event_banner.replace('event-banner/', '')}` : null,
                 shortDescription: e.description?.substring(0, 120) ?? '',
                 eventDate: e.event_date,
-                eventTime: e.event_time,
+                eventStartTime: e.event_start_time,
+                eventEndTime: e.event_end_time,
             }));
         } catch (error) {
             throw new InternalServerErrorException("Failed to load banner events");
@@ -62,10 +56,6 @@ export class HomeService {
                 orderBy: { event_date: 'asc' },
                 include: {
                     User: true,
-                    EventMedia: {
-                        where: { media_type: { in: ['Image', 'Poster'] } },
-                        take: 1,
-                    }
                 },
                 take: 20,
             })
@@ -73,9 +63,10 @@ export class HomeService {
             return events.map(e => ({
                 eventId: e.event_id,
                 eventName: e.title,
-                eventThumbnail: e.EventMedia[0]?.file_path ?? null,
+                eventThumbnail: e.event_banner ? `/event-banner/${e.event_banner.replace('event-banner/', '')}` : null,
                 eventDate: e.event_date,
-                eventTime: e.event_time,
+                eventStartTime: e.event_start_time,
+                eventEndTime: e.event_end_time,
                 latitude: e.latitude,
                 longitude: e.longitude,
                 organizerName: e.User.full_name,

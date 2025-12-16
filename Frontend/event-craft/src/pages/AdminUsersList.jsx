@@ -14,9 +14,11 @@ import {
   FaUserTimes,
   FaChevronLeft,
   FaChevronRight,
-  FaSearch
+  FaSearch,
+  FaCog
 } from "react-icons/fa";
 import { fetchUsers, toggleUserStatus } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminUsersList() {
   const { user } = useAuth();
@@ -118,6 +120,7 @@ export default function AdminUsersList() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -216,7 +219,9 @@ export default function AdminUsersList() {
             </div>
 
             {loading && (
-              <div className="text-gray-500 text-center py-8">Loading users...</div>
+              <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="users list" />
+            </div>
             )}
 
             {!loading && users.length === 0 && (

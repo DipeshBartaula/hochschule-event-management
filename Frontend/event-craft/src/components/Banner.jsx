@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import BannerImage from '../assets/banner.jpg'
+import api from '../lib/api'
 export default function Banner({ onDiscoverEvents }) {
   const [bannerEvent, setBannerEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchBannerData = async () => {
       try {
-        const response = await fetch('http://localhost:8080/home/banner-events');
+        const response = await api.get("/home/banner_events"); //await fetch('http://localhost:8080/home/banner_events');
         if (!response.ok) throw new Error('Network response was not ok');
         const data = await response.json();
         if (data && data.length > 0) {

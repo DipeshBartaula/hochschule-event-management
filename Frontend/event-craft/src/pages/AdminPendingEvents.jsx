@@ -5,7 +5,8 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { fetchPendingEvents } from "../lib/api";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminPendingEvents() {
   const { user } = useAuth();
@@ -49,6 +50,7 @@ export default function AdminPendingEvents() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -60,7 +62,9 @@ export default function AdminPendingEvents() {
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Pending Events for Approval</h1>
 
-            {loading && <div className="text-gray-500">Loading events…</div>}
+            {loading && <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your events pending for approval" />
+            </div>}
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No pending events found.</div>
             )}

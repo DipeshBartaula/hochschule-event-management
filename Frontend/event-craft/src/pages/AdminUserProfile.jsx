@@ -18,9 +18,11 @@ import {
   FaCalendarAlt,
   FaUserTag,
   FaChartBar,
-  FaTicketAlt
+  FaTicketAlt,
+  FaCog
 } from "react-icons/fa";
 import { fetchUserProfile, toggleUserStatus } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminUserProfile() {
   const { user } = useAuth();
@@ -94,13 +96,16 @@ export default function AdminUserProfile() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
           <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
           <div className="flex-1 flex items-center justify-center">
-            <div className="text-gray-500">Loading user profile...</div>
+            <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="user profile" />
+            </div>
           </div>
         </main>
       </div>
@@ -116,6 +121,7 @@ export default function AdminUserProfile() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}/>
@@ -137,6 +143,7 @@ export default function AdminUserProfile() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}/>

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaComments, FaUser, FaUsers } from 'react-icons/fa';
 import chatService from '../api/chatService';
+import Spinner from '../../../components/dashboard/Spinner';
 
 const InboxView = ({ user, onOpenChat }) => {
     const [conversations, setConversations] = useState([]);
@@ -100,7 +101,7 @@ const InboxView = ({ user, onOpenChat }) => {
 
             {loading ? (
                 <div className="flex items-center justify-center py-12">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+                    <Spinner size="lg" state="your inbox"/>
                 </div>
             ) : error ? (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">

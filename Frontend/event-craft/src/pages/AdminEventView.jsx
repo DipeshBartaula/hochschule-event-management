@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers } from "react-icons/fa";
 
 // Icons
 import {
@@ -24,6 +24,7 @@ import {
   rejectEvent,
   requestChanges,
 } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminEventView() {
   const { user } = useAuth();
@@ -85,7 +86,9 @@ export default function AdminEventView() {
 
   if (loading) return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="text-emerald-600 animate-pulse font-medium">Loading event details...</div>
+      <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your approved events" />
+            </div>
     </div>
   );
 
@@ -110,6 +113,7 @@ export default function AdminEventView() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
       />
 
@@ -117,7 +121,7 @@ export default function AdminEventView() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
         {/* Desktop Header (Usually hidden on mobile if DashboardHeader contains nav, 
             but kept here assuming it handles user profile) */}
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
+        <DashboardHeader user={user} searchTerm={""} onSearchChange={()=>{}} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
 
         <div className="flex-1 overflow-y-auto bg-gray-50/50 p-4 lg:p-10">
           <div className="max-w-7xl mx-auto space-y-6">
