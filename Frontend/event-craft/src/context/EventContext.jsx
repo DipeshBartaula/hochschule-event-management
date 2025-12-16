@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 import apiService from '../services/api';
 import { useAuth } from './AuthProvider';
 
@@ -12,11 +12,7 @@ export const EventProvider = ({ children }) => {
     const [isLoadingEvents, setIsLoadingEvents] = useState(true);
     const [isLoadingJoinedEvents, setIsLoadingJoinedEvents] = useState(true);
 
-    React.useEffect(() => {
-        if (!user) {
-            setEvents([]);
-            return;
-        }
+    useEffect(() => {
         const fetchEvents = async () => {
             setIsLoadingEvents(true);
             try {
@@ -32,7 +28,7 @@ export const EventProvider = ({ children }) => {
         fetchEvents();
     }, [user]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!user) {
             setJoinedEvents([]);
             return;
