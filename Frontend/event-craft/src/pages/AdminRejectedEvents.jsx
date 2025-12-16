@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { FaTimesCircle, FaClock, FaCheckCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
 import * as api from "../lib/api";
 import { MOCK_EVENTS } from "../data/mockEvents";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminRejectedEvents() {
   const { user } = useAuth();
@@ -87,7 +88,9 @@ export default function AdminRejectedEvents() {
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Rejected / Cancelled Events</h1>
 
-            {loading && <div className="text-gray-500">Loading events…</div>}
+            {loading && <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your rejected events" />
+            </div>}
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No rejected events found.</div>
             )}

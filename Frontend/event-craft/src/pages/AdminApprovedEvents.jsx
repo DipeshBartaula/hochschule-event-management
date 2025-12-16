@@ -9,6 +9,7 @@ import * as api from "../lib/api";
 
 import { MOCK_EVENTS } from "../data/mockEvents";
 import { getSidebarItems } from "../config/sidebarConfig";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminApprovedEvents() {
   const { user } = useAuth();
@@ -89,7 +90,9 @@ export default function AdminApprovedEvents() {
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Approved Events</h1>
 
-            {loading && <div className="text-gray-500">Loading events…</div>}
+            {loading && <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your approved events" />
+            </div>}
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No approved events found.</div>
             )}

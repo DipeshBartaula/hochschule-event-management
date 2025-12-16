@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
+import Spinner from "./Spinner";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
-  const { events, joinedEvents } = useEvents();
+  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = React.useState("Upcoming");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const pastEvents = [
@@ -39,7 +40,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
       organizerName: full?.organizerName
     };
   });
-  
+
 
   const displayedEvents =
     filter === "Upcoming" ? filteredBySearch(joinedWithDetails) : filteredBySearch(pastEvents);
@@ -87,8 +88,13 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
             </div>
           </div>
         </div>
+
         <div className="space-y-4">
-          {displayedEvents.length === 0 ? (
+          {isLoadingJoinedEvents ? (
+            <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your events" />
+            </div>
+          ) : displayedEvents.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <p className="text-lg">No {filter.toLowerCase()} events found</p>
             </div>
@@ -125,7 +131,6 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
                     </p>
                   </div>
                 </div>
-
                 <button
                   className="px-6 py-2 cursor-pointer border border-emerald-600 text-emerald-600 font-medium rounded-lg hover:bg-emerald-50 transition-colors whitespace-nowrap mr-2"
                   onClick={() => setSelectedTicketEvent(event)}
@@ -143,8 +148,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
           )}
         </div>
       </div>
-      {
-        selectedTicketEvent && (
+      {selectedTicketEvent && (
           <TicketModal
             event={selectedTicketEvent}
             onClose={() => setSelectedTicketEvent(null)}

@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
 import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers } from "react-icons/fa";
 import { fetchEventsWithRequestedChanges } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminChangesRequested() {
   const { user } = useAuth();
@@ -60,7 +61,9 @@ export default function AdminChangesRequested() {
               These events are pending and have feedback from admin that needs to be addressed by the event owner.
             </p>
 
-            {loading && <div className="text-gray-500">Loading events…</div>}
+            {loading && <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your changes requested events" />
+            </div>}
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No events with requested changes found.</div>
             )}

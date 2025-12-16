@@ -24,6 +24,7 @@ import {
   rejectEvent,
   requestChanges,
 } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminEventDetails() {
   const { user } = useAuth();
@@ -114,7 +115,9 @@ export default function AdminEventDetails() {
 
   if (loading) return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="text-emerald-600 animate-pulse font-medium">Loading event details...</div>
+      <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="event details" />
+            </div>
     </div>
   );
 
