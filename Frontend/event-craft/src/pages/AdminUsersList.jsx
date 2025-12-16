@@ -14,7 +14,8 @@ import {
   FaUserTimes,
   FaChevronLeft,
   FaChevronRight,
-  FaSearch
+  FaSearch,
+  FaCog
 } from "react-icons/fa";
 import { fetchUsers, toggleUserStatus } from "../lib/api";
 
@@ -118,6 +119,7 @@ export default function AdminUsersList() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

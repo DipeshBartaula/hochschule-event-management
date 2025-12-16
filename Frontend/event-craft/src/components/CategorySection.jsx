@@ -18,6 +18,7 @@ const iconMapping = {
     'Workshops': <FaTools />,
     'Fairs': <FaStore />,
     'Music': <FaUsers />,
+    
 };
 const CategorySection = ({
     activeFilter,
@@ -32,7 +33,7 @@ const CategorySection = ({
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await api.get("home/categories");// await fetch('http://https://gdsd-project-group-3.onrender.com/home/categories');
+                const response = await api.get("home/categories");
                 if (!response.ok) throw new Error('Failed to fetch categories');
                 const data = await response.json();
                 if (data && data.length > 0) {
