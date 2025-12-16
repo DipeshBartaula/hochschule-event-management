@@ -45,6 +45,8 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     // Separate state for the multi-select array
     const [selectedArrangements, setSelectedArrangements] = useState([]);
     const [isArrangementOpen, setIsArrangementOpen] = useState(false);
+    const [customArrangement, setCustomArrangement] = useState('');
+    const [allArrangementOptions, setAllArrangementOptions] = useState(ARRANGEMENT_OPTIONS);
 
     const [formData, setFormData] = useState({
         ...defaultData,
@@ -133,6 +135,30 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                 return [...prev, option];
             }
         });
+    };
+
+    const handleAddCustomArrangement = () => {
+        const trimmed = customArrangement.trim();
+        if (trimmed && !allArrangementOptions.includes(trimmed)) {
+            // Add to the options list
+            setAllArrangementOptions(prev => [...prev, trimmed]);
+            // Also select it
+            setSelectedArrangements(prev => [...prev, trimmed]);
+            setCustomArrangement('');
+        } else if (trimmed && allArrangementOptions.includes(trimmed)) {
+            // If it already exists, just select it
+            if (!selectedArrangements.includes(trimmed)) {
+                setSelectedArrangements(prev => [...prev, trimmed]);
+            }
+            setCustomArrangement('');
+        }
+    };
+
+    const handleCustomInputKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddCustomArrangement();
+        }
     };
 
     const handleSubmit = (e) => {
@@ -285,53 +311,6 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                             />
                         </div>
 
-                        {/* Special Arrangements Multi-Select */}
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Special Arrangements</label>
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsArrangementOpen(!isArrangementOpen)}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-left bg-white focus:border-black focus:ring-1 focus:ring-black outline-none flex justify-between items-center"
-                                >
-                                    <span className={selectedArrangements.length === 0 ? 'text-gray-400' : 'text-gray-900'}>
-                                        {selectedArrangements.length === 0
-                                            ? 'Select arrangements...'
-                                            : `${selectedArrangements.length} selected`}
-                                    </span>
-                                    <FaArrowRight className={`text-gray-400 transition-transform ${isArrangementOpen ? '-rotate-90' : 'rotate-90'}`} size={12} />
-                                </button>
-
-                                {isArrangementOpen && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto p-2">
-                                        {ARRANGEMENT_OPTIONS.map((option) => (
-                                            <label key={option} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedArrangements.includes(option)}
-                                                    onChange={() => toggleArrangement(option)}
-                                                    className="w-5 h-5 rounded border-gray-300 text-black focus:ring-black"
-                                                />
-                                                <span className="text-sm text-gray-700">{option}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {selectedArrangements.map(item => (
-                                    <span
-                                        key={item}
-                                        onClick={() => toggleArrangement(item)}
-                                        className="inline-block px-3 py-1 bg-gray-100 text-xs font-semibold rounded-full text-gray-600 cursor-pointer hover:bg-gray-200 hover:text-red-500 transition-colors"
-                                        title="Click to remove"
-                                    >
-                                        {item} ×
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">Max Participants</label>
                             <input
@@ -405,6 +384,74 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                         </>
                                     )}
                                 </button>
+                            </div>
+                        </div>
+
+                        {/* Special Arrangements Multi-Select */}
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Special Arrangements</label>
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsArrangementOpen(!isArrangementOpen)}
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-left bg-white focus:border-black focus:ring-1 focus:ring-black outline-none flex justify-between items-center"
+                                >
+                                    <span className={selectedArrangements.length === 0 ? 'text-gray-400' : 'text-gray-900'}>
+                                        {selectedArrangements.length === 0
+                                            ? 'Select arrangements...'
+                                            : `${selectedArrangements.length} selected`}
+                                    </span>
+                                    <FaArrowRight className={`text-gray-400 transition-transform ${isArrangementOpen ? '-rotate-90' : 'rotate-90'}`} size={12} />
+                                </button>
+
+                                {isArrangementOpen && (
+                                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-hidden p-2">
+                                        <div className="max-h-48 overflow-y-auto">
+                                            {allArrangementOptions.map((option) => (
+                                                <label key={option} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedArrangements.includes(option)}
+                                                        onChange={() => toggleArrangement(option)}
+                                                        className="w-5 h-5 rounded border-gray-300 text-black focus:ring-black"
+                                                    />
+                                                    <span className="text-sm text-gray-700">{option}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div className="border-t border-gray-200 mt-2 pt-2">
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={customArrangement}
+                                                    onChange={(e) => setCustomArrangement(e.target.value)}
+                                                    onKeyDown={handleCustomInputKeyDown}
+                                                    placeholder="Add custom arrangement..."
+                                                    className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-black focus:ring-1 focus:ring-black outline-none"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={handleAddCustomArrangement}
+                                                    className="px-4 py-2 bg-black text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+                                                >
+                                                    Add
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {selectedArrangements.map(item => (
+                                    <span
+                                        key={item}
+                                        onClick={() => toggleArrangement(item)}
+                                        className="inline-block px-3 py-1 bg-gray-100 text-xs font-semibold rounded-full text-gray-600 cursor-pointer hover:bg-gray-200 hover:text-red-500 transition-colors"
+                                        title="Click to remove"
+                                    >
+                                        {item} ×
+                                    </span>
+                                ))}
                             </div>
                         </div>
 
