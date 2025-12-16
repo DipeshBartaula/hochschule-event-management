@@ -3,6 +3,7 @@ import QrScannerReader from "./QrScannerReader";
 import { useAttendance } from "../../context/AttendanceContext";
 import { useNavigate } from "react-router-dom";
 import apiService from "../../services/api";
+import Spinner from "./Spinner";
 
 const verifyTicketApi = async (code, extra = {}) => {
   let parsedData = {};
@@ -153,7 +154,9 @@ const TicketVerifier = () => {
       </div>
 
       {loading && (
-        <div className="mt-3 text-sm text-gray-500">Checking ticket...</div>
+        <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="verifying ticket" />
+            </div>
       )}
 
       {result && (
