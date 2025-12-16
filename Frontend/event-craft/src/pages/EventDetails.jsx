@@ -16,10 +16,13 @@ import Swal from 'sweetalert2';
 const EventDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { events } = useEvents();
+    const { events, joinedEvents } = useEvents();
     const event = events.find(e => e.eventId === parseInt(id));
     console.log('Event in details:', event);
     const { user } = useAuth();
+
+    // Check if user has already joined
+    const isJoined = joinedEvents?.some(j => j.eventId === parseInt(id));
 
     const [activeView, setActiveView] = useState("event-details");
     const [chatLoading, setChatLoading] = useState(false);
@@ -69,8 +72,14 @@ const EventDetails = () => {
 
     const handleChatWithOwner = async () => {
         if (!user) {
-            alert('Please login to chat with the event owner');
-            navigate('/login');
+            Swal.fire({
+                title: 'Login Required',
+                text: 'Please login to chat with the event owner',
+                icon: 'info',
+                confirmButtonColor: '#000000'
+            }).then(() => {
+                navigate('/login');
+            });
             return;
         }
 
@@ -92,8 +101,14 @@ const EventDetails = () => {
 
         if (!userId) {
             console.error('User ID not found. User object:', user);
-            alert('User information is incomplete. Please login again.');
-            navigate('/login');
+            Swal.fire({
+                title: 'User Error',
+                text: 'User information is incomplete. Please login again.',
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            }).then(() => {
+                navigate('/login');
+            });
             return;
         }
 
@@ -130,7 +145,12 @@ const EventDetails = () => {
             });
         } catch (error) {
             console.error('Failed to start chat:', error);
-            alert(error.message || 'Failed to start chat. Please try again.');
+            Swal.fire({
+                title: 'Chat Error',
+                text: error.message || 'Failed to start chat. Please try again.',
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
         } finally {
             setChatLoading(false);
         }
@@ -245,6 +265,8 @@ const EventDetails = () => {
 
                                 <button
                                     onClick={() => {
+                                        if (isJoined) return;
+
                                         if (!user) {
                                             setShowLoginPrompt(true);
                                             return;
@@ -263,9 +285,13 @@ const EventDetails = () => {
                                         }
                                         setShowJoinModal(true);
                                     }}
-                                    className="w-full md:w-auto px-10 py-3 cursor-pointer border border-black text-black bg-white hover:bg-gray-50 transition-colors text-sm font-medium rounded-sm"
+                                    disabled={isJoined}
+                                    className={`w-full md:w-auto px-10 py-3 cursor-pointer border border-black font-medium rounded-sm transition-colors text-sm ${isJoined
+                                        ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-300'
+                                        : 'text-black bg-white hover:bg-gray-50'
+                                        }`}
                                 >
-                                    Join Event
+                                    {isJoined ? 'Already Joined' : 'Join Event'}
                                 </button>
                             </div>
                         </div>

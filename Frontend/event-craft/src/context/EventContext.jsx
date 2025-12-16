@@ -4,6 +4,7 @@ import { useAuth } from './AuthProvider';
 
 const EventContext = createContext();
 export const useEvents = () => useContext(EventContext);
+
 export const EventProvider = ({ children }) => {
     const { user } = useAuth();
     const [events, setEvents] = useState([]);
@@ -31,7 +32,6 @@ export const EventProvider = ({ children }) => {
         fetchEvents();
     }, [user]);
 
-
     React.useEffect(() => {
         if (!user) {
             setJoinedEvents([]);
@@ -54,12 +54,11 @@ export const EventProvider = ({ children }) => {
     }, [user]);
 
 
-    const joinEvent = (event) => {
-        setJoinedEvents((prev) => {
-            if (prev.find(e => e.eventId === event.eventId)) return prev;
-            return [...prev, event];
-        });
+    const joinEvent = async () => {
+        // Refresh the list from the backend to get the correct status
+        await fetchJoinedEvents();
     };
+
     const addEvent = (newEvent) => {
         setEvents(prevEvents => [
             { ...newEvent, eventId: Date.now(), status: 'Pending', isLocal: true },

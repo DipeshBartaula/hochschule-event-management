@@ -120,31 +120,7 @@ const CategorySection = ({
                                 />
                             </div>
                         </div>
-                        <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
-                            <div className="text-gray-400 group-hover:text-black transition-colors">
-                                <span className="font-bold text-lg">$</span>
-                            </div>
-                            <div className="flex flex-col flex-1">
-                                <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Price ($)</label>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="number"
-                                        placeholder="Min"
-                                        value={advancedFilters?.minPrice || ''}
-                                        className="w-16 bg-transparent text-sm text-gray-600 focus:outline-none font-medium"
-                                        onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, minPrice: e.target.value }))}
-                                    />
-                                    <span className="text-gray-400">-</span>
-                                    <input
-                                        type="number"
-                                        placeholder="Max"
-                                        value={advancedFilters?.maxPrice || ''}
-                                        className="w-16 bg-transparent text-sm text-gray-600 focus:outline-none font-medium"
-                                        onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, maxPrice: e.target.value }))}
-                                    />
-                                </div>
-                            </div>
-                        </div>
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="flex flex-col flex-1">
                                 <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>

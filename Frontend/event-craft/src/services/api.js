@@ -37,13 +37,80 @@ const apiService = {
                         ? [e.latitude, e.longitude]
                         : null,
                 eventThumbnail: e.event_banner
-                        ? `${FILE_BASE}/${e.event_banner}`
-                        : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
+                    : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
                 organizerName: e.organizer_name || 'Event Owner',
                 status: e.status || 'Pending',
             }));
         } catch (error) {
             console.error('Error fetching events:', error);
+            return [];
+        }
+    },
+
+    // normalize helper
+    normalizeEvents(rawEvents) {
+        if (!Array.isArray(rawEvents)) return [];
+        const FILE_BASE = 'https://gdsd-project-group-3.onrender.com';
+        const formatTime = (iso) => {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        };
+
+        return rawEvents.map(e => ({
+            eventId: e.event_id || e.eventId || e.id,
+            eventName: e.title || e.eventName,
+            eventTitle: e.title || e.eventTitle || e.eventName, // Added for CreateEventForm compatibility
+            eventDescription: e.description || e.eventDescription || '',
+            category: e.Category?.name || e.category_name || e.category || 'Other',
+            eventDate: e.event_date ? String(e.event_date).split('T')[0] : (e.eventDate ? String(e.eventDate).split('T')[0] : ''),
+            eventStartTime: formatTime(e.event_start_time || e.eventStartTime),
+            eventEndTime: formatTime(e.event_end_time || e.eventEndTime),
+            petsAllowed: (e.pets_allowed !== undefined ? e.pets_allowed : e.petsAllowed) ? 'Pets Allowed' : 'Pets Not Allowed',
+            specialArrangements: e.special_arrangements || e.specialArrangements || 'No Special Arrangements',
+            maxParticipants: e.max_participants ?? e.maxParticipants ?? null,
+            location: e.location || '',
+            eventLocation: e.location || e.eventLocation || '', // Added for CreateEventForm compatibility
+            coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
+            eventThumbnail: e.event_banner
+                ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
+                : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
+            organizerName: e.organizer_name || e.organizerName || 'Event Owner',
+            status: e.status || 'Pending',
+            priceValue: Number(e.price) || 0
+        }));
+    },
+
+    async searchEvents(query) {
+        try {
+            const response = await api.get('/events/search', { params: { title: query } });
+            const rawEvents = response.data.data || [];
+            return this.normalizeEvents(rawEvents);
+        } catch (error) {
+            console.error('Error searching events:', error);
+            return [];
+        }
+    },
+
+    async getFilterOptions() {
+        try {
+            const response = await api.get('/filter/options');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching filter options:', error);
+            return { categories: [], locations: [] };
+        }
+    },
+
+    async getFilteredEvents(filters = {}) {
+        try {
+            const response = await api.get('/filter/events', { params: filters });
+            console.log("API Filter Response:", response.data);
+            const rawEvents = response.data || [];
+            return this.normalizeEvents(rawEvents);
+        } catch (error) {
+            console.error('Error fetching filtered events:', error);
             return [];
         }
     },
@@ -96,14 +163,22 @@ const apiService = {
 
     // post request to create a new event organizer
     async createEvent(form) {
+        const toUTCTime = (timeStr) => {
+            if (!timeStr) return '';
+            const [h, m] = timeStr.split(':').map(Number);
+            const d = new Date();
+            d.setHours(h, m, 0, 0);
+            return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+        };
+
         const data = new FormData();
         data.append('banner', form.bannerFile);
         data.append('eventTitle', form.eventTitle);
         data.append('eventDescription', form.eventDescription);
         data.append('eventCategory', Number(form.eventCategory));
         data.append('eventDate', form.eventDate);
-        data.append('eventStartTime', form.eventStartTime);
-        data.append('eventEndTime', form.eventEndTime);
+        data.append('eventStartTime', toUTCTime(form.eventStartTime));
+        data.append('eventEndTime', toUTCTime(form.eventEndTime));
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
@@ -126,6 +201,14 @@ const apiService = {
 
     // update events
     async updateEvent(eventId, form) {
+        const toUTCTime = (timeStr) => {
+            if (!timeStr) return '';
+            const [h, m] = timeStr.split(':').map(Number);
+            const d = new Date();
+            d.setHours(h, m, 0, 0);
+            return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+        };
+
         const data = new FormData();
         // only append banner if user picked a new file
         if (form.bannerFile) {
@@ -135,8 +218,8 @@ const apiService = {
         data.append('eventDescription', form.eventDescription);
         data.append('eventCategory', Number(form.eventCategory));
         data.append('eventDate', form.eventDate);
-        data.append('eventStartTime', form.eventStartTime);
-        data.append('eventEndTime', form.eventEndTime);
+        data.append('eventStartTime', toUTCTime(form.eventStartTime));
+        data.append('eventEndTime', toUTCTime(form.eventEndTime));
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
@@ -152,6 +235,16 @@ const apiService = {
 
         return response.data;
     },
+    // delete event
+    async deleteEvent(eventId) {
+        try {
+            await api.delete(`/events/owner/${eventId}`);
+            return true;
+        } catch (error) {
+            console.error('Error deleting event:', error);
+            throw error;
+        }
+    },
 
     // owner events API calls
     async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId } = {}) {
@@ -164,6 +257,16 @@ const apiService = {
         if (categoryId) params.append('categoryId', categoryId);
 
         const response = await api.get(`/events/owner?${params.toString()}`);
+        return response.data;
+    },
+
+    // organizer events API call
+    async getOrganizerEvents({ search, status } = {}) {
+        const params = new URLSearchParams();
+        if (search) params.append('search', search);
+        if (status) params.append('status', status);
+
+        const response = await api.get(`/organizer/events?${params.toString()}`);
         return response.data;
     },
 };

@@ -6,6 +6,7 @@ import { useEvents } from "../../context/EventContext";
 import { useAuth } from "../../context/AuthProvider";
 import TicketModal from "./TicketModal";
 import Spinner from './Spinner';
+import Swal from 'sweetalert2';
 
 const JoinEventForm = (props) => {
   const navigate = useNavigate();
@@ -22,8 +23,9 @@ const JoinEventForm = (props) => {
     if (props.event) {
       setEventDetails(props.event);
     } else if (eventId) {
-      const event = apiService.getEventById(eventId);
-      setEventDetails(event);
+      apiService.getEventById(eventId).then(event => {
+          setEventDetails(event);
+            });
     }
   }, [eventId, props.event]);
 
@@ -69,27 +71,80 @@ const JoinEventForm = (props) => {
 
     setLoading(true);
 
-    try {
-      const response = await apiService.joinEvent(
-        eventDetails.eventId,
-        user.user_id
-      );
-      if (response && !response.error) {
-        setQRString(response.qrToken);
-      }
+        const eId = parseInt(eventDetails.eventId);
+        const uId = parseInt(user.user_id);
 
-      if (joinEvent) {
-        joinEvent(eventDetails);
-      }
+        if (isNaN(eId) || isNaN(uId)) {
+            setLoading(false);
+            Swal.fire({
+                title: 'Invalid Data',
+                text: `Event ID (${eventDetails.eventId}) or User ID (${user.user_id}) is missing.`,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+            return;
+        }
 
-      setShowSuccessModal(true);
-    } catch (error) {
-      console.error("Failed to join event:", error);
-      alert(`Failed to join event: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+        try {
+            console.log("Joining event:", eId, "User:", uId);
+            const response = await apiService.joinEvent(eId, uId);
+            if (response && !response.error) { setQRString(response.qrToken) }
+
+            if (joinEvent) {
+                joinEvent(eventDetails);
+            }
+
+            setShowSuccessModal(true);
+        } catch (error) {
+            console.error("Failed to join event:", error);
+            const message = error.response?.data?.message || error.message || "Unknown error";
+            Swal.fire({
+                title: 'Join Failed',
+                text: `Failed to join event: ${message}`,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDownload = async () => {
+        const element = document.getElementById('ticket-modal-content');
+        if (!element) {
+            Swal.fire({
+                title: 'Error',
+                text: "Ticket element not found!",
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+            return;
+        }
+
+        try {
+            const canvas = await html2canvas(element, {
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                allowTaint: true,
+            });
+
+            const data = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = data;
+            link.download = `Ticket-${eventDetails.eventName.replace(/\s+/g, '-')}.png`;
+            link.click();
+        } catch (error) {
+            console.error("Download failed", error);
+            Swal.fire({
+                title: 'Download Failed',
+                text: "Error: " + error.message,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+        }
+    };
 
     if (!eventDetails) {
         return (

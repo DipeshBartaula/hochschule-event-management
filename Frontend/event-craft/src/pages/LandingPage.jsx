@@ -9,8 +9,6 @@ const LandingPage = () => {
     const [selectedLocation, setSelectedLocation] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
     const [advancedFilters, setAdvancedFilters] = useState({
-        minPrice: '',
-        maxPrice: '',
         eventType: 'All',
         dateRange: { start: '', end: '' }
     });
@@ -23,7 +21,7 @@ const LandingPage = () => {
 
     return (
         <div className="flex flex-col h-full overflow-y-auto font-sans text-gray-900 bg-gray-50">
-            <Navbar setSearchQuery={setSearchQuery} onSearchSubmit={scrollToEvents} showBrand={true}/>
+            <Navbar setSearchQuery={setSearchQuery} onSearchSubmit={scrollToEvents} showBrand={true} />
             <main className="flex-1">
                 <Banner onDiscoverEvents={scrollToEvents} />
                 <CategorySection
