@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaUsers } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle,FaCog, FaUsers } from "react-icons/fa";
 import * as api from "../lib/api";
 
 import { MOCK_EVENTS } from "../data/mockEvents";
@@ -78,6 +78,7 @@ export default function AdminApprovedEvents() {
                   { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
                   { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
                   { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+                  { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
                 ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

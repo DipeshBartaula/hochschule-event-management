@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaUsers } from "react-icons/fa";
+import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers } from "react-icons/fa";
 import { fetchEventsWithRequestedChanges } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 
@@ -46,6 +46,7 @@ export default function AdminChangesRequested() {
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
           { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
           { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

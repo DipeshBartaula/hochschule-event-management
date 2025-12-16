@@ -22,6 +22,7 @@ import AdminChangesRequested from './pages/AdminChangesRequested';
 import AdminUsersList from './pages/AdminUsersList';
 import AdminUserProfile from './pages/AdminUserProfile';
 import DashboardAdmin from './pages/DashboardAdmin';
+import AdminConfiguration from './pages/AdminConfiguration';
 function App() {
   return (
     <EventProvider>
@@ -130,6 +131,15 @@ function App() {
           } />
 
           <Route path="/admin/events/:id/view" element={<AdminEventView />} />
+
+
+          <Route path="/admin/configurations" element={
+            <RequireAuth>
+              <RequireRole allowed="Admin">
+                <AdminConfiguration />
+              </RequireRole>
+            </RequireAuth>
+          } />
 
         </Routes>
       {/* </Router> */}

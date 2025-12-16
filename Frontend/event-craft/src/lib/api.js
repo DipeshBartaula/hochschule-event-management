@@ -226,4 +226,24 @@ export async function testAdminAPI() {
   }
 }
 
+export async function fetchCategories() {
+  const res = await api.get("/categories");
+  return res.data.data || res.data;
+}
+
+export async function createCategory(payload) {
+  const res = await api.post("/categories", payload);
+  return res.data.data || res.data;
+}
+
+export async function updateCategory(id, payload) {
+  const res = await api.patch(`/categories/${encodeURIComponent(id)}`, payload);
+  return res.data.data || res.data;
+}
+
+export async function deleteCategory(id) {
+  const res = await api.delete(`/categories/${encodeURIComponent(id)}`);
+  return res.data.data || res.data;
+}
+
 export default api;

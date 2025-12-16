@@ -13,6 +13,7 @@ import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RouteRolesGuard } from './auth/route-roles.guard';
 import { FilterModule } from './filter/filter.module';
 import { OrganizerModule } from './organizer/organizer.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { OrganizerModule } from './organizer/organizer.module';
     HomeModule,
     FilterModule,
     OrganizerModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [
