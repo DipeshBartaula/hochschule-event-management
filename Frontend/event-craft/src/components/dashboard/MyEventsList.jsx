@@ -2,9 +2,10 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
+import Spinner from "./Spinner";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
-  const { events, joinedEvents } = useEvents();
+  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = React.useState("All");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
 
@@ -27,7 +28,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
       organizerName: full?.organizerName
     };
   });
-  
+
 
   const displayedEvents = useMemo(() => {
     let list = joinedWithDetails;
@@ -81,8 +82,13 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
             </div>
           </div>
         </div>
+
         <div className="space-y-4">
-          {displayedEvents.length === 0 ? (
+          {isLoadingJoinedEvents ? (
+            <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="your events" />
+            </div>
+          ) : displayedEvents.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <p className="text-lg">No {filter.toLowerCase()} events found</p>
             </div>

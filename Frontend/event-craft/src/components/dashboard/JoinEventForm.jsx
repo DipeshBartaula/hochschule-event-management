@@ -5,6 +5,7 @@ import apiService from "../../services/api";
 import { useEvents } from "../../context/EventContext";
 import { useAuth } from "../../context/AuthProvider";
 import TicketModal from "./TicketModal";
+import Spinner from './Spinner';
 
 const JoinEventForm = (props) => {
   const navigate = useNavigate();
@@ -26,12 +27,29 @@ const JoinEventForm = (props) => {
     }
   }, [eventId, props.event]);
 
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    contactNumber: "",
-  });
+    // Pre-populate form data from user object or localStorage
+    const [formData, setFormData] = useState(() => {
+        let userData = user;
+
+        // If user is not available from context, try localStorage
+        if (!userData) {
+            const storedUser = localStorage.getItem('user');
+            console.log("User from Local Storage: ", storedUser)
+            if (storedUser) {
+                try {
+                    userData = JSON.parse(storedUser);
+                } catch (error) {
+                    console.error('Error parsing user from localStorage:', error);
+                }
+            }
+        }
+
+        return {
+            fullName: userData?.full_name || '',
+            email: userData?.email || '',
+            contactNumber: userData?.phone_number || ''
+        };
+    });
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
@@ -73,13 +91,13 @@ const JoinEventForm = (props) => {
     }
   };
 
-  if (!eventDetails) {
-    return (
-      <div className="p-8 text-center text-gray-500">
-        Loading Event Details...
-      </div>
-    );
-  }
+    if (!eventDetails) {
+        return (
+            <div className="text-center py-12 text-gray-500">
+                <Spinner size="lg" state="event details" />
+            </div>
+        );
+    }
 
   const isModal = Boolean(props.onClose);
 
@@ -96,73 +114,74 @@ const JoinEventForm = (props) => {
 
       <h2 className="text-3xl font-light mb-8 text-gray-900">Join Event</h2>
 
-      <form
-        onSubmit={handleSubmit}
-        className={`bg-white ${
-          isModal ? "" : "p-8 rounded-2xl border border-gray-200 shadow-sm"
-        } relative`}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
-              First Name
-            </label>
-            <input
-              type="text"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-              required
-              disabled={loading}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
-              Last Name
-            </label>
-            <input
-              type="text"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-              required
-              disabled={loading}
-            />
-          </div>
-        </div>
+            <form
+                onSubmit={handleSubmit}
+                className={`bg-white ${isModal ? '' : 'p-8 rounded-2xl border border-gray-200 shadow-sm'} relative`}
+            >
+                <div className="md:grid-cols-2 gap-8 mb-6">
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Full Name
+                        </label>
+                        <input
+                            type="text"
+                            name="fullName"
+                            value={formData.fullName}
+                            onChange={handleChange}
+                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                            required
+                            disabled={loading}
+                            readOnly
+                        />
+                    </div>
+                    {/* <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Last Name
+                        </label>
+                        <input
+                            type="text"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleChange}
+                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                            required
+                            disabled={loading}
+                        />
+                    </div> */}
+                </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-bold text-gray-700 mb-2">
-            University Email
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-            placeholder="e.g. name.surname@informatik.hs-fulda.de"
-            required
-            disabled={loading}
-          />
-        </div>
+                <div className="mb-6">
+                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                        University Email
+                    </label>
+                    <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                        placeholder="e.g. name.surname@informatik.hs-fulda.de"
+                        required
+                        disabled={loading}
+                        readOnly
+                    />
+                </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-bold text-gray-700 mb-2">
-            Contact Number
-          </label>
-          <input
-            type="tel"
-            name="contactNumber"
-            value={formData.contactNumber}
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-            required
-            disabled={loading}
-          />
-        </div>
+                <div className="mb-6">
+                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Contact Number
+                    </label>
+                    <input
+                        type="tel"
+                        name="contactNumber"
+                        value={formData.contactNumber}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                        required
+                        disabled={loading}
+                        readOnly
+                    />
+                </div>
 
         <div className="mb-8">
           <label className="block text-sm font-bold text-gray-700 mb-2">
@@ -176,35 +195,34 @@ const JoinEventForm = (props) => {
           </div>
         </div>
 
-        <div className="flex justify-center gap-4">
-          {isModal && (
-            <button
-              type="button"
-              onClick={props.onClose}
-              className="px-8 py-3 cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-none transition-colors"
-              disabled={loading}
-            >
-              Cancel
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={loading}
-            className={`px-12 py-3 cursor-pointer bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${
-              loading ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-          >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black"></div>
-                Submitting...
-              </span>
-            ) : (
-              "Submit"
-            )}
-          </button>
-        </div>
-      </form>
+                <div className="flex justify-center gap-4">
+                    {isModal && (
+                        <button
+                            type="button"
+                            onClick={props.onClose}
+                            className="px-8 py-3 cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-none transition-colors"
+                            disabled={loading}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className={`px-12 py-3 cursor-pointer bg-white border border-black text-black font-bold text-sm rounded-none hover:bg-gray-50 transition-colors ${loading ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
+                    >
+                        {loading ? (
+                            <span className="flex items-center gap-2">
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black"></div>
+                                Submitting...
+                            </span>
+                        ) : (
+                            'Submit'
+                        )}
+                    </button>
+                </div>
+            </form>
 
       {showSuccessModal && (
         <TicketModal

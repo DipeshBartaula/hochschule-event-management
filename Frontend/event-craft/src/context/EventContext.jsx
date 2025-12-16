@@ -1,28 +1,44 @@
 import React, { createContext, useState, useContext } from 'react';
 import apiService from '../services/api';
+import { useAuth } from './AuthProvider';
 
 const EventContext = createContext();
 export const useEvents = () => useContext(EventContext);
 export const EventProvider = ({ children }) => {
+    const { user } = useAuth();
     const [events, setEvents] = useState([]);
+    const [joinedEvents, setJoinedEvents] = useState([]);
+    const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+    const [isLoadingJoinedEvents, setIsLoadingJoinedEvents] = useState(true);
 
     React.useEffect(() => {
+        if (!user) {
+            setEvents([]);
+            return;
+        }
         const fetchEvents = async () => {
+            setIsLoadingEvents(true);
             try {
                 const liveEvents = await apiService.getEvents();
                 setEvents(liveEvents || []);
             } catch (error) {
                 console.error('Failed to fetch events from API:', error);
                 setEvents([]);
+            } finally {
+                setIsLoadingEvents(false);
             }
         };
         fetchEvents();
-    }, []);
+    }, [user]);
 
-    const [joinedEvents, setJoinedEvents] = useState([]);
 
     React.useEffect(() => {
+        if (!user) {
+            setJoinedEvents([]);
+            return;
+        }
         const fetchJoinedEvents = async () => {
+            setIsLoadingJoinedEvents(true);
             try {
                 const joined = await apiService.myEvents();
                 if (joined && Array.isArray(joined)) {
@@ -30,10 +46,13 @@ export const EventProvider = ({ children }) => {
                 }
             } catch (error) {
                 console.error("Failed to fetch joined events:", error);
+            } finally {
+                setIsLoadingJoinedEvents(false);
             }
         };
         fetchJoinedEvents();
-    }, []);
+    }, [user]);
+
 
     const joinEvent = (event) => {
         setJoinedEvents((prev) => {
@@ -61,7 +80,18 @@ export const EventProvider = ({ children }) => {
         ));
     };
     return (
-        <EventContext.Provider value={{ events, setEvents, addEvent, updateEvent, deleteEvent, rejectEvent, joinedEvents, joinEvent }}>
+        <EventContext.Provider value={{
+            events,
+            setEvents,
+            joinedEvents,
+            joinEvent,
+            isLoadingEvents,
+            isLoadingJoinedEvents,
+            addEvent,
+            updateEvent,
+            deleteEvent,
+            rejectEvent
+        }}>
             {children}
         </EventContext.Provider>
     );
