@@ -17,6 +17,7 @@ import {
   FaSearch
 } from "react-icons/fa";
 import { fetchUsers, toggleUserStatus } from "../lib/api";
+import Spinner from "../components/dashboard/Spinner";
 
 export default function AdminUsersList() {
   const { user } = useAuth();
@@ -216,7 +217,9 @@ export default function AdminUsersList() {
             </div>
 
             {loading && (
-              <div className="text-gray-500 text-center py-8">Loading users...</div>
+              <div className="text-center py-12 text-gray-500">
+              <Spinner size="lg" state="users list" />
+            </div>
             )}
 
             {!loading && users.length === 0 && (
