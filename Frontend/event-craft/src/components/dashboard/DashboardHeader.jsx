@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaSearch, FaBell, FaUserCircle, FaBars } from 'react-icons/fa';
+import { FaSearch, FaUserCircle, FaBars } from 'react-icons/fa';
 
 const DashboardHeader = ({
   user,

@@ -169,13 +169,15 @@ const InboxPage = () => {
                                             >
                                                 <div className="flex items-start gap-4">
                                                     <div className="flex-shrink-0">
+                                                        {isEvent ? (
                                                         <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                                                            {isEvent ? (
-                                                                <FaUsers className="text-green-600" size={20} />
-                                                            ) : (
-                                                                <FaUser className="text-green-600" size={20} />
-                                                            )}
+                                                            <FaUsers className="text-green-600" size={20} />
                                                         </div>
+                                                         ) : (
+                                                            <div className="w-12 h-12 rounded-full bg-cyan-100 flex items-center justify-center">
+                                                            <FaUser className="text-cyan-700" size={20} />
+                                                            </div>
+                                                        )}
                                                     </div>
 
                                                     <div className="flex-1 min-w-0">
