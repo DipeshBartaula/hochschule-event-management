@@ -55,7 +55,20 @@ const EventSection = ({
                     // Text Search API
                     console.log("Searching with query:", searchQuery);
                     const results = await apiService.searchEvents(searchQuery);
-                    setDisplayedEvents(results);
+
+                    // If API search returns no results, fall back to client-side search
+                    if (results.length === 0) {
+                        console.log("API search returned no results, using client-side fallback");
+                        const allEvents = await apiService.getEvents();
+                        const filtered = allEvents.filter(event =>
+                            event.eventName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            event.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            event.location?.toLowerCase().includes(searchQuery.toLowerCase())
+                        );
+                        setDisplayedEvents(filtered);
+                    } else {
+                        setDisplayedEvents(results);
+                    }
                 } else {
                     // Filter API
                     const apiFilters = {};
