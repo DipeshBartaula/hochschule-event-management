@@ -39,7 +39,7 @@ const apiService = {
                 eventThumbnail: e.event_banner
                     ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
                     : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-                organizerName: e.organizer_name || 'Event Owner',
+                organizerName: e?.User?.full_name|| 'Event Owner',
                 status: e.status || 'Pending',
             }));
         } catch (error) {
@@ -76,7 +76,7 @@ const apiService = {
             eventThumbnail: e.event_banner
                 ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
                 : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
-            organizerName: e.organizer_name || e.organizerName || 'Event Owner',
+            organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0
         }));

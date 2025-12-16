@@ -151,13 +151,15 @@ const InboxView = ({ user, onOpenChat }) => {
                                 >
                                     <div className="flex items-start gap-4">
                                         <div className="flex-shrink-0">
-                                            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
                                                 {isEvent ? (
-                                                    <FaUsers className="text-green-600" size={20} />
+                                                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                                            <FaUsers className="text-green-600" size={20} />
+                                                    </div>
                                                 ) : (
-                                                    <FaUser className="text-green-600" size={20} />
+                                                    <div className="w-12 h-12 rounded-full bg-cyan-100 flex items-center justify-center">
+                                                    <FaUser className="text-cyan-700" size={20} />
+                                                    </div>
                                                 )}
-                                            </div>
                                         </div>
 
                                         <div className="flex-1 min-w-0">

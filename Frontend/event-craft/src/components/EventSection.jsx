@@ -224,8 +224,8 @@ const EventSection = ({
                 </div>
 
                 {/* Show spinner while loading, otherwise show events */}
-                {false
-                // isLoadingEvents
+                {
+                isLoadingEvents
                  ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-4">
                         <div

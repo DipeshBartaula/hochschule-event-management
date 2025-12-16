@@ -193,6 +193,12 @@ export class ChatService {
         },
       });
 
+      chatGroups.sort((a, b) => {
+        const aTimestamp = a.ChatMessage[0]?.timestamp;
+        const bTimestamp = b.ChatMessage[0]?.timestamp;
+        return (bTimestamp?.getTime?.() || 0) - (aTimestamp?.getTime?.() || 0);
+      });
+
       const inbox = await Promise.all(
         chatGroups.map(async (group) => {
           const currentUserMember = group.ChatGroupMember.find(

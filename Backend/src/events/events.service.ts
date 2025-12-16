@@ -58,6 +58,9 @@ export class EventsService {
       where: { status: Event_status.Approved },
       include: {
         Category: true,
+        User:{
+          select: { user_id: true, full_name: true, email: true },
+        }
       },
       orderBy: { created_at: 'desc' },
     });
@@ -110,6 +113,9 @@ export class EventsService {
         where,
         include: {
           Category: true,
+          User: {
+            select: { user_id: true, full_name: true, email: true },
+          }
         },
         orderBy: { created_at: 'desc' },
         skip,
