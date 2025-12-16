@@ -8,7 +8,11 @@ import { useAuth } from "../context/AuthProvider";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
+import CoffeeBuddy from "../components/dashboard/CoffeeBuddy";
+import CoffeeBuddyNotification from "../components/dashboard/CoffeeBuddyNotification";
 import { useLocation } from "react-router-dom";
+import apiService from "../services/api";
+
 const UserDashboard = () => {
   const location = useLocation();
   const { user } = useAuth();
@@ -22,6 +26,45 @@ const UserDashboard = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const [notificationCount, setNotificationCount] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showMatchPopup, setShowMatchPopup] = useState(false);
+  const [matchedEvent, setMatchedEvent] = useState(null);
+
+  useEffect(() => {
+    // Only simulate match if user is on the Coffee Buddies page
+    if (activeView !== 'coffee') return;
+
+    const fetchMatch = async () => {
+      await new Promise(resolve => setTimeout(resolve, 5000));
+
+      try {
+        const events = await apiService.getEvents();
+        if (events && events.length > 0) {
+          const randomEvent = events[Math.floor(Math.random() * events.length)];
+          setMatchedEvent(randomEvent);
+          setNotificationCount(1);
+          // Popup will be triggered by user clicking the notification
+        }
+      } catch (error) {
+        console.error("Failed to fetch match suggestion", error);
+      }
+    };
+
+    fetchMatch();
+    return () => { };
+  }, [activeView]);
+
+  const handleToggleNotifications = () => {
+    setShowNotifications(prev => !prev);
+  };
+
+  const handleNotificationClick = () => {
+    setShowNotifications(false);
+    setNotificationCount(0);
+    setShowMatchPopup(true);
+  };
 
   const userMenuItems = getSidebarItems(user);
 
@@ -71,7 +114,6 @@ const UserDashboard = () => {
         return selectedEvent ? (
           <EventChatView
             user={user}
-            event={selectedEvent}
             eventId={selectedEvent.id || selectedEvent.eventId}
             eventName={selectedEvent.eventName}
             onBack={handleBackToMyEvents}
@@ -98,14 +140,8 @@ const UserDashboard = () => {
           <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
         );
 
-        return <MyEventsList userId={1} searchTerm={searchTerm} />;
       case "coffee":
-        return (
-          <div className="flex flex-col items-center justify-center h-full text-gray-500">
-            <FaCoffee size={48} className="mb-4 text-gray-300" />
-            <p className="text-lg">Coffee Buddies coming soon…</p>
-          </div>
-        );
+        return <CoffeeBuddy />;
       default:
         return (
           <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -117,6 +153,17 @@ const UserDashboard = () => {
   };
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-900">
+      {showMatchPopup && (
+        <CoffeeBuddyNotification
+          event={matchedEvent}
+          onClose={() => setShowMatchPopup(false)}
+          onConnect={() => {
+            setShowMatchPopup(false);
+            setActiveView("coffee");
+          }}
+        />
+      )}
+
       <Sidebar
         activeView={activeView}
         setActiveView={setActiveView}
@@ -131,6 +178,10 @@ const UserDashboard = () => {
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+          notificationCount={notificationCount}
+          showNotifications={showNotifications}
+          onToggleNotifications={handleToggleNotifications}
+          onNotificationClick={handleNotificationClick}
         />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-5xl mx-auto">{renderContent()}</div>

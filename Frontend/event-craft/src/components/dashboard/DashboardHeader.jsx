@@ -1,7 +1,16 @@
 import React from 'react';
 import { FaSearch, FaBell, FaUserCircle, FaBars } from 'react-icons/fa';
 
-const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar  }) => {
+const DashboardHeader = ({
+  user,
+  searchTerm,
+  onSearchChange,
+  onToggleSidebar,
+  notificationCount,
+  showNotifications,
+  onToggleNotifications,
+  onNotificationClick
+}) => {
   const avatar = (() => {
     if (!user) return null;
     const name = user.full_name || user.email || '';
@@ -41,10 +50,41 @@ const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar  })
 
       {/* Right: notifications + user */}
       <div className="flex items-center gap-4 ml-4">
-        <button className="relative hidden sm:inline-flex cursor-pointer text-gray-500 hover:text-black transition-colors">
-          <FaBell size={18} />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
-        </button>
+        <div className="relative">
+          <button
+            onClick={onToggleNotifications}
+            className="relative hidden sm:inline-flex cursor-pointer text-gray-500 hover:text-black transition-colors"
+          >
+            <FaBell size={18} />
+            {notificationCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+            )}
+          </button>
+
+          {showNotifications && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-4 py-2 border-b border-gray-50">
+                <h3 className="font-bold text-sm">Notifications</h3>
+              </div>
+              {notificationCount > 0 ? (
+                <div
+                  onClick={onNotificationClick}
+                  className="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-start gap-3 transition-colors"
+                >
+                  <div className="w-2 h-2 mt-2 rounded-full bg-indigo-500 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">New Coffee Buddy Match!</p>
+                    <p className="text-xs text-gray-500 mt-1">We found someone who shares your interests.</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="px-4 py-8 text-center text-gray-400 text-sm">
+                  No new notifications
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {!user ? (
           <div className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded-lg transition-colors">
@@ -68,5 +108,4 @@ const DashboardHeader = ({ user, searchTerm, onSearchChange, onToggleSidebar  })
     </header>
   );
 };
-
 export default DashboardHeader;
