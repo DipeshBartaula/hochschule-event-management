@@ -15,6 +15,7 @@ import {
   FaTrash,
   FaSave,
   FaTimes,
+  FaTag,
 } from "react-icons/fa";
 import {
   fetchCategories,
@@ -22,6 +23,8 @@ import {
   updateCategory,
   deleteCategory,
 } from "../lib/api";
+import AdminTable from "../components/admin/AdminTable";
+import Pagination from "../components/admin/Pagination";
 
 const AdminConfiguration = () => {
   const { user } = useAuth();
@@ -33,6 +36,9 @@ const AdminConfiguration = () => {
   const [saving, setSaving] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const pageSize = 10;
 
   const loadCategories = async () => {
     setLoading(true);
@@ -59,6 +65,7 @@ const AdminConfiguration = () => {
       setNewCategory("");
       toast.success("Category added successfully");
       await loadCategories();
+      setCurrentPage(1);
     } catch (e) {
       toast.error(e.response?.data?.message || "Failed to add category");
       console.error(e);
@@ -107,53 +114,143 @@ const AdminConfiguration = () => {
     setSaving(false);
   };
 
-  // Filter categories based on search term
   const filteredCategories = categories.filter((cat) =>
     cat.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const totalPages = Math.ceil(filteredCategories.length / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Table columns configuration
+  const columns = [
+    {
+      key: "category",
+      label: "Category",
+      render: (cat) => {
+        const isEditing = editingId === cat.category_id;
+
+        if (isEditing) {
+          return (
+            <div className="flex items-center gap-3">
+              <input
+                value={editingValue}
+                onChange={(e) => setEditingValue(e.target.value)}
+                className="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                disabled={saving}
+                autoFocus
+              />
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+              <FaTag />
+            </div>
+            <div>
+              <div className="font-medium text-slate-900">{cat.name}</div>
+              <div className="text-xs text-slate-500">ID: {cat.category_id}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (cat) => {
+        if (cat.default) {
+          return (
+            <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-purple-50 text-purple-700">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></span>
+              Default
+            </span>
+          );
+        }
+        return (
+          <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-slate-50 text-slate-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-500 mr-1.5"></span>
+            Active
+          </span>
+        );
+      },
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      align: "right",
+      render: (cat) => {
+        const isEditing = editingId === cat.category_id;
+
+        if (isEditing) {
+          return (
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => handleUpdate(cat)}
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={saving || !editingValue.trim()}
+                title="Save changes"
+              >
+                <FaSave className="mr-1" />
+                Save
+              </button>
+              <button
+                onClick={handleCancelEdit}
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
+                disabled={saving}
+                title="Cancel editing"
+              >
+                <FaTimes className="mr-1" />
+                Cancel
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex items-center justify-end gap-2">
+            <button
+              onClick={() => handleEdit(cat)}
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 disabled:opacity-60 disabled:cursor-not-allowed"
+              disabled={saving}
+              title="Edit category"
+            >
+              <FaEdit />
+            </button>
+            <button
+              onClick={() => handleDelete(cat)}
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 disabled:opacity-60 disabled:cursor-not-allowed"
+              disabled={saving}
+              title="Delete category"
+            >
+              <FaTrash />
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar
         activeView={"configurations"}
-        setActiveView={() => {}}
+        setActiveView={() => { }}
         menuItems={[
-          {
-            id: "pending-events",
-            label: "Pending Events",
-            icon: FaClock,
-            path: "/admin/pending-events",
-          },
-          {
-            id: "changes-requested",
-            label: "Changes Requested",
-            icon: FaExclamationTriangle,
-            path: "/admin/changes-requested",
-          },
-          {
-            id: "approved",
-            label: "Approved",
-            icon: FaCheckCircle,
-            path: "/admin/approved-events",
-          },
-          {
-            id: "rejected",
-            label: "Rejected",
-            icon: FaTimesCircle,
-            path: "/admin/rejected-events",
-          },
-          {
-            id: "users",
-            label: "Users List",
-            icon: FaUsers,
-            path: "/admin/users",
-          },
-          {
-            id: "configurations",
-            label: "Configurations",
-            icon: FaCog,
-            path: "/admin/configurations",
-          },
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -168,14 +265,12 @@ const AdminConfiguration = () => {
         />
 
         <div className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-semibold">
-                Event Categories Management
-              </h1>
-              <div className="text-sm text-gray-500">
-                Total Categories: {filteredCategories.length}
+              <h1 className="text-2xl font-semibold">Event Categories Management</h1>
+              <div className="text-sm text-slate-500">
+                {filteredCategories.length} total categor{filteredCategories.length !== 1 ? 'ies' : 'y'}
               </div>
             </div>
 
@@ -191,7 +286,7 @@ const AdminConfiguration = () => {
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                   placeholder="Enter category name..."
-                  className="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="flex-1 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                   disabled={saving}
                 />
                 <button
@@ -205,121 +300,28 @@ const AdminConfiguration = () => {
               </form>
             </div>
 
-            {/* Loading State */}
-            {loading && (
-              <div className="text-gray-500 text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
-                <p className="mt-2">Loading categories...</p>
-              </div>
-            )}
+            {/* Categories Table */}
+            <AdminTable
+              columns={columns}
+              data={paginatedCategories}
+              getRowKey={(cat) => cat.category_id}
+              loading={loading}
+              emptyMessage={
+                searchTerm
+                  ? "No categories found matching your search."
+                  : "No categories found. Add your first category above."
+              }
+            />
 
-            {/* Empty State */}
-            {!loading && filteredCategories.length === 0 && (
-              <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-                <div className="text-gray-400 text-5xl mb-4">
-                  <FaCog className="mx-auto" />
-                </div>
-                <p className="text-gray-500 text-lg">
-                  {searchTerm
-                    ? "No categories found matching your search."
-                    : "No categories found. Add your first category above."}
-                </p>
-              </div>
-            )}
-
-            {/* Categories List */}
+            {/* Pagination */}
             {!loading && filteredCategories.length > 0 && (
-              <div className="space-y-3">
-                {filteredCategories.map((cat) => {
-                  const isEditing = editingId === cat.category_id;
-
-                  return (
-                    <div
-                      key={cat.category_id}
-                      className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow"
-                    >
-                      <div className="absolute left-0 top-0 h-full w-1 bg-emerald-500" />
-
-                      <div className="ml-1 p-4 flex items-center gap-4">
-                        {isEditing ? (
-                          <>
-                            {/* Edit Mode */}
-                            <div className="flex-1 flex items-center gap-3">
-                              <input
-                                value={editingValue}
-                                onChange={(e) =>
-                                  setEditingValue(e.target.value)
-                                }
-                                className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                                disabled={saving}
-                                autoFocus
-                              />
-                            </div>
-
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => handleUpdate(cat)}
-                                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={saving || !editingValue.trim()}
-                              >
-                                <FaSave className="mr-1" />
-                                Save
-                              </button>
-                              <button
-                                onClick={handleCancelEdit}
-                                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
-                                disabled={saving}
-                              >
-                                <FaTimes className="mr-1" />
-                                Cancel
-                              </button>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            {/* View Mode */}
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-2">
-                                <div className="text-lg font-semibold text-slate-900">
-                                  {" "}
-                                  {cat.name}
-                                </div>
-                                {cat.default && (
-                                  <span className="inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-medium text-purple-700">
-                                    DEFAULT
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-slate-400 mt-1">
-                                Category ID: {cat.category_id}
-                              </div>
-                            </div>
-
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => handleEdit(cat)}
-                                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={saving}
-                              >
-                                <FaEdit className="mr-1" />
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => handleDelete(cat)}
-                                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-red-100 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={saving}
-                              >
-                                <FaTrash className="mr-1" />
-                                Delete
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                pageSize={pageSize}
+                totalItems={filteredCategories.length}
+              />
             )}
           </div>
         </div>

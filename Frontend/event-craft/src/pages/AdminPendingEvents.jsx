@@ -5,9 +5,10 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { fetchPendingEvents } from "../lib/api";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaCalendarAlt, FaMapMarkerAlt, FaUser } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
 import Spinner from "../components/dashboard/Spinner";
-import { formatEventDate, formatEventTime } from "../utils/dateUtils";
+import EventCard from "../components/admin/EventCard";
+import Pagination from "../components/admin/Pagination";
 
 export default function AdminPendingEvents() {
   const { user } = useAuth();
@@ -15,7 +16,10 @@ export default function AdminPendingEvents() {
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const nav = useNavigate();
+
+  const pageSize = 10;
 
   useEffect(() => {
     let mounted = true;
@@ -23,7 +27,6 @@ export default function AdminPendingEvents() {
       try {
         const data = await fetchPendingEvents();
         console.log("Pending events data:", data);
-        // The data is now correctly extracted in the API function
         // Filter for events that need admin review (null disapproval_reason)
         const eventsForReview = Array.isArray(data) ?
           data.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
@@ -39,9 +42,19 @@ export default function AdminPendingEvents() {
     return () => (mounted = false);
   }, []);
 
+  // Pagination logic
+  const totalPages = Math.ceil(events.length / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedEvents = events.slice(startIndex, endIndex);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-      {/* Sidebar expects props similar to your user dashboard; adjust if needed */}
       <Sidebar
         activeView={"pending-events"}
         setActiveView={() => { }}
@@ -61,75 +74,47 @@ export default function AdminPendingEvents() {
         <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
-            <h1 className="text-2xl font-semibold mb-6">Pending Events for Approval</h1>
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-semibold">Pending Events for Approval</h1>
+              <div className="text-sm text-slate-500">
+                {events.length} total event{events.length !== 1 ? 's' : ''}
+              </div>
+            </div>
 
             {loading && <div className="text-center py-12 text-gray-500">
               <Spinner size="lg" state="your events pending for approval" />
             </div>}
+
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No pending events found.</div>
             )}
 
-            <div className="grid gap-4">
-              {events.map((ev) => (
-                <div key={ev.event_id} className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
-                  <div className="absolute left-0 top-0 h-full w-1 bg-blue-500" />
-                  <div className="ml-1 p-4 flex items-center gap-4">
-                    <img
-                      src={ev.eventThumbnail || '/placeholder-event.jpg'}
-                      alt={ev.title}
-                      className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+            {!loading && events.length > 0 && (
+              <>
+                <div className="grid gap-4">
+                  {paginatedEvents.map((ev) => (
+                    <EventCard
+                      key={ev.event_id}
+                      event={ev}
+                      onPrimaryAction={(id) => nav(`/admin/events/${id}`)}
+                      onSecondaryAction={(id) => nav(`/admin/events/${id}?action=quick-approve`)}
+                      primaryActionLabel="Review"
+                      secondaryActionLabel="Quick Approve"
+                      statusBadge={{ label: "PENDING REVIEW", color: "bg-blue-50 text-blue-700" }}
+                      borderColor="bg-blue-500"
                     />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="text-lg font-semibold text-slate-900">{ev.title}</div>
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">
-                          PENDING REVIEW
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mb-2">
-                        <div className="flex items-center gap-1">
-                          <FaCalendarAlt className="text-slate-400" />
-                          <span>{formatEventDate(ev.event_date)}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <FaClock className="text-slate-400" />
-                          <span>{formatEventTime(ev.event_start_time)}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <FaMapMarkerAlt className="text-slate-400" />
-                          <span>{ev.location}</span>
-                        </div>
-                      </div>
-                      {ev.User && (
-                        <div className="flex items-center gap-1 text-sm text-slate-500 mb-2">
-                          <FaUser className="text-slate-400" />
-                          <span>{ev.User.full_name}</span>
-                        </div>
-                      )}
-                      <div className="text-sm text-slate-600 line-clamp-2">
-                        {ev.description}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <button
-                        onClick={() => nav(`/admin/events/${ev.event_id}`)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
-                      >
-                        Review
-                      </button>
-                      <button
-                        onClick={() => nav(`/admin/events/${ev.event_id}?action=quick-approve`)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
-                      >
-                        Quick Approve
-                      </button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  pageSize={pageSize}
+                  totalItems={events.length}
+                />
+              </>
+            )}
           </div>
         </div>
       </main>
