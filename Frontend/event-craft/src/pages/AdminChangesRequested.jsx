@@ -13,10 +13,10 @@ export default function AdminChangesRequested() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const nav = useNavigate();
 
-  const IMAGE_BASE_URL = 'https://gdsd-project-group-3.onrender.com/'
+  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
   useEffect(() => {
     let mounted = true;
@@ -39,7 +39,7 @@ export default function AdminChangesRequested() {
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar
         activeView={"changes-requested"}
-        setActiveView={() => {}}
+        setActiveView={() => { }}
         menuItems={[
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
@@ -53,7 +53,7 @@ export default function AdminChangesRequested() {
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Events with Requested Changes</h1>

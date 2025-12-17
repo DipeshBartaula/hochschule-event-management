@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle,FaCog, FaUsers } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers } from "react-icons/fa";
 import * as api from "../lib/api";
 
 import { MOCK_EVENTS } from "../data/mockEvents";
@@ -19,7 +19,7 @@ export default function AdminApprovedEvents() {
   const [searchTerm, setSearchTerm] = useState("");
   const nav = useNavigate();
 
-  const IMAGE_BASE_URL = 'https://gdsd-project-group-3.onrender.com/';
+  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
   useEffect(() => {
     let mounted = true;
@@ -73,19 +73,19 @@ export default function AdminApprovedEvents() {
         activeView={"approved"}
         setActiveView={() => { }}
         menuItems={[
-                  { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-                  { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-                  { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-                  { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-                  { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-                  { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-                ]}
+          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
+        ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Approved Events</h1>

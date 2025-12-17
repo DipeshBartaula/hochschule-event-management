@@ -17,7 +17,7 @@ export default function AdminRejectedEvents() {
   const [searchTerm, setSearchTerm] = useState("");
   const nav = useNavigate();
 
-  const IMAGE_BASE_URL = 'https://gdsd-project-group-3.onrender.com/';
+  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
   useEffect(() => {
     let mounted = true;
@@ -83,7 +83,7 @@ export default function AdminRejectedEvents() {
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             <h1 className="text-2xl font-semibold mb-6">Rejected / Cancelled Events</h1>

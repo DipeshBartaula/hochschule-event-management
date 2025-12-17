@@ -1,6 +1,5 @@
 import axios from "axios";
-// Force using cloud backend as requested
-const API_BASE = 'https://gdsd-project-group-3.onrender.com/';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -31,7 +30,7 @@ export async function registerUser(payload) {
 const mapEvent = (e) => ({
   ...e,
   eventThumbnail: e.event_banner
-    ? `https://gdsd-project-group-3.onrender.com/${e.event_banner}`
+    ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
     : '/placeholder-event.jpg',
 });
 

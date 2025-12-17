@@ -17,7 +17,7 @@ const DashboardOverview = () => {
     const [recentReviews, setRecentReviews] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const FILE_BASE = 'https://gdsd-project-group-3.onrender.com';
+    const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
 
     useEffect(() => {
         const fetchData = async () => {
