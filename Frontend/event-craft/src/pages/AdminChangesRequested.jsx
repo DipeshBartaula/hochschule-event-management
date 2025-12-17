@@ -9,17 +9,17 @@ import { fetchEventsWithRequestedChanges } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
 import Pagination from "../components/admin/Pagination";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 export default function AdminChangesRequested() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [totalEvents, setTotalEvents] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const nav = useNavigate();
-
-  const pageSize = 10;
 
   useEffect(() => {
     let mounted = true;
@@ -27,10 +27,14 @@ export default function AdminChangesRequested() {
     const load = async () => {
       setLoading(true);
       try {
-        const data = await fetchEventsWithRequestedChanges();
-        console.log("changes requested events data:", data);
+        const response = await fetchEventsWithRequestedChanges({ page: currentPage, pageSize: ADMIN_PAGE_SIZE });
+        console.log("changes requested events response:", response);
+
+        const eventsData = response.events || response;
         if (!mounted) return;
-        setEvents(Array.isArray(data) ? data : []);
+
+        setEvents(Array.isArray(eventsData) ? eventsData : []);
+        setTotalEvents(response.total || (Array.isArray(eventsData) ? eventsData.length : 0));
       } catch (err) {
         console.error(err);
         toast.error("Failed to load events with requested changes");
@@ -41,13 +45,9 @@ export default function AdminChangesRequested() {
 
     load();
     return () => (mounted = false);
-  }, []);
+  }, [currentPage]);
 
-  // Pagination logic
-  const totalPages = Math.ceil(events.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedEvents = events.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(totalEvents / ADMIN_PAGE_SIZE);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -78,7 +78,7 @@ export default function AdminChangesRequested() {
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-semibold">Events with Requested Changes</h1>
               <div className="text-sm text-slate-500">
-                {events.length} total event{events.length !== 1 ? 's' : ''}
+                {totalEvents} total event{totalEvents !== 1 ? 's' : ''}
               </div>
             </div>
 
@@ -93,7 +93,7 @@ export default function AdminChangesRequested() {
             {!loading && events.length > 0 && (
               <>
                 <div className="grid gap-4">
-                  {paginatedEvents.map((ev) => (
+                  {events.map((ev) => (
                     <EventCard
                       key={ev.event_id}
                       event={ev}
@@ -110,8 +110,8 @@ export default function AdminChangesRequested() {
                   currentPage={currentPage}
                   totalPages={totalPages}
                   onPageChange={handlePageChange}
-                  pageSize={pageSize}
-                  totalItems={events.length}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  totalItems={totalEvents}
                 />
               </>
             )}

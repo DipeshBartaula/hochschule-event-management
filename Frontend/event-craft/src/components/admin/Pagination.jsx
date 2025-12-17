@@ -76,8 +76,8 @@ export default function Pagination({
                             key={pageNum}
                             onClick={() => onPageChange(pageNum)}
                             className={`w-10 h-10 cursor-pointer rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
-                                    ? 'bg-slate-700 text-white'
-                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                ? 'bg-slate-700 text-white'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                 }`}
                         >
                             {pageNum}

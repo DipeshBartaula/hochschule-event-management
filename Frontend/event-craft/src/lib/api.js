@@ -34,22 +34,34 @@ const mapEvent = (e) => ({
     : '/placeholder-event.jpg',
 });
 
-export async function fetchPendingEvents() {
+export async function fetchPendingEvents(params = {}) {
   // Ensure we have the latest token
   const currentToken = localStorage.getItem("accessToken");
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
 
-  console.log("Making API call to: /events/admin?status=Pending");
+  const queryParams = new URLSearchParams({ status: 'Pending' });
+  if (params.page) queryParams.append('page', params.page);
+  if (params.pageSize) queryParams.append('pageSize', params.pageSize);
+
+  console.log("Making API call to: /events/admin?", queryParams.toString());
   console.log("With token:", currentToken ? "Present" : "Missing");
 
   try {
-    const res = await api.get("/events/admin?status=Pending");
+    const res = await api.get(`/events/admin?${queryParams.toString()}`);
     console.log("Pending Events API Response:", res);
     console.log("Pending Events Data:", res.data);
     const raw = Array.isArray(res.data?.data) ? res.data.data : res.data;
-    return (raw || []).map(mapEvent);
+    const events = (raw || []).map(mapEvent);
+
+    // Return both events and total count for pagination
+    return {
+      events,
+      total: res.data?.meta?.total || res.data?.total || events.length,
+      page: res.data?.meta?.page || res.data?.page || params.page || 1,
+      pageSize: res.data?.meta?.pageSize || res.data?.pageSize || params.pageSize || events.length
+    };
   } catch (error) {
     console.error("Pending Events API Error:", error.response?.status, error.response?.data);
     throw error;
@@ -84,21 +96,34 @@ export async function requestChanges(eventId, payload = { reason: "" }) {
   return mapEvent(e);
 }
 
-export async function fetchEventsByStatus(status) {
+export async function fetchEventsByStatus(status, params = {}) {
   // Ensure we have the latest token
   const currentToken = localStorage.getItem("accessToken");
   if (currentToken) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
 
-  console.log("Making API call to:", `/events/admin?status=${encodeURIComponent(status)}`);
+  const queryParams = new URLSearchParams({ status: encodeURIComponent(status) });
+  if (params.page) queryParams.append('page', params.page);
+  if (params.pageSize) queryParams.append('pageSize', params.pageSize);
+
+  console.log("Making API call to:", `/events/admin?${queryParams.toString()}`);
   console.log("With token:", currentToken ? "Present" : "Missing");
 
   try {
-    const res = await api.get(`/events/admin?status=${encodeURIComponent(status)}`);
+    const res = await api.get(`/events/admin?${queryParams.toString()}`);
     console.log("API Response:", res);
     console.log("API Data:", res.data);
-    return res.data.data || res.data; // Handle both nested and direct data structures
+    const raw = res.data.data || res.data;
+    const events = Array.isArray(raw) ? raw : [];
+
+    // Return both events and total count for pagination
+    return {
+      events,
+      total: res.data?.meta?.total || res.data?.total || events.length,
+      page: res.data?.meta?.page || res.data?.page || params.page || 1,
+      pageSize: res.data?.meta?.pageSize || res.data?.pageSize || params.pageSize || events.length
+    };
   } catch (error) {
     console.error("API Error:", error.response?.status, error.response?.data);
     throw error;
@@ -115,11 +140,28 @@ export async function fetchEventsForReview() {
 }
 
 // Fetch events that admin requested changes for (Pending with non-null disapproval_reason)
-export async function fetchEventsWithRequestedChanges() {
-  const res = await api.get("/events/admin?status=Pending");
+export async function fetchEventsWithRequestedChanges(params = {}) {
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+
+  const queryParams = new URLSearchParams({ status: 'Pending' });
+  if (params.page) queryParams.append('page', params.page);
+  if (params.pageSize) queryParams.append('pageSize', params.pageSize);
+
+  const res = await api.get(`/events/admin?${queryParams.toString()}`);
   // Filter for events with requested changes (non-null disapproval_reason)
-  const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-  return events.filter(event => event.disapproval_reason !== null);
+  const allEvents = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+  const events = allEvents.filter(event => event.disapproval_reason !== null);
+
+  // Return both events and total count for pagination
+  return {
+    events,
+    total: events.length, // Total filtered events
+    page: res.data?.meta?.page || res.data?.page || params.page || 1,
+    pageSize: res.data?.meta?.pageSize || res.data?.pageSize || params.pageSize || events.length
+  };
 }
 
 export async function fetchAllEvents() {
@@ -226,9 +268,23 @@ export async function testAdminAPI() {
   }
 }
 
-export async function fetchCategories() {
-  const res = await api.get("/categories");
-  return res.data.data || res.data;
+export async function fetchCategories(params = {}) {
+  const queryParams = new URLSearchParams();
+  if (params.page) queryParams.append('page', params.page);
+  if (params.pageSize) queryParams.append('pageSize', params.pageSize);
+
+  const url = queryParams.toString() ? `/categories?${queryParams.toString()}` : '/categories';
+  const res = await api.get(url);
+
+  const categories = res.data.data || res.data;
+
+  // Return both categories and total count for pagination
+  return {
+    categories: Array.isArray(categories) ? categories : [],
+    total: res.data?.meta?.total || res.data?.total || (Array.isArray(categories) ? categories.length : 0),
+    page: res.data?.meta?.page || res.data?.page || params.page || 1,
+    pageSize: res.data?.meta?.pageSize || res.data?.pageSize || params.pageSize || (Array.isArray(categories) ? categories.length : 0)
+  };
 }
 
 export async function createCategory(payload) {

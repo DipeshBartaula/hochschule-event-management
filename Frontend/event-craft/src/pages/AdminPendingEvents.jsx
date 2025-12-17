@@ -9,29 +9,34 @@ import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, 
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
 import Pagination from "../components/admin/Pagination";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 export default function AdminPendingEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [totalEvents, setTotalEvents] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const nav = useNavigate();
 
-  const pageSize = 10;
-
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const data = await fetchPendingEvents();
-        console.log("Pending events data:", data);
-        // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(data) ?
-          data.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
-          [];
-        if (mounted) setEvents(eventsForReview);
+        setLoading(true);
+        const response = await fetchPendingEvents({ page: currentPage, pageSize: ADMIN_PAGE_SIZE });
+        console.log("Pending events response:", response);
+
+        // Handle response structure - backend should already filter for events needing review
+        const eventsData = response.events || response;
+        const events = Array.isArray(eventsData) ? eventsData : [];
+
+        if (mounted) {
+          setEvents(events);
+          setTotalEvents(response.total || events.length);
+        }
       } catch (e) {
         console.error(e);
         toast.error("Failed to load events");
@@ -40,13 +45,9 @@ export default function AdminPendingEvents() {
       }
     })();
     return () => (mounted = false);
-  }, []);
+  }, [currentPage]);
 
-  // Pagination logic
-  const totalPages = Math.ceil(events.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedEvents = events.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(totalEvents / ADMIN_PAGE_SIZE);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -77,7 +78,7 @@ export default function AdminPendingEvents() {
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-semibold">Pending Events for Approval</h1>
               <div className="text-sm text-slate-500">
-                {events.length} total event{events.length !== 1 ? 's' : ''}
+                {totalEvents} total event{totalEvents !== 1 ? 's' : ''}
               </div>
             </div>
 
@@ -92,7 +93,7 @@ export default function AdminPendingEvents() {
             {!loading && events.length > 0 && (
               <>
                 <div className="grid gap-4">
-                  {paginatedEvents.map((ev) => (
+                  {events.map((ev) => (
                     <EventCard
                       key={ev.event_id}
                       event={ev}
@@ -110,8 +111,8 @@ export default function AdminPendingEvents() {
                   currentPage={currentPage}
                   totalPages={totalPages}
                   onPageChange={handlePageChange}
-                  pageSize={pageSize}
-                  totalItems={events.length}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  totalItems={totalEvents}
                 />
               </>
             )}

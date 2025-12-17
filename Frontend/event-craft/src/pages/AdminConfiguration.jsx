@@ -25,10 +25,12 @@ import {
 } from "../lib/api";
 import AdminTable from "../components/admin/AdminTable";
 import Pagination from "../components/admin/Pagination";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 const AdminConfiguration = () => {
   const { user } = useAuth();
   const [categories, setCategories] = useState([]);
+  const [totalCategories, setTotalCategories] = useState(0);
   const [loading, setLoading] = useState(true);
   const [newCategory, setNewCategory] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -38,13 +40,15 @@ const AdminConfiguration = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const pageSize = 10;
-
   const loadCategories = async () => {
     setLoading(true);
     try {
-      const data = await fetchCategories();
-      setCategories(Array.isArray(data) ? data : []);
+      const response = await fetchCategories({ page: currentPage, pageSize: ADMIN_PAGE_SIZE });
+      console.log("Categories response:", response);
+
+      const categoriesData = response.categories || response;
+      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+      setTotalCategories(response.total || (Array.isArray(categoriesData) ? categoriesData.length : 0));
     } catch (e) {
       toast.error("Failed to load categories");
       console.error(e);
@@ -54,7 +58,7 @@ const AdminConfiguration = () => {
 
   useEffect(() => {
     loadCategories();
-  }, []);
+  }, [currentPage]);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -114,14 +118,7 @@ const AdminConfiguration = () => {
     setSaving(false);
   };
 
-  const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalPages = Math.ceil(filteredCategories.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(totalCategories / ADMIN_PAGE_SIZE);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -270,7 +267,7 @@ const AdminConfiguration = () => {
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-semibold">Event Categories Management</h1>
               <div className="text-sm text-slate-500">
-                {filteredCategories.length} total categor{filteredCategories.length !== 1 ? 'ies' : 'y'}
+                {totalCategories} total categor{totalCategories !== 1 ? 'ies' : 'y'}
               </div>
             </div>
 
@@ -303,24 +300,20 @@ const AdminConfiguration = () => {
             {/* Categories Table */}
             <AdminTable
               columns={columns}
-              data={paginatedCategories}
+              data={categories}
               getRowKey={(cat) => cat.category_id}
               loading={loading}
-              emptyMessage={
-                searchTerm
-                  ? "No categories found matching your search."
-                  : "No categories found. Add your first category above."
-              }
+              emptyMessage="No categories found. Add your first category above."
             />
 
             {/* Pagination */}
-            {!loading && filteredCategories.length > 0 && (
+            {!loading && categories.length > 0 && (
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
                 onPageChange={handlePageChange}
-                pageSize={pageSize}
-                totalItems={filteredCategories.length}
+                pageSize={ADMIN_PAGE_SIZE}
+                totalItems={totalCategories}
               />
             )}
           </div>

@@ -23,6 +23,7 @@ import {
 import { fetchUsers, toggleUserStatus } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import { getAvatarColorByRole, getRoleBadgeColor, getStatusBadgeColor } from "../utils/userUtils";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 export default function AdminUsersList() {
   const { user } = useAuth();
@@ -36,7 +37,6 @@ export default function AdminUsersList() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const usersPerPage = 10;
 
   useEffect(() => {
     loadUsers();
@@ -47,7 +47,7 @@ export default function AdminUsersList() {
       setLoading(true);
       const params = {
         page: currentPage,
-        limit: usersPerPage,
+        limit: ADMIN_PAGE_SIZE,
         search: searchQuery,
         status: statusFilter !== "all" ? statusFilter : undefined,
         role: roleFilter !== "all" ? roleFilter : undefined,
@@ -55,7 +55,7 @@ export default function AdminUsersList() {
 
       const response = await fetchUsers(params);
       setUsers(response.users || []);
-      setTotalPages(Math.ceil((response.total || 0) / usersPerPage));
+      setTotalPages(Math.ceil((response.total || 0) / ADMIN_PAGE_SIZE));
     } catch (error) {
       console.error("Error loading users:", error);
       toast.error("Failed to load users");
@@ -122,7 +122,7 @@ export default function AdminUsersList() {
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-semibold">Users Management</h1>
               <div className="text-sm text-gray-500">
-                Total Users: {users.length > 0 ? `${(currentPage - 1) * usersPerPage + 1}-${Math.min(currentPage * usersPerPage, users.length)} of many` : '0'}
+                Total Users: {users.length > 0 ? `${(currentPage - 1) * ADMIN_PAGE_SIZE + 1}-${Math.min(currentPage * ADMIN_PAGE_SIZE, users.length)} of many` : '0'}
               </div>
             </div>
 
