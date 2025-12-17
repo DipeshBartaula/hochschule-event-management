@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import apiService from "../services/api";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import Sidebar from "../components/dashboard/Sidebar";
+import Navbar from "../components/Navbar";
 import {
   FaComments,
   FaStar,
@@ -187,14 +188,20 @@ const EventDetails = () => {
 
   return (
     <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
-      <Sidebar
-        activeView={activeView}
-        setActiveView={handleSidebarNavigation}
-        menuItems={sidebarItems}
-      />
+      {user && (
+        <Sidebar
+          activeView={activeView}
+          setActiveView={handleSidebarNavigation}
+          menuItems={sidebarItems}
+        />
+      )}
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden bg-gray-50/50">
-        <DashboardHeader user={user} />
+        {user ? (
+          <DashboardHeader user={user} />
+        ) : (
+          <Navbar showBrand={true} />
+        )}
 
         <div className="flex-1 overflow-y-auto w-full p-4 md:p-8">
           <div className="max-w-6xl mx-auto space-y-8">
@@ -309,14 +316,17 @@ const EventDetails = () => {
                     </div>
                   )}
 
-                  {user && !isOwner && (
+                  {!user ? (
+                    <button
+                      onClick={() => navigate('/login')}
+                      className="w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                    >
+                      <FaSignInAlt size={20} /> Login to Join Event
+                    </button>
+                  ) : user && !isOwner && (
                     <button
                       onClick={() => {
                         if (isJoined) return;
-                        if (!user) {
-                          setShowLoginPrompt(true);
-                          return;
-                        }
                         if (user.role === "EventOwner") {
                           Swal.fire({
                             icon: "info",

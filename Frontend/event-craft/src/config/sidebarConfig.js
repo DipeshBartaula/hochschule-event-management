@@ -1,16 +1,8 @@
 import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaTachometerAlt, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt, FaClock, FaExclamationTriangle } from 'react-icons/fa';
 
 export const sidebarConfig = {
-    guest: [
-        { id: "home", label: "Home", icon: FaHome, path: '/' },
-        { id: "categories", label: "Event Categories", icon: FaList },
-        { id: "search", label: "Search Events", icon: FaSearch },
-        { id: "login", label: "Login", icon: FaSignInAlt, path: '/login' },
-        { id: "signup", label: "Sign Up", icon: FaUserPlus, path: '/signup' },
-    ],
-
     user: [
-        { id: "home", label: "Home", icon: FaHome, path: '/' },
+        { id: "search", label: "Search Events", icon: FaSearch, path: '/search' },
         { id: "my-events", label: "My Events", icon: FaCalendarAlt },
         { id: "inbox", label: "Messages", icon: FaComments },
         { id: "coffee", label: "Coffee Buddies", icon: FaCoffee },
