@@ -23,7 +23,7 @@ export class OrganizerController {
         return this.organizerService.getDashboardStats((req.user as SafeUser).user_id);
     }
 
-    @Get('analytics/top-events')
+    @Get('dashboard/top-events')
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Get top performing events by attendance' })
     @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -32,6 +32,20 @@ export class OrganizerController {
             (req.user as SafeUser).user_id,
             limit ? Number(limit) : 3,
         );
+    }
+
+    @Get('analytics/insights')
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Get organizer analytics insights (occupancy, show-up rates, trends)' })
+    getAnalyticsInsights(@Req() req: Request) {
+        return this.organizerService.getAnalyticsInsights((req.user as SafeUser).user_id);
+    }
+
+    @Get('dashboard/recent-reviews')
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Get recent reviews for organizer events' })
+    getRecentReviews(@Req() req: Request) {
+        return this.organizerService.getRecentReviews((req.user as SafeUser).user_id);
     }
 
     @Get('events')
