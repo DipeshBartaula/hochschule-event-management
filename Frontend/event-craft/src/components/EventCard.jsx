@@ -12,11 +12,11 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
     const categoryName = event.Category?.name || (event.category ? event.category : 'Event');
 
     const statusColors = {
-        Approved: 'bg-emerald-500',
-        Disapproved: 'bg-red-500',
-        Pending: 'bg-amber-400',
-        Ended: 'bg-gray-500',
-        Cancelled: 'bg-slate-700',
+        Approved: 'bg-emerald-500/80',
+        Disapproved: 'bg-red-500/80',
+        Pending: 'bg-amber-400/80',
+        Ended: 'bg-gray-500/80',
+        Cancelled: 'bg-slate-700/80',
     };
 
     return (
@@ -49,8 +49,11 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
                     </div>
 
                     {organizerMode ? (
-                        <div className={`px-4 py-2 rounded-2xl shadow-sm text-xs font-bold text-white backdrop-blur-md ${statusColors[event.status] || 'bg-gray-400'}`}>
-                            {event.status}
+                        <div className={`px-4 py-2 rounded-2xl shadow-sm text-xs font-bold text-white backdrop-blur-md ${event.status === 'Pending' && event.disapprovalReason
+                                ? 'bg-orange-500/80'
+                                : (statusColors[event.status] || 'bg-gray-400/80')
+                            }`}>
+                            {event.status === 'Pending' && event.disapprovalReason ? 'Changes Requested' : event.status}
                         </div>
                     ) : (
                         <div className={`px-4 py-2 rounded-2xl shadow-sm text-xs font-bold flex items-center gap-1 backdrop-blur-md ${Number(event.price) > 0 ? 'bg-white/90 text-gray-900' : 'bg-emerald-500/90 text-white'}`}>
@@ -63,8 +66,8 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
                 {/* Organizer Specific Status Messages */}
                 {organizerMode && (event.status === 'Disapproved' || event.status === 'Pending') && event.disapprovalReason && (
                     <div className="absolute bottom-4 left-4 right-4 z-20">
-                        <div className="bg-red-500/90 backdrop-blur-sm text-white text-[11px] px-3 py-2 rounded-xl border border-red-400/50 shadow-sm leading-tight">
-                            <span className="font-bold uppercase opacity-75 text-[10px] block mb-0.5">Reason:</span>
+                        <div className="bg-red-500/70 backdrop-blur-md text-white text-[11px] px-3 py-2 rounded-xl border border-red-400/30 shadow-sm leading-tight">
+                            <span className="font-bold uppercase opacity-90 text-[10px] block mb-0.5">Reason:</span>
                             {event.disapprovalReason}
                         </div>
                     </div>

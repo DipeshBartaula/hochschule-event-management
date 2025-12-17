@@ -94,6 +94,7 @@ const apiService = {
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0,
             owner_id: e.owner_id,
+            disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
         }));
     },
 

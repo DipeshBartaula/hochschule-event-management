@@ -42,6 +42,11 @@ const OrganizerDashboard = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const pageSize = 6;
+
     const organizerMenuItems = getSidebarItems(user);
 
     const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
@@ -60,10 +65,15 @@ const OrganizerDashboard = () => {
                 const response = await apiService.ownerEvents({
                     search: searchTerm,
                     status: statusFilter || undefined,
-                    pageSize: 50
+                    page: currentPage,
+                    pageSize: pageSize
                 });
 
                 const items = apiService.normalizeEvents(response.data || []);
+
+                if (response.meta) {
+                    setTotalPages(response.meta.totalPages);
+                }
 
                 setEvents(items);
             } catch (err) {
@@ -74,6 +84,11 @@ const OrganizerDashboard = () => {
         };
 
         loadEvents();
+    }, [statusFilter, searchTerm, currentPage]);
+
+    // Reset page when filters change
+    useEffect(() => {
+        setCurrentPage(1);
     }, [statusFilter, searchTerm]);
 
     const eventData = (e) => ({
@@ -200,6 +215,9 @@ const OrganizerDashboard = () => {
                         }}
                         onEditClick={handleEditEvent}
                         onDeleteClick={handleDeleteEvent}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
                     />
                 );
 
@@ -222,10 +240,10 @@ const OrganizerDashboard = () => {
                 return <AnalyticsView />;
 
             case 'inbox':
-                return <ChatContainer user={user}/>;
+                return <ChatContainer user={user} />;
 
             case 'chat':
-                return <ChatContainer user={user}/>;
+                return <ChatContainer user={user} />;
 
             default:
                 return (

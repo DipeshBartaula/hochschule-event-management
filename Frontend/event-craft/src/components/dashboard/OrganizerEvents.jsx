@@ -2,7 +2,19 @@ import React from 'react';
 import { FaPlusCircle } from 'react-icons/fa';
 import EventCard from '../EventCard';
 
-const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick, statusFilter, setStatusFilter }) => {
+import Pagination from '../admin/Pagination';
+
+const OrganizerEvents = ({
+    events,
+    onCreateClick,
+    onEditClick,
+    onDeleteClick,
+    statusFilter,
+    setStatusFilter,
+    currentPage,
+    totalPages,
+    onPageChange
+}) => {
 
     return (
         <>
@@ -48,18 +60,30 @@ const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick, st
                     </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {events.map((event) => (
-                        <div key={event.eventId} className="h-full">
-                            <EventCard
-                                event={event}
-                                organizerMode={true}
-                                onEdit={onEditClick}
-                                onDelete={onDeleteClick}
-                            />
-                        </div>
-                    ))}
-                </div>
+                <>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {events.map((event) => (
+                            <div key={event.eventId} className="h-full">
+                                <EventCard
+                                    event={event}
+                                    organizerMode={true}
+                                    onEdit={onEditClick}
+                                    onDelete={onDeleteClick}
+                                />
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="mt-8 pb-8">
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={onPageChange}
+                            pageSize={9}
+                            totalItems={totalPages * 9} // Approximation if totalItems not passed, or we assume pagination handles showing standard ranges
+                        />
+                    </div>
+                </>
             )}
         </>
     );

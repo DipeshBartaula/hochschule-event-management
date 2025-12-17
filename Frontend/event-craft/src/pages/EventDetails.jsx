@@ -242,6 +242,23 @@ const EventDetails = () => {
                   )}
 
                   <div className="mb-6">
+                    {/* Disapproval Reason Alert */}
+                    {(isOwner || user?.role === 'Admin') && event.disapprovalReason && (
+                      <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
+                        <div className="bg-red-100 text-red-600 rounded-full p-2 shrink-0 mt-0.5">
+                          <FaInfoCircle size={16} />
+                        </div>
+                        <div>
+                          <h4 className="text-red-800 font-bold text-sm uppercase tracking-wide mb-1">
+                            Changes Requested / Disapproved
+                          </h4>
+                          <p className="text-red-700 text-sm leading-relaxed">
+                            {event.disapprovalReason}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-2 mb-3">
                       <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full">
                         {event.category || 'Event'}
