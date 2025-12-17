@@ -162,7 +162,7 @@ model User {
   password_hash   String            @db.VarChar(255)
   role            User_role
   user_id         Int               @id @default(autoincrement())
-  verified_status Boolean           @default(false)
+  verified_status Boolean           @default(true)
   phone_number    String?           @db.VarChar(20)
   ChatGroupMember ChatGroupMember[]
   ChatMessage     ChatMessage[]
