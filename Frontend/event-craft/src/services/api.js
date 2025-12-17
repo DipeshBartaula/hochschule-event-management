@@ -41,6 +41,7 @@ const apiService = {
                     : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
                 organizerName: e?.User?.full_name|| 'Event Owner',
                 status: e.status || 'Pending',
+                owner_id : e.owner_id,
             }));
         } catch (error) {
             console.error('Error fetching events:', error);
@@ -78,7 +79,8 @@ const apiService = {
                 : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
-            priceValue: Number(e.price) || 0
+            priceValue: Number(e.price) || 0,
+            owner_id : e.owner_id,
         }));
     },
 

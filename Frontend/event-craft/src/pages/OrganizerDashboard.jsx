@@ -50,8 +50,6 @@ const OrganizerDashboard = () => {
         const loadEvents = async () => {
             setLoading(true);
             try {
-                // Use the correct API: ownerEvents (GET /events/owner)
-                // This filters by the logged-in user and returns full event details (unlike /organizer/events)
                 const response = await apiService.ownerEvents({
                     search: searchTerm,
                     status: statusFilter || undefined,
