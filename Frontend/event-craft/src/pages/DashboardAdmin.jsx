@@ -11,11 +11,13 @@ import {
   FaUsers,
   FaCalendarAlt,
   FaExclamationTriangle,
-  FaBars
+  FaBars,
+  FaMapMarkerAlt
 } from "react-icons/fa";
-import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges, testAdminAPI } from "../lib/api";
+import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges } from "../lib/api";
 import { getSidebarItems } from "../config/sidebarConfig";
 import Spinner from "../components/dashboard/Spinner";
+import { formatEventDate, formatEventTime } from "../utils/dateUtils";
 
 export default function DashboardAdmin() {
   const { user } = useAuth();
@@ -37,54 +39,21 @@ export default function DashboardAdmin() {
       try {
         setLoading(true);
 
-        // First, test the API connectivity
-        console.log("=== API CONNECTIVITY TEST ===");
-        const testResult = await testAdminAPI();
-        console.log("API Test Result:", testResult);
+        const pendingResponse = await fetchPendingEvents({ page: 1, pageSize: 3 });
+        const pendingData = pendingResponse.events || pendingResponse;
+        if (mounted) setPendingEvents(Array.isArray(pendingData) ? pendingData : []);
 
-        // Fetch all pending events first to debug
-        console.log("=== FETCHING PENDING EVENTS ===");
-        const pending = await fetchPendingEvents();
-        console.log("Raw pending events from API:", pending);
-        console.log("User role:", user?.role);
+        const changesResponse = await fetchEventsWithRequestedChanges({ page: 1, pageSize: 3 });
+        const changesData = changesResponse.events || changesResponse;
+        if (mounted) setChangesRequestedEvents(Array.isArray(changesData) ? changesData : []);
 
-        // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(pending) ?
-          pending.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
-          [];
-        console.log("Filtered events for review:", eventsForReview);
+        const approvedResponse = await fetchEventsByStatus("Approved", { page: 1, pageSize: 3 });
+        const approvedData = approvedResponse.events || approvedResponse;
+        if (mounted) setApprovedEvents(Array.isArray(approvedData) ? approvedData : []);
 
-        if (mounted) setPendingEvents(eventsForReview.slice(0, 4));
-
-        // Fetch events with requested changes
-        try {
-          const changesRequested = await fetchEventsWithRequestedChanges();
-          console.log("Changes requested events:", changesRequested);
-          if (mounted) setChangesRequestedEvents(Array.isArray(changesRequested) ? changesRequested.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Changes requested events fetch failed:", e);
-          if (mounted) setChangesRequestedEvents([]);
-        }
-
-        // Fetch approved events
-        try {
-          const approved = await fetchEventsByStatus("Approved");
-          console.log("Approved events:", approved);
-          if (mounted) setApprovedEvents(Array.isArray(approved) ? approved.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Approved events fetch failed:", e);
-          if (mounted) setApprovedEvents([]);
-        }
-
-        // Fetch rejected events (using Disapproved status as per API)
-        try {
-          const rejected = await fetchEventsByStatus("Disapproved");
-          console.log("Rejected events:", rejected);
-          if (mounted) setRejectedEvents(Array.isArray(rejected) ? rejected.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Rejected events fetch failed:", e);
-          if (mounted) setRejectedEvents([]);
-        }
+        const rejectedResponse = await fetchEventsByStatus("Disapproved", { page: 1, pageSize: 3 });
+        const rejectedData = rejectedResponse.events || rejectedResponse;
+        if (mounted) setRejectedEvents(Array.isArray(rejectedData) ? rejectedData : []);
 
       } catch (error) {
         console.error("Error loading events:", error);
@@ -139,15 +108,15 @@ export default function DashboardAdmin() {
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-4 lg:p-8">
           <div className="max-w-7xl mx-auto">
             <h1 className="text-2xl font-semibold mb-8">Admin Dashboard</h1>
 
             {loading && (
               <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="admin dashboard" />
-            </div>
+                <Spinner size="lg" state="admin dashboard" />
+              </div>
             )}
 
             {!loading && (
@@ -183,9 +152,7 @@ export default function DashboardAdmin() {
                                   PENDING
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                             <button
                               onClick={(e) => {
@@ -236,9 +203,7 @@ export default function DashboardAdmin() {
                                 CHANGES REQUESTED
                               </span>
                             </div>
-                            <div className="text-xs text-slate-500 mb-2">
-                              {formatEventDateTime(event)}
-                            </div>
+                            {formatEventDateTime(event)}
                             {event.disapproval_reason && (
                               <div className="text-xs text-orange-700 mb-2 p-2 bg-orange-50 rounded-md">
                                 <strong>Feedback:</strong> {event.disapproval_reason.substring(0, 100)}
@@ -295,9 +260,7 @@ export default function DashboardAdmin() {
                                   APPROVED
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                           </div>
                         ))}
@@ -337,9 +300,7 @@ export default function DashboardAdmin() {
                                   REJECTED
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                           </div>
                         ))}

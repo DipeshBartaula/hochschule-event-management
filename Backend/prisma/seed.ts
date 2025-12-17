@@ -43,17 +43,23 @@ async function main() {
   // Reset auto-increment counters to start from 1
   await prisma.$executeRaw`ALTER TABLE Category AUTO_INCREMENT = 1`;
   await prisma.$executeRaw`ALTER TABLE User AUTO_INCREMENT = 1`;
-  
+
 
   // 2. Create Categories
   const categoriesData = [
     { name: 'Technology', default: true },
-    { name: 'Music',  default: true},
-    { name: 'Business',  default: true },
-    { name: 'Art' ,  default: true},
-    { name: 'Sports' ,  default: true},
+    { name: 'Music', default: true },
+    { name: 'Business', default: true },
+    { name: 'Art', default: true },
+    { name: 'Sports', default: true },
+    { name: 'Food', default: true },
+    { name: 'Education', default: true },
+    { name: 'Hobbies', default: true },
+    { name: 'Community', default: true },
+    { name: 'Nature', default: true },
+    { name: 'Other', default: true },
   ];
-  
+
   await prisma.category.createMany({ data: categoriesData });
   const categories = await prisma.category.findMany({
     orderBy: { category_id: 'asc' },
@@ -150,7 +156,7 @@ async function main() {
       owner_id: owner.user_id,
       title: 'Startup Pitch Night',
       description: 'Local startups pitch their ideas to investors and mentors.',
-      category_id: categories[2].category_id, 
+      category_id: categories[2].category_id,
       latitude: 50.1109,
       longitude: 8.6821,
       location: 'Frankfurt am Main, Germany',
@@ -310,7 +316,7 @@ async function main() {
   console.log('Created additional users.');
 
   // Create more events with different statuses
-  
+
   // Event with "Changes Requested" (Pending with disapproval_reason)
   const musicConcert = await prisma.event.create({
     data: {

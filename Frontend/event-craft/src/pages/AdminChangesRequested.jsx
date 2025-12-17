@@ -4,9 +4,14 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers } from "react-icons/fa";
 import { fetchAdminEventsPaged } from "../lib/api";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaTachometerAlt, FaComments } from "react-icons/fa";
+import chatService from "../features/chat/api/chatService";
+import { fetchEventsWithRequestedChanges } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
+import EventCard from "../components/admin/EventCard";
+import Pagination from "../components/admin/Pagination";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 export default function AdminChangesRequested() {
   const { user } = useAuth();
@@ -27,27 +32,61 @@ export default function AdminChangesRequested() {
     return `${hh}:${mm}`;
   };
 
+  const [totalEvents, setTotalEvents] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+
   useEffect(() => {
     let mounted = true;
-    (async () => {
+
+    const load = async () => {
+      setLoading(true);
       try {
-        const res = await fetchAdminEventsPaged({ status: "Disapproved", page, pageSize });
-        const data = (res?.data || []).filter((ev) => ev.disapproval_reason !== null && ev.disapproval_reason !== undefined);
-        if (mounted) {
-          setEvents(data);
-          setMeta(res?.meta || null);
-        }
-      } catch (e) {
-        console.error(e);
+        const response = await fetchEventsWithRequestedChanges({ page: currentPage, pageSize: ADMIN_PAGE_SIZE });
+        console.log("changes requested events response:", response);
+
+        const eventsData = response.events || response;
+        if (!mounted) return;
+
+        setEvents(Array.isArray(eventsData) ? eventsData : []);
+        setTotalEvents(response.total || (Array.isArray(eventsData) ? eventsData.length : 0));
+      } catch (err) {
+        console.error(err);
         toast.error("Failed to load events with requested changes");
       } finally {
         if (mounted) setLoading(false);
       }
-    })();
-    return () => (mounted = false);
-  }, [page]);
+    };
 
-  const totalPages = meta?.totalPages || 1;
+    load();
+    return () => (mounted = false);
+  }, [currentPage]);
+
+  const totalPages = Math.ceil(totalEvents / ADMIN_PAGE_SIZE);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleChat = async (eventId, ownerName) => {
+    try {
+      if (!user) return;
+
+      const chatGroup = await chatService.startPrivateChatWithOwner({
+        senderId: user.user_id,
+        eventId: eventId,
+      });
+
+      nav('/admin/messages', {
+        state: {
+          targetChatId: chatGroup.chat_group_id
+        }
+      });
+    } catch (error) {
+      console.error('Failed to start chat:', error);
+      toast.error('Failed to start chat with event owner');
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
@@ -55,6 +94,8 @@ export default function AdminChangesRequested() {
         activeView={"changes-requested"}
         setActiveView={() => { }}
         menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -70,14 +111,17 @@ export default function AdminChangesRequested() {
         <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
-            <h1 className="text-2xl font-semibold mb-6">Events with Requested Changes</h1>
-            <p className="text-gray-600 mb-6">
-              These events are disapproved and have feedback from admin that needs to be addressed by the event owner.
-            </p>
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-semibold">Events with Requested Changes</h1>
+              <div className="text-sm text-slate-500">
+                {totalEvents} total event{totalEvents !== 1 ? 's' : ''}
+              </div>
+            </div>
 
             {loading && <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="your changes requested events" />
+              <Spinner size="lg" state="events with requested changes" />
             </div>}
+
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No events with requested changes found.</div>
             )}
@@ -176,4 +220,3 @@ export default function AdminChangesRequested() {
     </div>
   );
 }
-

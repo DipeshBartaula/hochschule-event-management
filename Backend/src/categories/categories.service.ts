@@ -6,11 +6,12 @@ import {
 } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { CategoriesQueryDto } from './dto/categories-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class CategoriesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(createCategoryDto: CreateCategoryDto) {
     const existing = await this.prisma.category.findFirst({
@@ -31,8 +32,28 @@ export class CategoriesService {
     });
   }
 
-  findAll() {
-    return this.prisma.category.findMany();
+  async findAll(query: CategoriesQueryDto = {}) {
+    const { page = 1, pageSize = 10 } = query;
+    const skip = (page - 1) * pageSize;
+
+    const [total, data] = await Promise.all([
+      this.prisma.category.count(),
+      this.prisma.category.findMany({
+        skip,
+        take: pageSize,
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize) || 1,
+      },
+    };
   }
 
   async findOne(id: number) {

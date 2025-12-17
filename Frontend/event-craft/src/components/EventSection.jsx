@@ -3,10 +3,9 @@ import EventCard from './EventCard';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
 import Spinner from './dashboard/Spinner';
+import { searchAndFilterEvents } from '../lib/api';
 
-import apiService from '../services/api';
-
-const filters = ['All', 'Popular', 'Upcoming', 'Today', 'This Weekend'];
+const filters = ['All', 'Today', 'This Weekend', 'This Month', 'This Year'];
 
 const EventSection = ({
     searchQuery = '',
@@ -49,64 +48,81 @@ const EventSection = ({
         loadOptions();
     }, []);
 
-    // 2. Fetch Events (Search or Filter)
+    // Helper function to calculate date ranges based on filter
+    const getDateRangeForFilter = (filter) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        switch (filter) {
+            case 'Today': {
+                const dateStr = today.toISOString().split('T')[0];
+                return { start: dateStr, end: dateStr };
+            }
+            case 'This Weekend': {
+                const dayOfWeek = today.getDay();
+                // Calculate days until Friday (5)
+                const daysUntilFriday = (5 - dayOfWeek + 7) % 7;
+                const friday = new Date(today);
+                friday.setDate(today.getDate() + daysUntilFriday);
+                const sunday = new Date(friday);
+                sunday.setDate(friday.getDate() + 2); // Friday + 2 days = Sunday
+                return {
+                    start: friday.toISOString().split('T')[0],
+                    end: sunday.toISOString().split('T')[0]
+                };
+            }
+            case 'This Month': {
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                return {
+                    start: firstDay.toISOString().split('T')[0],
+                    end: lastDay.toISOString().split('T')[0]
+                };
+            }
+            case 'This Year': {
+                const firstDay = new Date(today.getFullYear(), 0, 1);
+                const lastDay = new Date(today.getFullYear(), 11, 31);
+                return {
+                    start: firstDay.toISOString().split('T')[0],
+                    end: lastDay.toISOString().split('T')[0]
+                };
+            }
+            default:
+                return { start: undefined, end: undefined };
+        }
+    };
+
+
+    // 2. Fetch Events using unified search-and-filter endpoint
     useEffect(() => {
         const fetchEvents = async () => {
             setIsSearching(true);
             try {
-                if (searchQuery && searchQuery.trim().length > 0) {
-                    // Text Search API
-                    console.log("Searching with query:", searchQuery);
-                    const results = await apiService.searchEvents(searchQuery);
+                // Calculate date range based on filter
+                const filterDateRange = getDateRangeForFilter(effectiveActiveFilter);
 
-                    // If API search returns no results, fall back to client-side search
-                    if (results.length === 0) {
-                        console.log("API search returned no results, using client-side fallback");
-                        const allEvents = await apiService.getEvents();
-                        const filtered = allEvents.filter(event =>
-                            event.eventName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            event.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            event.location?.toLowerCase().includes(searchQuery.toLowerCase())
-                        );
-                        setDisplayedEvents(filtered);
-                    } else {
-                        // Double-check API results client-side in case backend returns loose matches
-                        const verifiedResults = results.filter(e =>
-                            (e.eventName?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                            (e.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                            (e.location?.toLowerCase().includes(searchQuery.toLowerCase()))
-                        );
-                        setDisplayedEvents(verifiedResults);
-                    }
-                } else {
-                    // Filter API
-                    const apiFilters = {};
+                // Build unified filter params
+                const params = {
+                    q: searchQuery && searchQuery.trim().length > 0 ? searchQuery : undefined,
+                    category: effectiveActiveFilter !== 'All' && !['Today', 'This Weekend', 'This Month', 'This Year'].includes(effectiveActiveFilter) ? effectiveActiveFilter : undefined,
+                    location: selectedLocation || undefined,
+                    dateStart: filterDateRange.start || advancedFilters?.dateRange?.start || undefined,
+                    dateEnd: filterDateRange.end || advancedFilters?.dateRange?.end || undefined,
+                    eventType: advancedFilters?.eventType && advancedFilters.eventType !== 'All' ? advancedFilters.eventType : undefined,
+                    priceMin: advancedFilters?.priceRange?.min ? Number(advancedFilters.priceRange.min) : undefined,
+                    priceMax: advancedFilters?.priceRange?.max ? Number(advancedFilters.priceRange.max) : undefined,
+                    isFree: advancedFilters?.isFree || undefined,
+                    hasAvailableSpots: advancedFilters?.hasAvailableSpots || undefined,
+                    hasSpecialArrangements: advancedFilters?.hasSpecialArrangements || undefined,
+                    limit: 50,
+                };
 
-                    // Map category name to ID
-                    if (selectedCategory && categoriesMap[selectedCategory]) {
-                        apiFilters.categories = String(categoriesMap[selectedCategory]);
-                    }
-
-                    // Map tab selection to category if applicable
-                    if (effectiveActiveFilter !== 'All' &&
-                        !['Popular', 'Upcoming', 'Today', 'This Weekend'].includes(effectiveActiveFilter)) {
-                        if (categoriesMap[effectiveActiveFilter]) {
-                            // If a tab is selected and it matches a category ID, use it
-                            apiFilters.categories = String(categoriesMap[effectiveActiveFilter]);
-                        }
-                    }
-
-                    if (selectedLocation) apiFilters.location = selectedLocation;
-                    if (advancedFilters?.dateRange?.start) apiFilters.startDate = advancedFilters.dateRange.start;
-                    if (advancedFilters?.dateRange?.end) apiFilters.endDate = advancedFilters.dateRange.end;
-                    if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') apiFilters.eventType = advancedFilters.eventType;
-
-                    console.log("Fetching filtered events with params:", apiFilters);
-                    const results = await apiService.getFilteredEvents(apiFilters);
-                    setDisplayedEvents(results);
-                }
+                console.log("Fetching events with unified params:", params);
+                const results = await searchAndFilterEvents(params);
+                setDisplayedEvents(results.events || []);
             } catch (err) {
                 console.error("Error loading events in EventSection", err);
+                setDisplayedEvents([]);
             } finally {
                 setIsSearching(false);
             }
@@ -117,7 +133,7 @@ const EventSection = ({
         }, 300); // debounce
         return () => clearTimeout(timeoutId);
 
-    }, [searchQuery, effectiveActiveFilter, selectedCategory, selectedLocation, advancedFilters, categoriesMap]);
+    }, [searchQuery, effectiveActiveFilter, selectedCategory, selectedLocation, advancedFilters]);
     const handleFilterClick = (filter) => {
         if (setActiveFilter) {
             setActiveFilter(filter);
@@ -210,8 +226,8 @@ const EventSection = ({
                                 key={filter}
                                 onClick={() => handleFilterClick(filter)}
                                 className={`text-sm md:text-base font-medium transition-colors ${effectiveActiveFilter === filter
-                                        ? 'text-white bg-black px-4 py-1 rounded-full'
-                                        : 'text-gray-600 hover:text-black'
+                                    ? 'text-white bg-black px-4 py-1 rounded-full'
+                                    : 'text-gray-600 hover:text-black'
                                     }`}
                             >
                                 {filter}

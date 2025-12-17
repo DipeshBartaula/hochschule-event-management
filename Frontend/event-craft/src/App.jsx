@@ -17,18 +17,20 @@ import AdminPendingEvents from './pages/AdminPendingEvents';
 import AdminEventDetails from './pages/AdminEventDetails';
 import AdminApprovedEvents from './pages/AdminApprovedEvents';
 import AdminRejectedEvents from './pages/AdminRejectedEvents';
-import AdminEventView from './pages/AdminEventView';
 import AdminChangesRequested from './pages/AdminChangesRequested';
 import AdminUsersList from './pages/AdminUsersList';
 import AdminUserProfile from './pages/AdminUserProfile';
 import DashboardAdmin from './pages/DashboardAdmin';
 import AdminConfiguration from './pages/AdminConfiguration';
+import AdminMessages from './pages/AdminMessages';
+import AdvancedSearch from './pages/AdvancedSearch';
 function App() {
   return (
     <EventProvider>
-      {}
+      { }
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/search" element={<AdvancedSearch />} />
         <Route path="/event/:id" element={<EventDetails />} />
         <Route path="/organizer-dashboard" element={
           <RequireAuth>
@@ -47,101 +49,106 @@ function App() {
           </RequireAuth>
         } />
 
-          <Route path="/login" element={<LoginPage/>} />
-          <Route path = "/register" element = {<SignupPage/>}/>
-          <Route path="/user-dashboard/chat" element={
-              <RequireAuth>
-              <RequireRole allowed={["Participant","EventOwner"]}>
-                <EventsWithChat />
-              </RequireRole>
-              </RequireAuth>
-            } />
-            <Route path="/admin-dashboard/chat" element={
-              <RequireAuth>
-              <RequireRole allowed="Admin">
-                <EventsWithChat />
-              </RequireRole>
-              </RequireAuth>
-            } />
-          <Route
-            path="/admin-dashboard"
-            element={
-              <RequireAuth>
-                <RequireRole allowed="Admin">
-                  <DashboardAdmin />
-                </RequireRole>
-              </RequireAuth>
-            }
-          />
-
-          <Route path="/admin/pending-events" element={
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<SignupPage />} />
+        <Route path="/user-dashboard/chat" element={
+          <RequireAuth>
+            <RequireRole allowed={["Participant", "EventOwner"]}>
+              <EventsWithChat />
+            </RequireRole>
+          </RequireAuth>
+        } />
+        <Route path="/admin-dashboard/chat" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <EventsWithChat />
+            </RequireRole>
+          </RequireAuth>
+        } />
+        <Route
+          path="/admin-dashboard"
+          element={
             <RequireAuth>
               <RequireRole allowed="Admin">
-                <AdminPendingEvents />
+                <DashboardAdmin />
               </RequireRole>
             </RequireAuth>
-          } />
+          }
+        />
 
-          <Route path="/admin/changes-requested" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminChangesRequested />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/pending-events" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminPendingEvents />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/users" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminUsersList />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/changes-requested" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminChangesRequested />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/users/:userId/profile" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminUserProfile />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/users" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminUsersList />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/approved-events" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminApprovedEvents />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/users/:userId/profile" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminUserProfile />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/rejected-events" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminRejectedEvents />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/approved-events" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminApprovedEvents />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/events/:id" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminEventDetails />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/rejected-events" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminRejectedEvents />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/events/:id/view" element={<AdminEventView />} />
+        <Route path="/admin/events/:id" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminEventDetails />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
+        <Route path="/admin/configurations" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminConfiguration />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-          <Route path="/admin/configurations" element={
-            <RequireAuth>
-              <RequireRole allowed="Admin">
-                <AdminConfiguration />
-              </RequireRole>
-            </RequireAuth>
-          } />
+        <Route path="/admin/messages" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminMessages />
+            </RequireRole>
+          </RequireAuth>
+        } />
 
-        </Routes>
+      </Routes>
       {/* </Router> */}
       <ToastContainer position="top-right" />
     </EventProvider>
