@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt } from "react-icons/fa";
 
 import {
   Calendar, Clock, MapPin, Users, DollarSign, User,
@@ -136,6 +136,7 @@ export default function AdminEventDetails() {
         activeView={"pending-events"}
         setActiveView={() => { }}
         menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },

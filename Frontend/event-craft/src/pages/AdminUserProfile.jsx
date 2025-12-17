@@ -19,7 +19,8 @@ import {
   FaUserTag,
   FaChartBar,
   FaTicketAlt,
-  FaCog
+  FaCog,
+  FaTachometerAlt
 } from "react-icons/fa";
 import { fetchUserProfile, toggleUserStatus } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
@@ -91,6 +92,7 @@ export default function AdminUserProfile() {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
         <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -101,7 +103,7 @@ export default function AdminUserProfile() {
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
-          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center py-12 text-gray-500">
               <Spinner size="lg" state="user profile" />
@@ -116,6 +118,7 @@ export default function AdminUserProfile() {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
         <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -124,9 +127,9 @@ export default function AdminUserProfile() {
           { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
         ]}
           isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}/>
+          onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
-          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
           <div className="flex-1 flex items-center justify-center">
             <div className="text-gray-500">User not found</div>
           </div>
@@ -138,18 +141,19 @@ export default function AdminUserProfile() {
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-        ]}
-          isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}/>
+        { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+        { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
+        { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
+        { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
+        { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
+        { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
+        { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
+      ]}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)} />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
             {/* Header */}

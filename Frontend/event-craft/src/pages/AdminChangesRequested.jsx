@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaTachometerAlt } from "react-icons/fa";
 import { fetchEventsWithRequestedChanges } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
@@ -60,6 +60,7 @@ export default function AdminChangesRequested() {
         activeView={"changes-requested"}
         setActiveView={() => { }}
         menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },

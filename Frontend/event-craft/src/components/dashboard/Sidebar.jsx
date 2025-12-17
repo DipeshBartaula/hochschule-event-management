@@ -47,35 +47,51 @@ const Sidebar = ({
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-50
-          w-64 bg-white border-r border-gray-200
+          w-64 bg-white shadow-xl border-r border-gray-100
+          w-64 bg-white shadow-lg shadow-slate-200
           flex flex-col h-[98vh]
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
         {/* Logo + close */}
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-          <Link to="/" onClick={onClose} className="cursor-pointer">
+        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-blue-50/50">
+          <Link to="/" onClick={onClose} className="cursor-pointer transition-transform hover:scale-105 duration-200">
             <img
               src={Logo}
               alt="EventCraft Logo"
-              className="w-32 h-auto block"
+              className="w-28 h-auto block drop-shadow-sm"
             />
           </Link>
           <button
             onClick={onClose}
-            className="lg:hidden p-2 cursor-pointer text-gray-500 hover:text-red-500 transition-colors"
+            className="lg:hidden p-2 cursor-pointer text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
           >
-            <FaTimes size={20} />
+            <FaTimes size={18} />
           </button>
         </div>
 
         {/* Menu */}
-        <nav className="flex-1 overflow-y-auto">
-          <ul className="space-y-1">
+        <nav className="flex-1 overflow-y-auto py-2">
+          <ul className="space-y-1 px-2">
             {statusItems.map((item) => {
               const IconComponent = item.icon;
               const isActive = activeView === item.id;
+
+              const activeClasses = "bg-emerald-50 text-emerald-700 shadow-lg shadow-gray-200";
+              const inactiveClasses = "text-slate-500 hover:bg-slate-50 hover:text-emerald-600";
+
+              const content = (
+                <>
+                  <span className={`text-lg transition-colors p-1.5 rounded-md ${isActive ? 'bg-emerald-100 text-emerald-600' : 'bg-transparent'}`}>
+                    {IconComponent && <IconComponent />}
+                  </span>
+                  <span className="font-medium">{item.label}</span>
+                  {isActive && (
+                    <div className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  )}
+                </>
+              );
 
               if (item.path) {
                 return (
@@ -83,16 +99,10 @@ const Sidebar = ({
                     <Link
                       to={item.path}
                       onClick={onClose}
-                      className={`w-full flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors border-l-4 ${
-                        isActive
-                          ? "border-black text-black bg-gray-50"
-                          : "border-transparent text-gray-500 hover:text-black hover:bg-gray-50"
-                      }`}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 group ${isActive ? activeClasses : inactiveClasses
+                        }`}
                     >
-                      <span className="text-lg">
-                        {IconComponent && <IconComponent/>}
-                      </span>
-                      {item.label}
+                      {content}
                     </Link>
                   </li>
                 );
@@ -102,16 +112,10 @@ const Sidebar = ({
                 <li key={item.id}>
                   <button
                     onClick={() => handleMenuClick(item)}
-                    className={`w-full cursor-pointer flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors border-l-4 ${
-                      isActive
-                        ? "border-black text-black bg-gray-50"
-                        : "border-transparent text-gray-500 hover:text-black hover:bg-gray-50"
-                    }`}
+                    className={`w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 group ${isActive ? activeClasses : inactiveClasses
+                      }`}
                   >
-                    <span className="text-lg">
-                      {IconComponent && <IconComponent />}
-                    </span>
-                    {item.label}
+                    {content}
                   </button>
                 </li>
               );
@@ -120,13 +124,15 @@ const Sidebar = ({
         </nav>
 
         {/* Logout */}
-        <div className="border-t border-gray-100 flex-shrink-0">
+        <div className="p-3 border-t border-gray-100 bg-gray-50/50">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 cursor-pointer text-gray-600 hover:text-black font-medium px-6 py-4 transition-colors group w-full text-left"
+            className="flex items-center gap-3 cursor-pointer text-slate-600 hover:text-red-600 hover:bg-red-50 font-medium px-4 py-2.5 rounded-xl transition-all duration-200 group w-full text-left"
           >
+            <span className="text-lg text-slate-400 group-hover:text-red-500 transition-colors">
+              <FaArrowRight className="rotate-180" />
+            </span>
             <span>Log Out</span>
-            <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform ml-auto" />
           </button>
         </div>
       </aside>

@@ -5,7 +5,7 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { fetchPendingEvents } from "../lib/api";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaTachometerAlt } from "react-icons/fa";
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
 import Pagination from "../components/admin/Pagination";
@@ -60,6 +60,7 @@ export default function AdminPendingEvents() {
         activeView={"pending-events"}
         setActiveView={() => { }}
         menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
