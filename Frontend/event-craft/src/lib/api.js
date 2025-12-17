@@ -36,7 +36,7 @@ const mapEvent = (e) => ({
   ...e,
   eventThumbnail: e.event_banner
     ? joinUrl(API_BASE, e.event_banner)
-    : '/placeholder-event.jpg',
+    : joinUrl(API_BASE, 'event-banner/default-event-banner.svg'),
 });
 
 export async function fetchAdminEventsPaged({ status, page = 1, pageSize = 10 } = {}) {

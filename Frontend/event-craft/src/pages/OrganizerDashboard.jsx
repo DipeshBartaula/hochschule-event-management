@@ -45,6 +45,7 @@ const OrganizerDashboard = () => {
     const organizerMenuItems = getSidebarItems(user);
 
     const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
+    const DEFAULT_BANNER = `${FILE_BASE}/event-banner/default-event-banner.svg`;
     const formatTime = (isoString) => {
         if (!isoString) return '';
         const date = new Date(isoString);
@@ -83,7 +84,7 @@ const OrganizerDashboard = () => {
         category: CATEGORY_LABEL_BY_ID[e.category_id] || 'other',
         eventDate: e.event_date?.split('T')[0],
         location: e.location,
-        eventThumbnail: e.event_banner ? `${FILE_BASE}/${e.event_banner}` : '',
+        eventThumbnail: e.event_banner ? `${FILE_BASE}/${e.event_banner}` : DEFAULT_BANNER,
         status: e.status,
         organizerName: e.organizer_name,
         owner_id: e.owner_id,

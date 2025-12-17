@@ -9,6 +9,9 @@ const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick, st
         Ended: 'bg-gray-500',
         Cancelled: 'bg-slate-700',
     };
+    const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
+    const DEFAULT_BANNER = `${FILE_BASE}/event-banner/default-event-banner.svg`;
+
     return (
         <>
             <div className="flex justify-between items-center mb-6">
@@ -47,7 +50,15 @@ const OrganizerEvents = ({ events, onCreateClick, onEditClick, onDeleteClick, st
                         <div key={event.eventId} className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow group">
                             <Link to={`/event/${event.eventId}`} className="block">
                                 <div className="h-48 overflow-hidden relative">
-                                    <img src={event.eventThumbnail} alt={event.eventName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    <img
+                                        src={event.eventThumbnail || DEFAULT_BANNER}
+                                        alt={event.eventName}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                        onError={(e) => {
+                                            if (e?.currentTarget?.src && e.currentTarget.src.includes('default-event-banner.svg')) return;
+                                            e.currentTarget.src = DEFAULT_BANNER;
+                                        }}
+                                    />
                                     <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-bold">
                                         {event.category}
                                     </div>

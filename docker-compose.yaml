@@ -16,8 +16,12 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@events-management-db-service:3306/${MYSQL_DATABASE}
+      # Store event banners outside the container filesystem (mounted volume)
+      EVENT_BANNER_DIR: /data/event-banner
     depends_on:
       - events-management-db-service
+    volumes:
+      - event_banner_data:/data/event-banner
     command: >
       sh -c "
         cd /app/backend &&
@@ -45,3 +49,4 @@ services:
 
 volumes:
   mysql_db_data:
+  event_banner_data:

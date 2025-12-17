@@ -28,6 +28,9 @@ dist-ssr
 *.sw?
 .kiro/
 
-# Event banner uploads (keep folder structure, ignore uploaded files)
+# Event banner uploads
+# - keep most uploaded files out of git
+# - but allow a small fixed set of seed banner images to be committed
 Backend/event-banner/*
 !Backend/event-banner/.gitkeep
+!Backend/event-banner/default-event-banner.svg

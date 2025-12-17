@@ -16,7 +16,9 @@ export class HomeService {
             return events.map(e => ({
                 eventId: e.event_id,
                 eventName: e.title,
-                eventThumbnail: e.event_banner ? `/event-banner/${e.event_banner.replace('event-banner/', '')}` : null,
+                eventThumbnail: e.event_banner
+                  ? `/event-banner/${e.event_banner.replace('event-banner/', '')}`
+                  : `/event-banner/default-event-banner.svg`,
                 shortDescription: e.description?.substring(0, 120) ?? '',
                 eventDate: e.event_date,
                 eventStartTime: e.event_start_time,
@@ -63,7 +65,9 @@ export class HomeService {
             return events.map(e => ({
                 eventId: e.event_id,
                 eventName: e.title,
-                eventThumbnail: e.event_banner ? `/event-banner/${e.event_banner.replace('event-banner/', '')}` : null,
+                eventThumbnail: e.event_banner
+                  ? `/event-banner/${e.event_banner.replace('event-banner/', '')}`
+                  : `/event-banner/default-event-banner.svg`,
                 eventDate: e.event_date,
                 eventStartTime: e.event_start_time,
                 eventEndTime: e.event_end_time,

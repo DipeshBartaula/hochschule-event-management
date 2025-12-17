@@ -12,8 +12,10 @@ import { join } from 'path';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Serve static files from event-banner directory
-  app.useStaticAssets(join(process.cwd(), 'event-banner'), {
+  // Serve static files from event-banner directory (configurable for Docker volume mounts)
+  const bannerDir =
+    process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
+  app.useStaticAssets(bannerDir, {
     prefix: '/event-banner/',
   });
 

@@ -1,11 +1,29 @@
 import { PrismaClient } from '@prisma/client';
 import { hash } from 'bcryptjs';
+import { existsSync, mkdirSync, copyFileSync } from 'fs';
+import { join } from 'path';
 
 const prisma = new PrismaClient();
 const DEFAULT_PASSWORD = 'Password123!';
 
 async function main() {
   console.log('Starting seeding...');
+
+  // Ensure banner images exist in the configured banner storage directory.
+  // In Docker we mount EVENT_BANNER_DIR (a volume) so we must copy seed images into it.
+  const bannerDir = process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
+  const seedBannerDir = join(process.cwd(), 'event-banner'); // repo folder (committed seed images)
+  if (!existsSync(bannerDir)) mkdirSync(bannerDir, { recursive: true });
+  const seedBanners = ['default-event-banner.svg'];
+  for (const f of seedBanners) {
+    const src = join(seedBannerDir, f);
+    const dest = join(bannerDir, f);
+    // If we're using the same directory, no need to copy
+    if (src === dest) continue;
+    if (existsSync(src) && !existsSync(dest)) {
+      copyFileSync(src, dest);
+    }
+  }
 
   // 1. Clean up existing data
   await prisma.chatMessage.deleteMany();
@@ -99,7 +117,7 @@ async function main() {
       event_date: new Date('2024-11-15T00:00:00Z'),
       event_start_time: new Date('1970-01-01T09:00:00Z'),
       event_end_time: new Date('1970-01-01T17:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       special_arrangements: 'Wheelchair accessible',
       max_participants: 200,
@@ -140,7 +158,7 @@ async function main() {
       event_date: new Date('2025-02-15T00:00:00Z'),
       event_start_time: new Date('1970-01-01T18:30:00Z'),
       event_end_time: new Date('1970-01-01T21:00:00Z'),
-      event_banner: 'event-banner/startup-pitch-night.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       max_participants: 100,
       price: 25.00,
@@ -180,7 +198,7 @@ async function main() {
       event_date: new Date('2026-03-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T11:00:00Z'),
       event_end_time: new Date('1970-01-01T16:00:00Z'),
-      event_banner: 'event-banner/art-exhibition.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       max_participants: 50,
       price: 15.00,
@@ -220,7 +238,7 @@ async function main() {
       event_date: new Date('2026-05-25T00:00:00Z'),
       event_start_time: new Date('1970-01-01T09:30:00Z'),
       event_end_time: new Date('1970-01-01T17:00:00Z'),
-      event_banner: 'event-banner/sports-tournament.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: true,
       max_participants: 300,
       price: 0.00,
@@ -307,7 +325,7 @@ async function main() {
       event_date: new Date('2025-07-20T00:00:00Z'),
       event_start_time: new Date('1970-01-01T16:00:00Z'),
       event_end_time: new Date('1970-01-01T22:00:00Z'),
-      event_banner: 'event-banner/music-festival.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       max_participants: 500,
       price: 75.00,
@@ -348,7 +366,7 @@ async function main() {
       event_date: new Date('2025-04-15T00:00:00Z'),
       event_start_time: new Date('1970-01-01T09:00:00Z'),
       event_end_time: new Date('1970-01-01T18:00:00Z'),
-      event_banner: 'event-banner/coding-bootcamp.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       special_arrangements: 'Laptops required',
       max_participants: 30,
@@ -396,7 +414,7 @@ async function main() {
       event_date: new Date('2025-03-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T10:00:00Z'),
       event_end_time: new Date('1970-01-01T15:00:00Z'),
-      event_banner: 'event-banner/web-dev-workshop.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       max_participants: 25,
       price: 40.00,
@@ -436,7 +454,7 @@ async function main() {
       event_date: new Date('2025-06-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T19:00:00Z'),
       event_end_time: new Date('1970-01-01T21:00:00Z'),
-      event_banner: 'event-banner/debate-night.jpg',
+      event_banner: 'event-banner/default-event-banner.svg',
       pets_allowed: false,
       max_participants: 50,
       price: 10.00,

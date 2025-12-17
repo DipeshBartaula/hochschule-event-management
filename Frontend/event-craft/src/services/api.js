@@ -35,6 +35,7 @@ const apiService = {
                     : [];
 
             const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
+            const DEFAULT_BANNER = `${FILE_BASE}/event-banner/default-event-banner.svg`;
 
             const formatTime = (iso) => {
                 if (!iso) return '';
@@ -62,7 +63,7 @@ const apiService = {
                         : null,
                 eventThumbnail: e.event_banner
                     ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                    : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    : DEFAULT_BANNER,
                 organizerName: e?.User?.full_name || 'Event Owner',
                 status: e.status || 'Pending',
                 owner_id: e.owner_id,
@@ -76,6 +77,7 @@ const apiService = {
     normalizeEvents(rawEvents) {
         if (!Array.isArray(rawEvents)) return [];
         const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
+        const DEFAULT_BANNER = `${FILE_BASE}/event-banner/default-event-banner.svg`;
         const formatTime = (iso) => {
             if (!iso) return '';
             const d = new Date(iso);
@@ -101,7 +103,9 @@ const apiService = {
             coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
             eventThumbnail: e.event_banner
                 ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
+                : (e.eventThumbnail
+                    ? (!String(e.eventThumbnail).startsWith('http') ? `${FILE_BASE}/${String(e.eventThumbnail).replace(/^\/+/, '')}` : e.eventThumbnail)
+                    : DEFAULT_BANNER),
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0,

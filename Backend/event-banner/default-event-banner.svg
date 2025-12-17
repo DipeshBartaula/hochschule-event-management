@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c7c0b6"/>
+      <stop offset="1" stop-color="#8f897f"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.10"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <pattern id="calendarGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="transparent"/>
+      <path d="M0 0H60M0 20H60M0 40H60M0 60H60" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+      <path d="M0 0V60M20 0V60M40 0V60M60 0V60" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- Background (similar to the screenshot: soft beige/gray) -->
+  <rect width="1200" height="630" fill="url(#paper)"/>
+
+  <!-- Subtle calendar block on the left -->
+  <g transform="translate(70,70) rotate(-12)">
+    <rect x="0" y="0" width="560" height="420" rx="20" fill="#ffffff" fill-opacity="0.20"/>
+    <rect x="24" y="24" width="512" height="90" rx="14" fill="#ffffff" fill-opacity="0.10"/>
+    <rect x="24" y="130" width="512" height="266" rx="14" fill="url(#calendarGrid)"/>
+    <!-- header ticks -->
+    <g stroke="#ffffff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round">
+      <path d="M80 40V90"/>
+      <path d="M180 40V90"/>
+      <path d="M280 40V90"/>
+      <path d="M380 40V90"/>
+      <path d="M480 40V90"/>
+    </g>
+  </g>
+
+  <!-- Right side dark fade for contrast -->
+  <rect x="0" y="0" width="1200" height="630" fill="url(#fade)"/>
+
+  <!-- Title -->
+  <g filter="url(#softShadow)">
+    <text x="520" y="325"
+      font-family="ui-serif, Georgia, 'Times New Roman', Times, serif"
+      font-size="98"
+      font-weight="700"
+      fill="#ffffff"
+      text-anchor="middle">
+      Events
+    </text>
+  </g>
+</svg>
+
+
