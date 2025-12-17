@@ -30,7 +30,7 @@ export class EventsService {
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
     private fileUploadService: FileUploadService,
-  ) {}
+  ) { }
 
   private static buildEventTime(time: string): Date {
     const normalized = time.length === 5 ? `${time}:00` : time;
@@ -58,7 +58,7 @@ export class EventsService {
       where: { status: Event_status.Approved },
       include: {
         Category: true,
-        User:{
+        User: {
           select: { user_id: true, full_name: true, email: true },
         }
       },
@@ -327,12 +327,27 @@ export class EventsService {
   }
 
   async listAdminEvents(query: AdminEventsQueryDto) {
-    const { page = 1, pageSize = 10, status = Event_status.Pending } = query;
+    const { page = 1, pageSize = 10, status = Event_status.Pending, hasDisapprovalReason } = query;
     const skip = (page - 1) * pageSize;
+
+    console.log('listAdminEvents query:', { page, pageSize, status, hasDisapprovalReason, type: typeof hasDisapprovalReason });
 
     const where: Prisma.EventWhereInput = {
       status: status,
     };
+
+    // Filter by disapproval_reason presence if specified
+    if (hasDisapprovalReason !== undefined) {
+      if (hasDisapprovalReason === true) {
+        // Only events WITH disapproval_reason (changes requested)
+        where.disapproval_reason = { not: null };
+        console.log('Filtering for events WITH disapproval_reason');
+      } else {
+        // Only events WITHOUT disapproval_reason (pending review)
+        where.disapproval_reason = null;
+        console.log('Filtering for events WITHOUT disapproval_reason');
+      }
+    }
 
     const [total, data] = await Promise.all([
       this.prisma.event.count({ where }),
@@ -362,6 +377,7 @@ export class EventsService {
         pageSize,
         totalPages: Math.ceil(total / pageSize) || 1,
         status,
+        hasDisapprovalReason,
       },
     };
   }

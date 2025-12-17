@@ -41,7 +41,7 @@ export async function fetchPendingEvents(params = {}) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
 
-  const queryParams = new URLSearchParams({ status: 'Pending' });
+  const queryParams = new URLSearchParams({ status: 'Pending', hasDisapprovalReason: 'false' });
   if (params.page) queryParams.append('page', params.page);
   if (params.pageSize) queryParams.append('pageSize', params.pageSize);
 
@@ -146,19 +146,18 @@ export async function fetchEventsWithRequestedChanges(params = {}) {
     api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
   }
 
-  const queryParams = new URLSearchParams({ status: 'Pending' });
+  const queryParams = new URLSearchParams({ status: 'Pending', hasDisapprovalReason: 'true' });
   if (params.page) queryParams.append('page', params.page);
   if (params.pageSize) queryParams.append('pageSize', params.pageSize);
 
   const res = await api.get(`/events/admin?${queryParams.toString()}`);
-  // Filter for events with requested changes (non-null disapproval_reason)
-  const allEvents = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-  const events = allEvents.filter(event => event.disapproval_reason !== null);
+  const raw = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+  const events = raw.map(mapEvent);
 
   // Return both events and total count for pagination
   return {
     events,
-    total: events.length, // Total filtered events
+    total: res.data?.meta?.total || res.data?.total || events.length,
     page: res.data?.meta?.page || res.data?.page || params.page || 1,
     pageSize: res.data?.meta?.pageSize || res.data?.pageSize || params.pageSize || events.length
   };
