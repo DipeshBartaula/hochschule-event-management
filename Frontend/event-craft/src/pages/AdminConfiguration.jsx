@@ -161,26 +161,6 @@ const AdminConfiguration = () => {
       },
     },
     {
-      key: "status",
-      label: "Status",
-      render: (cat) => {
-        if (cat.default) {
-          return (
-            <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-purple-50 text-purple-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></span>
-              Default
-            </span>
-          );
-        }
-        return (
-          <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-slate-50 text-slate-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-500 mr-1.5"></span>
-            Active
-          </span>
-        );
-      },
-    },
-    {
       key: "actions",
       label: "Actions",
       align: "right",

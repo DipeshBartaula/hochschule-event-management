@@ -14,7 +14,7 @@ import {
   FaBars,
   FaMapMarkerAlt
 } from "react-icons/fa";
-import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges, testAdminAPI } from "../lib/api";
+import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges } from "../lib/api";
 import { getSidebarItems } from "../config/sidebarConfig";
 import Spinner from "../components/dashboard/Spinner";
 import { formatEventDate, formatEventTime } from "../utils/dateUtils";
@@ -39,54 +39,21 @@ export default function DashboardAdmin() {
       try {
         setLoading(true);
 
-        // First, test the API connectivity
-        console.log("=== API CONNECTIVITY TEST ===");
-        const testResult = await testAdminAPI();
-        console.log("API Test Result:", testResult);
+        const pendingResponse = await fetchPendingEvents({ page: 1, pageSize: 3 });
+        const pendingData = pendingResponse.events || pendingResponse;
+        if (mounted) setPendingEvents(Array.isArray(pendingData) ? pendingData : []);
 
-        // Fetch all pending events first to debug
-        console.log("=== FETCHING PENDING EVENTS ===");
-        const pending = await fetchPendingEvents();
-        console.log("Raw pending events from API:", pending);
-        console.log("User role:", user?.role);
+        const changesResponse = await fetchEventsWithRequestedChanges({ page: 1, pageSize: 3 });
+        const changesData = changesResponse.events || changesResponse;
+        if (mounted) setChangesRequestedEvents(Array.isArray(changesData) ? changesData : []);
 
-        // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(pending) ?
-          pending.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
-          [];
-        console.log("Filtered events for review:", eventsForReview);
+        const approvedResponse = await fetchEventsByStatus("Approved", { page: 1, pageSize: 3 });
+        const approvedData = approvedResponse.events || approvedResponse;
+        if (mounted) setApprovedEvents(Array.isArray(approvedData) ? approvedData : []);
 
-        if (mounted) setPendingEvents(eventsForReview.slice(0, 4));
-
-        // Fetch events with requested changes
-        try {
-          const changesRequested = await fetchEventsWithRequestedChanges();
-          console.log("Changes requested events:", changesRequested);
-          if (mounted) setChangesRequestedEvents(Array.isArray(changesRequested) ? changesRequested.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Changes requested events fetch failed:", e);
-          if (mounted) setChangesRequestedEvents([]);
-        }
-
-        // Fetch approved events
-        try {
-          const approved = await fetchEventsByStatus("Approved");
-          console.log("Approved events:", approved);
-          if (mounted) setApprovedEvents(Array.isArray(approved) ? approved.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Approved events fetch failed:", e);
-          if (mounted) setApprovedEvents([]);
-        }
-
-        // Fetch rejected events (using Disapproved status as per API)
-        try {
-          const rejected = await fetchEventsByStatus("Disapproved");
-          console.log("Rejected events:", rejected);
-          if (mounted) setRejectedEvents(Array.isArray(rejected) ? rejected.slice(0, 4) : []);
-        } catch (e) {
-          console.error("Rejected events fetch failed:", e);
-          if (mounted) setRejectedEvents([]);
-        }
+        const rejectedResponse = await fetchEventsByStatus("Disapproved", { page: 1, pageSize: 3 });
+        const rejectedData = rejectedResponse.events || rejectedResponse;
+        if (mounted) setRejectedEvents(Array.isArray(rejectedData) ? rejectedData : []);
 
       } catch (error) {
         console.error("Error loading events:", error);
