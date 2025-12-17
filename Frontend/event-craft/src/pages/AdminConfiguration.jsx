@@ -93,7 +93,8 @@ const AdminConfiguration = () => {
   };
 
   const handleDelete = async (cat) => {
-    if (!window.confirm(`Are you sure you want to delete "${cat.name}"?`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${cat.name}"?`))
+      return;
     setSaving(true);
     try {
       await deleteCategory(cat.category_id);
@@ -117,12 +118,42 @@ const AdminConfiguration = () => {
         activeView={"configurations"}
         setActiveView={() => {}}
         menuItems={[
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
+          {
+            id: "pending-events",
+            label: "Pending Events",
+            icon: FaClock,
+            path: "/admin/pending-events",
+          },
+          {
+            id: "changes-requested",
+            label: "Changes Requested",
+            icon: FaExclamationTriangle,
+            path: "/admin/changes-requested",
+          },
+          {
+            id: "approved",
+            label: "Approved",
+            icon: FaCheckCircle,
+            path: "/admin/approved-events",
+          },
+          {
+            id: "rejected",
+            label: "Rejected",
+            icon: FaTimesCircle,
+            path: "/admin/rejected-events",
+          },
+          {
+            id: "users",
+            label: "Users List",
+            icon: FaUsers,
+            path: "/admin/users",
+          },
+          {
+            id: "configurations",
+            label: "Configurations",
+            icon: FaCog,
+            path: "/admin/configurations",
+          },
         ]}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -140,7 +171,9 @@ const AdminConfiguration = () => {
           <div className="max-w-5xl mx-auto">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-semibold">Event Categories Management</h1>
+              <h1 className="text-2xl font-semibold">
+                Event Categories Management
+              </h1>
               <div className="text-sm text-gray-500">
                 Total Categories: {filteredCategories.length}
               </div>
@@ -187,7 +220,9 @@ const AdminConfiguration = () => {
                   <FaCog className="mx-auto" />
                 </div>
                 <p className="text-gray-500 text-lg">
-                  {searchTerm ? "No categories found matching your search." : "No categories found. Add your first category above."}
+                  {searchTerm
+                    ? "No categories found matching your search."
+                    : "No categories found. Add your first category above."}
                 </p>
               </div>
             )}
@@ -196,15 +231,15 @@ const AdminConfiguration = () => {
             {!loading && filteredCategories.length > 0 && (
               <div className="space-y-3">
                 {filteredCategories.map((cat) => {
-                  const isEditing = (editingId === cat.category_id);
-                  
+                  const isEditing = editingId === cat.category_id;
+
                   return (
                     <div
                       key={cat.category_id}
                       className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow"
                     >
                       <div className="absolute left-0 top-0 h-full w-1 bg-emerald-500" />
-                      
+
                       <div className="ml-1 p-4 flex items-center gap-4">
                         {isEditing ? (
                           <>
@@ -212,13 +247,15 @@ const AdminConfiguration = () => {
                             <div className="flex-1 flex items-center gap-3">
                               <input
                                 value={editingValue}
-                                onChange={(e) => setEditingValue(e.target.value)}
+                                onChange={(e) =>
+                                  setEditingValue(e.target.value)
+                                }
                                 className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                                 disabled={saving}
                                 autoFocus
                               />
                             </div>
-                            
+
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleUpdate(cat)}
@@ -242,8 +279,16 @@ const AdminConfiguration = () => {
                           <>
                             {/* View Mode */}
                             <div className="flex-1">
-                              <div className="text-lg font-semibold text-slate-900">
-                                {cat.name}
+                              <div className="flex items-center gap-2 mb-2">
+                                <div className="text-lg font-semibold text-slate-900">
+                                  {" "}
+                                  {cat.name}
+                                </div>
+                                {cat.default && (
+                                  <span className="inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-medium text-purple-700">
+                                    DEFAULT
+                                  </span>
+                                )}
                               </div>
                               <div className="text-xs text-slate-400 mt-1">
                                 Category ID: {cat.category_id}

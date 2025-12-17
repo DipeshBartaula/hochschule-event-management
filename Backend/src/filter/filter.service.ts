@@ -70,6 +70,7 @@ export class FilterService {
                 orderBy: { event_date: 'asc' },
                 include: {
                     User: true,
+                    Category: true,
                 }
             })
 
@@ -82,6 +83,7 @@ export class FilterService {
                 eventEndTime: e.event_end_time,
                 location: e.location,
                 organizerName: e.User.full_name,
+                Category : e.Category,
             }))
         } catch (error) {
             throw new InternalServerErrorException('Failed to load filtered Events');
