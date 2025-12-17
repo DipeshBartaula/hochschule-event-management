@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { FaComments, FaUser, FaUsers } from 'react-icons/fa';
 import chatService from '../api/chatService';

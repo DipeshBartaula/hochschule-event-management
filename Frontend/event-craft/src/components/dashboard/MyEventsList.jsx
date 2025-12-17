@@ -6,8 +6,9 @@ import Spinner from "./Spinner";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
-  const [filter, setFilter] = React.useState("All");
+  const [filter, setFilter] = useState("All");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
+  const navigate = useNavigate();
 
   const filteredBySearch = (list) => {
     if (!searchTerm) return list || [];
@@ -50,11 +51,21 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   };
 
   const handleOpenChat = (event) => {
-    if (onOpenEventChat) {
-      onOpenEventChat(event);
+    const chatGroupId = event.chat_group_id || event.chatGroupId;
+    
+    if (chatGroupId) {
+      if (onOpenEventChat) {
+        onOpenEventChat({
+          chatGroupId: chatGroupId,
+          eventName: event.eventName,
+          eventId: event.eventId
+        });
+      }
+    } else {
+      console.error('No chat group ID found for this event');
+      alert('Chat group not available for this event');
     }
   };
-  const navigate = useNavigate();
 
   return (
     <>

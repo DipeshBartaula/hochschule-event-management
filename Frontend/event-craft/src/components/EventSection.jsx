@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import EventCard from './EventCard';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
@@ -33,7 +33,7 @@ const EventSection = ({
     const [categoriesMap, setCategoriesMap] = useState({});
 
     // 1. Fetch Filter Options (Categories)
-    React.useEffect(() => {
+    useEffect(() => {
         const loadOptions = async () => {
             const data = await apiService.getFilterOptions();
             // Map category name -> id
@@ -50,7 +50,7 @@ const EventSection = ({
     }, []);
 
     // 2. Fetch Events (Search or Filter)
-    React.useEffect(() => {
+    useEffect(() => {
         const fetchEvents = async () => {
             setIsSearching(true);
             try {

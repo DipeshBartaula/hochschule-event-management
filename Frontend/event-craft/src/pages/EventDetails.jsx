@@ -135,6 +135,7 @@ const EventDetails = () => {
             navigate('/user-dashboard', {
                 state: {
                     activeView: 'private-chat',
+                    targetChatId: chatGroup.chat_group_id,
                     chatData: {
                         chatGroupId: chatGroup.chat_group_id,
                         chatType: 'private',
@@ -142,6 +143,7 @@ const EventDetails = () => {
                         eventName: event.eventName,
                     }
                 },
+                replace: true
             });
         } catch (error) {
             console.error('Failed to start chat:', error);

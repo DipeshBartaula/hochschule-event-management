@@ -10,11 +10,10 @@ import AnalyticsView from '../components/dashboard/AnalyticsView';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import OrganizerEvents from '../components/dashboard/OrganizerEvents';
 import TicketVerifier from '../components/dashboard/OrganizerTicketVerifier';
-import InboxView from '../features/chat/components/InboxView';
-import ChatView from '../features/chat/components/ChatView';
 import apiService from '../services/api';
 import { CATEGORY_LABEL_BY_ID } from '../config/categories';
 import Swal from 'sweetalert2';
+import ChatContainer from '../features/chat/components/ChatContainer';
 
 const OrganizerDashboard = () => {
     const location = useLocation();
@@ -167,16 +166,6 @@ const OrganizerDashboard = () => {
         setIsSidebarOpen(false);
     };
 
-    const handleOpenChat = (chatData) => {
-        setActiveChatData(chatData);
-        setActiveView("chat");
-    };
-
-    const handleBackToInbox = () => {
-        setActiveChatData(null);
-        setActiveView("inbox");
-    };
-
     const filteredEvents = events.filter(event => {
         const name = (event.eventName || event.eventTitle || '').toLowerCase();
         const category = (event.category || event.eventCategory || '').toLowerCase();
@@ -230,18 +219,10 @@ const OrganizerDashboard = () => {
                 return <AnalyticsView />;
 
             case 'inbox':
-                return <InboxView user={user} onOpenChat={handleOpenChat} />;
+                return <ChatContainer user={user}/>;
 
             case 'chat':
-                return activeChatData ? (
-                    <ChatView
-                        user={user}
-                        chatData={activeChatData}
-                        onBack={handleBackToInbox}
-                    />
-                ) : (
-                    <InboxView user={user} onOpenChat={handleOpenChat} />
-                );
+                return <ChatContainer user={user}/>;
 
             default:
                 return (
@@ -269,7 +250,7 @@ const OrganizerDashboard = () => {
                     onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
                 />
                 <div className="flex-1 overflow-y-auto p-8">
-                    <div className="max-w-5xl mx-auto">
+                    <div className="max-w-7xl mx-auto">
                         {renderContent()}
                     </div>
                 </div>

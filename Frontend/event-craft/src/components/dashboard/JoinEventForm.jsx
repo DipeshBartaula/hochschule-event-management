@@ -9,25 +9,25 @@ import Spinner from './Spinner';
 import Swal from 'sweetalert2';
 
 const JoinEventForm = (props) => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const eventId = searchParams.get("eventId");
-  const { joinEvent } = useEvents();
-  const { user } = useAuth();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const eventId = searchParams.get("eventId");
+    const { joinEvent } = useEvents();
+    const { user } = useAuth();
 
-  const [eventDetails, setEventDetails] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [qrString, setQRString] = useState("");
+    const [eventDetails, setEventDetails] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [qrString, setQRString] = useState("");
 
-  useEffect(() => {
-    if (props.event) {
-      setEventDetails(props.event);
-    } else if (eventId) {
-      apiService.getEventById(eventId).then(event => {
-          setEventDetails(event);
+    useEffect(() => {
+        if (props.event) {
+            setEventDetails(props.event);
+        } else if (eventId) {
+            apiService.getEventById(eventId).then(event => {
+                setEventDetails(event);
             });
-    }
-  }, [eventId, props.event]);
+        }
+    }, [eventId, props.event]);
 
     // Pre-populate form data from user object or localStorage
     const [formData, setFormData] = useState(() => {
@@ -53,23 +53,23 @@ const JoinEventForm = (props) => {
         };
     });
 
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-    if (!user || !user.user_id) {
-      alert("Please login to join events");
-      navigate("/login");
-      return;
-    }
+        if (!user || !user.user_id) {
+            alert("Please login to join events");
+            navigate("/login");
+            return;
+        }
 
-    setLoading(true);
+        setLoading(true);
 
         const eId = parseInt(eventDetails.eventId);
         const uId = parseInt(user.user_id);
@@ -154,20 +154,20 @@ const JoinEventForm = (props) => {
         );
     }
 
-  const isModal = Boolean(props.onClose);
+    const isModal = Boolean(props.onClose);
 
-  const formContent = (
-    <div className={isModal ? "" : "max-w-3xl mx-auto"}>
-      {!isModal && (
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center cursor-pointer gap-2 text-gray-500 hover:text-black mb-6 transition-colors"
-        >
-          <FaArrowLeft /> Back
-        </button>
-      )}
+    const formContent = (
+        <div className={isModal ? "" : "max-w-3xl mx-auto"}>
+            {!isModal && (
+                <button
+                    onClick={() => navigate(-1)}
+                    className="flex items-center cursor-pointer gap-2 text-gray-500 hover:text-black mb-6 transition-colors"
+                >
+                    <FaArrowLeft /> Back
+                </button>
+            )}
 
-      <h2 className="text-3xl font-light mb-8 text-gray-900">Join Event</h2>
+            <h2 className="text-3xl font-light mb-8 text-gray-900">Join Event</h2>
 
             <form
                 onSubmit={handleSubmit}
@@ -189,20 +189,6 @@ const JoinEventForm = (props) => {
                             readOnly
                         />
                     </div>
-                    {/* <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">
-                            Last Name
-                        </label>
-                        <input
-                            type="text"
-                            name="lastName"
-                            value={formData.lastName}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-                            required
-                            disabled={loading}
-                        />
-                    </div> */}
                 </div>
 
                 <div className="mb-6">
@@ -238,17 +224,17 @@ const JoinEventForm = (props) => {
                     />
                 </div>
 
-        <div className="mb-8">
-          <label className="block text-sm font-bold text-gray-700 mb-2">
-            Selected Event
-          </label>
-          <div className="w-full px-4 py-4 rounded-xl border border-gray-200 bg-gray-50 text-gray-700">
-            {eventDetails.category} {">"}{" "}
-            <span className="font-bold text-black">
-              {eventDetails.eventName}
-            </span>
-          </div>
-        </div>
+                <div className="mb-8">
+                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Selected Event
+                    </label>
+                    <div className="w-full px-4 py-4 rounded-xl border border-gray-200 bg-gray-50 text-gray-700">
+                        {eventDetails.category} {">"}{" "}
+                        <span className="font-bold text-black">
+                            {eventDetails.eventName}
+                        </span>
+                    </div>
+                </div>
 
                 <div className="flex justify-center gap-4">
                     {isModal && (
@@ -279,27 +265,27 @@ const JoinEventForm = (props) => {
                 </div>
             </form>
 
-      {showSuccessModal && (
-        <TicketModal
-          qrString={qrString}
-          eventDetails={eventDetails}
-          onClose={() => setShowSuccessModal(false)}
-        />
-      )}
-    </div>
-  );
-
-  if (isModal) {
-    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-40">
-        <div className="bg-white rounded-2xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-in fade-in zoom-in duration-200">
-          {formContent}
+            {showSuccessModal && (
+                <TicketModal
+                    qrString={qrString}
+                    eventDetails={eventDetails}
+                    onClose={() => setShowSuccessModal(false)}
+                />
+            )}
         </div>
-      </div>
     );
-  }
 
-  return formContent;
+    if (isModal) {
+        return (
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+                <div className="bg-white rounded-2xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-in fade-in zoom-in duration-200">
+                    {formContent}
+                </div>
+            </div>
+        );
+    }
+
+    return formContent;
 };
 
 export default JoinEventForm;

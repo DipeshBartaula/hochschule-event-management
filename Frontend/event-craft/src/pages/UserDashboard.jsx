@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FaCoffee, FaUserFriends } from "react-icons/fa";
 import { getSidebarItems } from "../config/sidebarConfig";
-import EventChatView from "../features/events/components/EventChatView";
-import InboxView from "../features/chat/components/InboxView";
-import ChatView from "../features/chat/components/ChatView";
 import { useAuth } from "../context/AuthProvider";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
@@ -12,11 +9,11 @@ import CoffeeBuddy from "../components/dashboard/CoffeeBuddy";
 import CoffeeBuddyNotification from "../components/dashboard/CoffeeBuddyNotification";
 import { useLocation } from "react-router-dom";
 import apiService from "../services/api";
+import ChatContainer from "../features/chat/components/ChatContainer";
 
 const UserDashboard = () => {
   const location = useLocation();
   const { user } = useAuth();
-
   const [activeView, setActiveView] = useState(
     location.state?.activeView || "my-events"
   );
@@ -26,11 +23,11 @@ const UserDashboard = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
   const [notificationCount, setNotificationCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMatchPopup, setShowMatchPopup] = useState(false);
   const [matchedEvent, setMatchedEvent] = useState(null);
+  const [targetChatId, setTargetChatId] = useState(null);
 
   useEffect(() => {
     // Only simulate match if user is on the Coffee Buddies page
@@ -69,34 +66,42 @@ const UserDashboard = () => {
   const userMenuItems = getSidebarItems(user);
 
   useEffect(() => {
+    console.log('Location state changed:', location.state);
+    
     if (location.state?.activeView) {
       setActiveView(location.state.activeView);
+      console.log('Setting activeView to:', location.state.activeView);
     }
+    
+    if (location.state?.targetChatId) {
+      setTargetChatId(location.state.targetChatId);
+      console.log('Setting targetChatId to:', location.state.targetChatId);
+    }
+    
     if (location.state?.chatData) {
       setActiveChatData(location.state.chatData);
+      console.log('Setting chatData to:', location.state.chatData);
     }
   }, [location.state]);
 
   const handleOpenPrivateChat = (chatData) => {
     setActiveChatData(chatData);
     setSelectedEvent(null);
+    setTargetChatId(null);
     setActiveView("private-chat");
   };
 
-  const handleOpenEventChat = (event) => {
-    setSelectedEvent(event);
+  const handleOpenEventChat = (eventData) => {
+    setTargetChatId(eventData.chatGroupId);
+    setSelectedEvent(eventData);
     setActiveChatData(null);
     setActiveView("event-chat");
   };
 
-  const handleBackToMyEvents = () => {
+  const handleBackFromChat = () => {
+    setTargetChatId(null);
     setSelectedEvent(null);
     setActiveView("my-events");
-  };
-
-  const handleBackToInbox = () => {
-    setActiveChatData(null);
-    setActiveView("inbox");
   };
 
   const renderContent = () => {
@@ -112,12 +117,9 @@ const UserDashboard = () => {
 
       case "event-chat":
         return selectedEvent ? (
-          <EventChatView
-            user={user}
-            eventId={selectedEvent.id || selectedEvent.eventId}
-            eventName={selectedEvent.eventName}
-            onBack={handleBackToMyEvents}
-          />
+          <ChatContainer user={user}
+            targetChatId={targetChatId}
+            onBack={handleBackFromChat}/>
         ) : (
           <MyEventsList
             userId={user?.user_id}
@@ -127,18 +129,10 @@ const UserDashboard = () => {
         );
 
       case "inbox":
-        return <InboxView user={user} onOpenChat={handleOpenPrivateChat} />;
+        return <ChatContainer user={user}/>;
 
       case "private-chat":
-        return activeChatData ? (
-          <ChatView
-            user={user}
-            chatData={activeChatData}
-            onBack={handleBackToInbox}
-          />
-        ) : (
-          <InboxView user={user} onOpenChat={handleOpenPrivateChat} />
-        );
+        return <ChatContainer user={user} targetChatId={targetChatId}/>;
 
       case "coffee":
         return <CoffeeBuddy />;
@@ -184,7 +178,7 @@ const UserDashboard = () => {
           onNotificationClick={handleNotificationClick}
         />
         <div className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-5xl mx-auto">{renderContent()}</div>
+          <div className="max-w-7xl mx-auto">{renderContent()}</div>
         </div>
       </main>
     </div>

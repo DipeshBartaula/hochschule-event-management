@@ -6,8 +6,8 @@ import Sidebar from "../../../components/dashboard/Sidebar";
 import DashboardHeader from "../../../components/dashboard/DashboardHeader";
 import EventChatView from "../components/EventChatView";
 import EventListView from "../components/EventListView";
-import InboxView from "../../chat/components/InboxView";
-import ChatView from "../../chat/components/ChatView";
+// import InboxView from "../../chat/components/InboxView";
+import ChatView from "../../chat/components/chat_components/ChatView";
 import apiService from "../../../services/api";
 export default function EventsWithChat() {
     const [activeView, setActiveView] = useState("event-chats");
