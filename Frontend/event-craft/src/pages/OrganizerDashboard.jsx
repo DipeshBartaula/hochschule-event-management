@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 import { useAuth } from '../context/AuthProvider';
 import { getSidebarItems } from '../config/sidebarConfig';
@@ -21,9 +21,22 @@ const OrganizerDashboard = () => {
     const { user } = useAuth();
     const { events, setEvents, addEvent, updateEvent, deleteEvent } = useEvents();
     const [statusFilter, setStatusFilter] = useState('')
-    const [activeView, setActiveView] = useState(
-        location.state?.activeView || 'dashboard'
-    );
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialView = searchParams.get('tab') || location.state?.activeView || 'dashboard';
+
+    const [activeView, setActiveView] = useState(initialView);
+
+    useEffect(() => {
+        const currentTab = searchParams.get('tab');
+        if (currentTab && currentTab !== activeView) {
+            setActiveView(currentTab);
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
+        setSearchParams({ tab: activeView });
+    }, [activeView, setSearchParams]);
+
     const [activeChatData, setActiveChatData] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [editingEvent, setEditingEvent] = useState(null);
@@ -31,12 +44,6 @@ const OrganizerDashboard = () => {
     const [loading, setLoading] = useState(false);
 
     const organizerMenuItems = getSidebarItems(user);
-
-    useEffect(() => {
-        if (location.state?.activeView) {
-            setActiveView(location.state.activeView);
-        }
-    }, [location.state]);
 
     const FILE_BASE = 'https://gdsd-project-group-3.onrender.com';
     const formatTime = (isoString) => {
@@ -54,11 +61,9 @@ const OrganizerDashboard = () => {
                 const response = await apiService.ownerEvents({
                     search: searchTerm,
                     status: statusFilter || undefined,
-                    pageSize: 50 // Backend limit is 50
+                    pageSize: 50
                 });
 
-                // ownerEvents returns { data: [...], meta: ... }
-                // We normalize the data array to ensure images/dates are formatted correctly
                 const items = apiService.normalizeEvents(response.data || []);
 
                 setEvents(items);
@@ -75,7 +80,7 @@ const OrganizerDashboard = () => {
     const eventData = (e) => ({
         eventId: e.event_id,
         eventName: e.title,
-        eventTitle: e.title, // Added for CreateEventForm compatibility
+        eventTitle: e.title,
         eventDescription: e.description,
         category: CATEGORY_LABEL_BY_ID[e.category_id] || 'other',
         eventDate: e.event_date?.split('T')[0],

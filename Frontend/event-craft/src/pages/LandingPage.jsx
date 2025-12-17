@@ -1,15 +1,23 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Banner from '../components/Banner';
 import CategorySection from '../components/CategorySection';
 import EventSection from '../components/EventSection';
 import LatestEvents from '../components/LatestEvents';
 const LandingPage = () => {
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
     const [selectedLocation, setSelectedLocation] = useState('');
-    const [activeFilter, setActiveFilter] = useState('All');
+    const [activeFilter, setActiveFilter] = useState(searchParams.get('category') || 'All');
+
+    useEffect(() => {
+        const params = {};
+        if (activeFilter && activeFilter !== 'All') params.category = activeFilter;
+        if (searchQuery) params.q = searchQuery;
+        setSearchParams(params);
+    }, [activeFilter, searchQuery, setSearchParams]);
     const [advancedFilters, setAdvancedFilters] = useState({
-        eventType: 'All',
         dateRange: { start: '', end: '' }
     });
     const eventsRef = useRef(null);

@@ -10,19 +10,31 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MyEventsList from "../components/dashboard/MyEventsList";
 import CoffeeBuddy from "../components/dashboard/CoffeeBuddy";
 import CoffeeBuddyNotification from "../components/dashboard/CoffeeBuddyNotification";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import apiService from "../services/api";
 
 const UserDashboard = () => {
   const location = useLocation();
   const { user } = useAuth();
 
-  const [activeView, setActiveView] = useState(
-    location.state?.activeView || "my-events"
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialView = searchParams.get('tab') || location.state?.activeView || "my-events";
+
+  const [activeView, setActiveView] = useState(initialView);
   const [activeChatData, setActiveChatData] = useState(
     location.state?.chatData || null
   );
+
+  useEffect(() => {
+    const currentTab = searchParams.get('tab');
+    if (currentTab && currentTab !== activeView) {
+      setActiveView(currentTab);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    setSearchParams({ tab: activeView });
+  }, [activeView, setSearchParams]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -33,7 +45,6 @@ const UserDashboard = () => {
   const [matchedEvent, setMatchedEvent] = useState(null);
 
   useEffect(() => {
-    // Only simulate match if user is on the Coffee Buddies page
     if (activeView !== 'coffee') return;
 
     const fetchMatch = async () => {
@@ -45,7 +56,6 @@ const UserDashboard = () => {
           const randomEvent = events[Math.floor(Math.random() * events.length)];
           setMatchedEvent(randomEvent);
           setNotificationCount(1);
-          // Popup will be triggered by user clicking the notification
         }
       } catch (error) {
         console.error("Failed to fetch match suggestion", error);

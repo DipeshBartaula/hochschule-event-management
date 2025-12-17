@@ -3,6 +3,20 @@ import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
 
 const apiService = {
+    async getBannerEvents() {
+        try {
+            const response = await api.get('/home/banner-events');
+            const data = response.data;
+            if (Array.isArray(data)) {
+                return this.normalizeEvents(data);
+            }
+            return this.normalizeEvents([data]);
+        } catch (error) {
+            console.error('Error fetching banner events:', error);
+            return this.getEvents();
+        }
+    },
+
     async getEvents() {
         try {
             const response = await api.get('/events');
@@ -39,9 +53,9 @@ const apiService = {
                 eventThumbnail: e.event_banner
                     ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
                     : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-                organizerName: e?.User?.full_name|| 'Event Owner',
+                organizerName: e?.User?.full_name || 'Event Owner',
                 status: e.status || 'Pending',
-                owner_id : e.owner_id,
+                owner_id: e.owner_id,
             }));
         } catch (error) {
             console.error('Error fetching events:', error);
@@ -49,7 +63,6 @@ const apiService = {
         }
     },
 
-    // normalize helper
     normalizeEvents(rawEvents) {
         if (!Array.isArray(rawEvents)) return [];
         const FILE_BASE = 'https://gdsd-project-group-3.onrender.com';
@@ -62,7 +75,7 @@ const apiService = {
         return rawEvents.map(e => ({
             eventId: e.event_id || e.eventId || e.id,
             eventName: e.title || e.eventName,
-            eventTitle: e.title || e.eventTitle || e.eventName, // Added for CreateEventForm compatibility
+            eventTitle: e.title || e.eventTitle || e.eventName,
             eventDescription: e.description || e.eventDescription || '',
             category: e.Category?.name || e.category_name || e.category || 'Other',
             eventDate: e.event_date ? String(e.event_date).split('T')[0] : (e.eventDate ? String(e.eventDate).split('T')[0] : ''),
@@ -72,7 +85,7 @@ const apiService = {
             specialArrangements: e.special_arrangements || e.specialArrangements || 'No Special Arrangements',
             maxParticipants: e.max_participants ?? e.maxParticipants ?? null,
             location: e.location || '',
-            eventLocation: e.location || e.eventLocation || '', // Added for CreateEventForm compatibility
+            eventLocation: e.location || e.eventLocation || '',
             coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
             eventThumbnail: e.event_banner
                 ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
@@ -80,7 +93,7 @@ const apiService = {
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0,
-            owner_id : e.owner_id,
+            owner_id: e.owner_id,
         }));
     },
 
@@ -117,7 +130,6 @@ const apiService = {
         }
     },
 
-    // post request to join an event
     async joinEvent(eventId, userId) {
         try {
             const response = await api.post('/events/join', {
@@ -212,7 +224,6 @@ const apiService = {
         };
 
         const data = new FormData();
-        // only append banner if user picked a new file
         if (form.bannerFile) {
             data.append('banner', form.bannerFile);
         }
@@ -270,6 +281,69 @@ const apiService = {
 
         const response = await api.get(`/organizer/events?${params.toString()}`);
         return response.data;
+    },
+
+    // Dashboard Analytics & Stats
+    async getOrganizerStats() {
+        try {
+            const response = await api.get('/organizer/dashboard/stats');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching organizer stats:', error);
+            return {
+                totalEvents: 0,
+                totalAttendees: 0,
+                averageRating: 0,
+                trends: {
+                    events: '0%',
+                    attendees: '0%',
+                    rating: '0'
+                }
+            };
+        }
+    },
+
+    async getTopPerformingEvents() {
+        try {
+            const response = await api.get('/organizer/dashboard/top-events');
+            return response.data?.events || [];
+        } catch (error) {
+            console.error('Error fetching top events:', error);
+            return [];
+        }
+    },
+
+    async getRecentReviews() {
+        try {
+            const response = await api.get('/organizer/dashboard/recent-reviews');
+            return response.data || [];
+        } catch (error) {
+            console.error('Error fetching recent reviews:', error);
+            return [];
+        }
+    },
+
+    async getAnalyticsInsights() {
+        try {
+            const response = await api.get('/organizer/analytics/insights');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching analytics insights:', error);
+            return {
+                summary: {
+                    totalEvents: 0,
+                    totalRegistrations: 0,
+                    totalAttendees: 0,
+                    occupancyRate: 0,
+                    showUpRate: 0
+                },
+                charts: {
+                    occupancyTrend: [],
+                    categoryDistribution: []
+                },
+                recentActivity: []
+            };
+        }
     },
 };
 
