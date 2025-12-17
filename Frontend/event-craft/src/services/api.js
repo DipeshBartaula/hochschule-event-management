@@ -193,14 +193,28 @@ const apiService = {
         data.append('eventDate', form.eventDate);
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
-        data.append('petsAllowed', form.petsAllowed === 'Yes');
-        data.append('specialArrangements', form.specialArrangements);
+        data.append('petsAllowed', form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true');
+        if (form.specialArrangements) data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
-        data.append('maxParticipants', Number(form.maxParticipants) || 0);
-        data.append('price', Number(form.price) || 0);
-        data.append('latitude', form.latitude || '');
-        data.append('longitude', form.longitude || '');
-        data.append('eventType', form.eventType || 'Sports');
+        // Only send optional numeric fields if provided (avoid sending 0 which fails backend validation like Min(1))
+        const maxParticipants = Number(form.maxParticipants);
+        if (Number.isFinite(maxParticipants) && maxParticipants >= 1) {
+            data.append('maxParticipants', maxParticipants);
+        }
+        // price is optional; allow 0 for free events, but avoid sending empty -> 0 unintentionally
+        if (form.price !== '' && form.price !== null && form.price !== undefined) {
+            const price = Number(form.price);
+            if (Number.isFinite(price) && price >= 0) data.append('price', price);
+        }
+        if (form.latitude !== '' && form.latitude !== null && form.latitude !== undefined) {
+            const lat = Number(form.latitude);
+            if (Number.isFinite(lat)) data.append('latitude', lat);
+        }
+        if (form.longitude !== '' && form.longitude !== null && form.longitude !== undefined) {
+            const lng = Number(form.longitude);
+            if (Number.isFinite(lng)) data.append('longitude', lng);
+        }
+        if (form.eventType) data.append('eventType', form.eventType);
 
         try {
             const response = await api.post('/events/owner', data, {
@@ -233,14 +247,28 @@ const apiService = {
         data.append('eventDate', form.eventDate);
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
-        data.append('petsAllowed', form.petsAllowed === 'Yes');
-        data.append('specialArrangements', form.specialArrangements);
+        if (form.petsAllowed !== undefined) {
+            data.append('petsAllowed', form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true');
+        }
+        if (form.specialArrangements) data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
-        data.append('maxParticipants', Number(form.maxParticipants) || 0);
-        data.append('price', Number(form.price) || 0);
-        data.append('latitude', form.latitude || '');
-        data.append('longitude', form.longitude || '');
-        data.append('eventType', form.eventType || 'Sports');
+        const maxParticipants = Number(form.maxParticipants);
+        if (Number.isFinite(maxParticipants) && maxParticipants >= 1) {
+            data.append('maxParticipants', maxParticipants);
+        }
+        if (form.price !== '' && form.price !== null && form.price !== undefined) {
+            const price = Number(form.price);
+            if (Number.isFinite(price) && price >= 0) data.append('price', price);
+        }
+        if (form.latitude !== '' && form.latitude !== null && form.latitude !== undefined) {
+            const lat = Number(form.latitude);
+            if (Number.isFinite(lat)) data.append('latitude', lat);
+        }
+        if (form.longitude !== '' && form.longitude !== null && form.longitude !== undefined) {
+            const lng = Number(form.longitude);
+            if (Number.isFinite(lng)) data.append('longitude', lng);
+        }
+        if (form.eventType) data.append('eventType', form.eventType);
 
         const response = await api.patch(`/events/owner/${eventId}`, data, {
             headers: { 'Content-Type': 'multipart/form-data' },

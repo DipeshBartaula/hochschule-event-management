@@ -7,8 +7,8 @@ import {
   Param,
   Post,
   Query,
+  Res,
   StreamableFile,
-  Header,
   ParseIntPipe,
   Patch,
   Req,
@@ -37,9 +37,11 @@ import {
   ApiTags,
   ApiConsumes,
   ApiBody,
+  ApiProduces,
 } from '@nestjs/swagger';
 import { Public, Roles } from '../auth/roles.decorator';
 import { User_role } from '@prisma/client';
+import type { Response } from 'express';
 
 @ApiTags('Events')
 @Controller('events')
@@ -73,9 +75,10 @@ export class EventsController {
 
   @Post('generate-banner')
   @Public()
-  @Header('Content-Type', 'image/jpeg')
+  @ApiProduces('image/jpeg')
   async generateBanner(
     @Body() body: { eventName: string; category: string; description: string },
+    @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const imageBuffer = await this.aiService.generateEventBanner(
       body.eventName,
@@ -83,6 +86,9 @@ export class EventsController {
       body.description,
     );
 
+    // Only set the content-type after we successfully generated the image.
+    // This prevents "Content-Type doesn't match Reply body" warnings when an exception occurs.
+    res.setHeader('Content-Type', 'image/jpeg');
     return new StreamableFile(imageBuffer);
   }
 

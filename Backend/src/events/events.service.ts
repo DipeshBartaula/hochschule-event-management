@@ -350,7 +350,7 @@ export class EventsService {
       if (shouldSetPending) {
         data.status = Event_status.Pending;
       }
-      (data as any).owner_change_fields = null;
+      (data as any).owner_change_fields = Prisma.JsonNull;
     }
 
     return this.prisma.event.update({
@@ -388,8 +388,8 @@ export class EventsService {
       data: {
         status: Event_status.Pending,
         disapproval_reason: null,
-        owner_change_fields: null,
-      },
+        owner_change_fields: Prisma.JsonNull,
+      } as any,
     });
   }
 
@@ -457,8 +457,8 @@ export class EventsService {
         data: {
           status: Event_status.Approved,
           disapproval_reason: null,
-          owner_change_fields: null,
-        },
+          owner_change_fields: Prisma.JsonNull,
+        } as any,
       });
 
       const existingChatGroup = await tx.chatGroup.findUnique({
@@ -503,8 +503,8 @@ export class EventsService {
       data: {
         status: Event_status.Disapproved,
         disapproval_reason: dto.reason,
-        owner_change_fields: null,
-      },
+        owner_change_fields: Prisma.JsonNull,
+      } as any,
     });
   }
 
@@ -528,8 +528,8 @@ export class EventsService {
       data: {
         status: Event_status.Pending,
         disapproval_reason: dto.reason,
-        owner_change_fields: null,
-      },
+        owner_change_fields: Prisma.JsonNull,
+      } as any,
     });
   }
 
