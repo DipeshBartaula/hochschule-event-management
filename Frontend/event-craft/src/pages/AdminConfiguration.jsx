@@ -17,6 +17,7 @@ import {
   FaTimes,
   FaTag,
   FaTachometerAlt,
+  FaComments,
 } from "react-icons/fa";
 import {
   fetchCategories,
@@ -224,6 +225,7 @@ const AdminConfiguration = () => {
         setActiveView={() => { }}
         menuItems={[
           { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },

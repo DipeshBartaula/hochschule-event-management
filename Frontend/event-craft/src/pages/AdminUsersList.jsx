@@ -17,7 +17,8 @@ import {
   FaEnvelope,
   FaPhone,
   FaCalendarAlt,
-  FaTachometerAlt
+  FaTachometerAlt,
+  FaComments
 } from "react-icons/fa";
 import { fetchUsers, toggleUserStatus } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
@@ -107,6 +108,7 @@ export default function AdminUsersList() {
         setActiveView={() => { }}
         menuItems={[
           { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },

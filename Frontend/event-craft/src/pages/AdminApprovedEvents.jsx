@@ -4,7 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt, FaComments } from "react-icons/fa";
 import * as api from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
@@ -61,6 +61,7 @@ export default function AdminApprovedEvents() {
         setActiveView={() => { }}
         menuItems={[
           { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -98,7 +99,7 @@ export default function AdminApprovedEvents() {
                     <EventCard
                       key={ev.event_id}
                       event={ev}
-                      onPrimaryAction={(id) => nav(`/admin/events/${id}?mode=view`)}
+                      onPrimaryAction={(id) => nav(`/ admin / events / ${id}?mode = view`)}
                       primaryActionLabel="View Details"
                       statusBadge={{ label: "APPROVED", color: "bg-emerald-50 text-emerald-700" }}
                       borderColor="bg-emerald-500"
