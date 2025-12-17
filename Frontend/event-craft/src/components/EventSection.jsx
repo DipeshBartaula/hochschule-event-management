@@ -70,7 +70,13 @@ const EventSection = ({
                         );
                         setDisplayedEvents(filtered);
                     } else {
-                        setDisplayedEvents(results);
+                        // Double-check API results client-side in case backend returns loose matches
+                        const verifiedResults = results.filter(e =>
+                            (e.eventName?.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                            (e.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                            (e.location?.toLowerCase().includes(searchQuery.toLowerCase()))
+                        );
+                        setDisplayedEvents(verifiedResults);
                     }
                 } else {
                     // Filter API
@@ -203,11 +209,10 @@ const EventSection = ({
                             <button
                                 key={filter}
                                 onClick={() => handleFilterClick(filter)}
-                                className={`text-sm md:text-base font-medium transition-colors ${
-                                    effectiveActiveFilter === filter
+                                className={`text-sm md:text-base font-medium transition-colors ${effectiveActiveFilter === filter
                                         ? 'text-white bg-black px-4 py-1 rounded-full'
                                         : 'text-gray-600 hover:text-black'
-                                }`}
+                                    }`}
                             >
                                 {filter}
                             </button>
@@ -225,65 +230,63 @@ const EventSection = ({
 
                 {/* Show spinner while loading, otherwise show events */}
                 {
-                isLoadingEvents
-                 ? (
-                    <div className="flex flex-col items-center justify-center py-20 gap-4">
-                        <div
-                            className="text-center py-12 text-gray-500"
-                        >
-                            <Spinner size='lg' state="events"/>
-                        </div>
-                        
-                    </div>
-                ) : (
-                    <>
-                        <div className="relative">
-                            <button
-                                onClick={prevSlide}
-                                disabled={currentIndex === 0}
-                                className={`absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${
-                                    currentIndex === 0 ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'
-                                }`}
-                            >
-                                <FaChevronLeft size={20} />
-                            </button>
+                    isLoadingEvents
+                        ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <div
+                                    className="text-center py-12 text-gray-500"
+                                >
+                                    <Spinner size='lg' state="events" />
+                                </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                                {visibleEvents.length > 0 ? (
-                                    visibleEvents.map((event) => (
-                                        <EventCard key={event.eventId} event={event} />
-                                    ))
-                                ) : (
-                                    <div className="col-span-full text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-300">
-                                        <p className="text-gray-500 font-medium">No events found matching your criteria.</p>
-                                        <button onClick={clearFilters} className="mt-2 cursor-pointer text-black font-bold underline">
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
                             </div>
+                        ) : (
+                            <>
+                                <div className="relative">
+                                    <button
+                                        onClick={prevSlide}
+                                        disabled={currentIndex === 0}
+                                        className={`absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex === 0 ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'
+                                            }`}
+                                    >
+                                        <FaChevronLeft size={20} />
+                                    </button>
 
-                            <button
-                                onClick={nextSlide}
-                                disabled={currentIndex + itemsPerPage >= filteredEvents.length}
-                                className={`absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${
-                                    currentIndex + itemsPerPage >= filteredEvents.length ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'
-                                }`}
-                            >
-                                <FaChevronRight size={20} />
-                            </button>
-                        </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                                        {visibleEvents.length > 0 ? (
+                                            visibleEvents.map((event) => (
+                                                <EventCard key={event.eventId} event={event} />
+                                            ))
+                                        ) : (
+                                            <div className="col-span-full text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-300">
+                                                <p className="text-gray-500 font-medium">No events found matching your criteria.</p>
+                                                <button onClick={clearFilters} className="mt-2 cursor-pointer text-black font-bold underline">
+                                                    Clear all filters
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
 
-                        <div className="flex justify-center gap-2 mt-8">
-                            {filteredEvents.length > itemsPerPage && Array.from({ length: Math.ceil((filteredEvents.length - itemsPerPage) + 1) }).map((_, idx) => (
-                                <span
-                                    key={idx}
-                                    className={`w-2 h-2 rounded-full ${idx === currentIndex ? 'bg-black' : 'bg-gray-300'}`}
-                                ></span>
-                            ))}
-                        </div>
-                    </>
-                )}
+                                    <button
+                                        onClick={nextSlide}
+                                        disabled={currentIndex + itemsPerPage >= filteredEvents.length}
+                                        className={`absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 p-3 rounded-full border border-gray-300 bg-white shadow-md transition-all ${currentIndex + itemsPerPage >= filteredEvents.length ? 'text-gray-300 opacity-50 cursor-not-allowed' : 'text-black hover:bg-gray-50'
+                                            }`}
+                                    >
+                                        <FaChevronRight size={20} />
+                                    </button>
+                                </div>
+
+                                <div className="flex justify-center gap-2 mt-8">
+                                    {filteredEvents.length > itemsPerPage && Array.from({ length: Math.ceil((filteredEvents.length - itemsPerPage) + 1) }).map((_, idx) => (
+                                        <span
+                                            key={idx}
+                                            className={`w-2 h-2 rounded-full ${idx === currentIndex ? 'bg-black' : 'bg-gray-300'}`}
+                                        ></span>
+                                    ))}
+                                </div>
+                            </>
+                        )}
             </div>
         </section>
     );

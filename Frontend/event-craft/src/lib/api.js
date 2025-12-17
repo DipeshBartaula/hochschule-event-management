@@ -30,7 +30,7 @@ export async function registerUser(payload) {
 const mapEvent = (e) => ({
   ...e,
   eventThumbnail: e.event_banner
-    ? `https://gdsd-project-group-3.onrender.com/${e.event_banner}`
+    ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
     : '/placeholder-event.jpg',
 });
 

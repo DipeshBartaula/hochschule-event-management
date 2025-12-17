@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { FaFutbol, FaPalette, FaBriefcase, FaChevronDown , FaLaptopCode, FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaMusic , FaThLarge   } from 'react-icons/fa';
-import {fetchCategories} from '../lib/api';
+import { FaFutbol, FaPalette, FaBriefcase, FaChevronDown, FaLaptopCode, FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaMusic, FaThLarge } from 'react-icons/fa';
+import { fetchCategories } from '../lib/api';
 
 const iconMapping = {
     'Sports': <FaFutbol />,
@@ -8,7 +8,7 @@ const iconMapping = {
     'Technology': <FaLaptopCode />,
     'Business': <FaBriefcase />,
     'Music': <FaMusic />,
-    'Default': <FaThLarge  />
+    'Default': <FaThLarge />
 };
 
 const CategorySection = ({
@@ -38,8 +38,8 @@ const CategorySection = ({
                     );
                     setNonDefaultCategories(
                         data.filter(cat => !cat.default).map(cat => ({
-                                ...cat
-                            }))
+                            ...cat
+                        }))
                     );
                 }
             } catch (err) {
@@ -76,7 +76,7 @@ const CategorySection = ({
                 </div>
                 <div className="max-w-5xl mx-auto">
                     <div className="bg-white rounded-[32px] shadow-xl border border-gray-100 p-4 flex flex-col lg:flex-row items-center gap-4 lg:gap-0 lg:divide-x divide-gray-100">
-                        
+
 
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
@@ -119,29 +119,13 @@ const CategorySection = ({
                             </div>
                         </div>
 
-                        <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
-                        <div className="flex flex-col flex-1 relative">
-                            <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
-                            <div className="relative">
-                                <select
-                                    className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none pr-8"
-                                    value={advancedFilters?.eventType || 'All'}
-                                    onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, eventType: e.target.value }))}
-                                >
-                                    <option value="All">All Types</option>
-                                    <option value="In-Person">In-Person</option>
-                                    <option value="Online">Online</option>
-                                </select>
-                                <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
-                            </div>
-                        </div>
-                        </div>
+
 
                         {nonDefaultCategories.length > 0 && (
                             <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                                 <div className="flex flex-col flex-1 relative">
                                     <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Other Categories</label>
-                                    
+
                                     <div className="relative">
                                         <select
                                             className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none pr-8"

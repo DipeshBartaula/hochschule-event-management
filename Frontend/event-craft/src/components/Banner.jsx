@@ -1,20 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import BannerImage from '../assets/banner.jpg'
-import api from '../lib/api'
+import apiService from '../services/api'
 export default function Banner({ onDiscoverEvents }) {
   const [bannerEvent, setBannerEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchBannerData = async () => {
       try {
-        const response = await api.get("/home/banner_events"); //await fetch('http://localhost:8080/home/banner_events');
-        if (!response.ok) throw new Error('Network response was not ok');
-        const data = await response.json();
+        const data = await apiService.getBannerEvents();
         if (data && data.length > 0) {
           setBannerEvent(data[0]);
         }
       } catch (error) {
-        console.log("Using default banner (Backend might be offline):", error);
+        console.log("Using default banner (Backend might be offline or no events):", error);
       } finally {
         setLoading(false);
       }
@@ -25,7 +23,7 @@ export default function Banner({ onDiscoverEvents }) {
     if (onDiscoverEvents) onDiscoverEvents();
   };
   const title = bannerEvent?.eventName || "EventCraft";
-  const description = bannerEvent?.shortDescription || "Your Hochschule Fulda campus, your events, your community.";
+  const description = bannerEvent?.eventDescription || "Your Hochschule Fulda campus, your events, your community.";
   const image = bannerEvent?.eventThumbnail || BannerImage;
   return (
     <section className="w-full px-4 py-8 md:py-12">
