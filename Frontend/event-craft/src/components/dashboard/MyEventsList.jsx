@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
+import Swal from "sweetalert2";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
@@ -52,7 +53,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
 
   const handleOpenChat = (event) => {
     const chatGroupId = event.chat_group_id || event.chatGroupId;
-    
+
     if (chatGroupId) {
       if (onOpenEventChat) {
         onOpenEventChat({
@@ -63,7 +64,12 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
       }
     } else {
       console.error('No chat group ID found for this event');
-      alert('Chat group not available for this event');
+      Swal.fire({
+        title: 'Open Chat Failed',
+        text: `Chat group not available for this event`,
+        icon: 'error',
+        confirmButtonColor: '#000000'
+      })
     }
   };
 

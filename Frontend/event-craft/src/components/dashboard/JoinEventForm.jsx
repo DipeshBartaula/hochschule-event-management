@@ -64,7 +64,12 @@ const JoinEventForm = (props) => {
         e.preventDefault();
 
         if (!user || !user.user_id) {
-            alert("Please login to join events");
+            Swal.fire({
+                title: 'Join Failed',
+                text: `Please login to join events.`,
+                icon: 'warning',
+                confirmButtonColor: '#000000'
+            })
             navigate("/login");
             return;
         }
