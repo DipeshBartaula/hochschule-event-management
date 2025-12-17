@@ -29,7 +29,7 @@ const CategorySection = ({
         const getCategories = async () => {
             setIsLoadingCategories(true);
             try {
-                const data = await fetchCategories();
+                const data = (await fetchCategories()).categories;
                 if (Array.isArray(data) && data.length > 0) {
                     setDefaultCategories(
                         data
@@ -168,7 +168,7 @@ const CategorySection = ({
                                 </div>
                             </div>
                         )}
-                        
+
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
