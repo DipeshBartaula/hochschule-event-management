@@ -1,4 +1,4 @@
-export const ADMIN_PAGE_SIZE = 2;
+export const ADMIN_PAGE_SIZE = 5;
 
 export const ADMIN_PAGES = {
     PENDING_EVENTS: 'pending-events',
