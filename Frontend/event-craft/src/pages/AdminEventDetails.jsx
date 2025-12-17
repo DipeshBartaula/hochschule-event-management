@@ -3,20 +3,17 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers } from "react-icons/fa";
 
-// Icons
 import {
   Calendar, Clock, MapPin, Users, DollarSign, User,
   CheckCircle, XCircle, AlertTriangle, ArrowLeft, MoreHorizontal,
   Menu
 } from "lucide-react";
 
-// Components
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MapEmbed from "../components/MapEmbed";
 import RejectionForm from "../components/RejectionForm";
 import { useAuth } from "../context/AuthProvider";
-
 // API
 import {
   fetchEventById,
@@ -25,6 +22,7 @@ import {
   requestChanges,
 } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
+import { formatEventDate, formatEventTime } from "../utils/dateUtils";
 
 export default function AdminEventDetails() {
   const { user } = useAuth();
@@ -39,6 +37,10 @@ export default function AdminEventDetails() {
 
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [showRequestForm, setShowRequestForm] = useState(false);
+
+  // Check if we're in view-only mode (no admin actions)
+  const mode = searchParams.get("mode");
+  const isViewOnly = mode === "view";
 
   useEffect(() => {
     let mounted = true;
@@ -57,7 +59,7 @@ export default function AdminEventDetails() {
   }, [id]);
 
   useEffect(() => {
-    if (!searchParams) return;
+    if (!searchParams || isViewOnly) return;
     const action = searchParams.get("action");
     if (action === "quick-approve" && event) {
       (async () => {
@@ -70,7 +72,7 @@ export default function AdminEventDetails() {
         }
       })();
     }
-  }, [searchParams, event, nav]);
+  }, [searchParams, event, nav, isViewOnly]);
 
   const handleApprove = async () => {
     try {
@@ -116,8 +118,8 @@ export default function AdminEventDetails() {
   if (loading) return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="event details" />
-            </div>
+        <Spinner size="lg" state="event details" />
+      </div>
     </div>
   );
 
@@ -159,7 +161,7 @@ export default function AdminEventDetails() {
         {/* Desktop Header (Usually hidden on mobile if DashboardHeader contains nav, 
             but kept here assuming it handles user profile) */}
         {/* <div className="hidden lg:block"> */}
-          <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         {/* </div> */}
 
         <div className="flex-1 overflow-y-auto bg-gray-50/50 p-4 lg:p-10">
@@ -176,7 +178,7 @@ export default function AdminEventDetails() {
                 </button>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
-                    {event.eventName}
+                    {event.title}
                   </h1>
                   <span className={`w-fit px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(event.status)}`}>
                     {event.status}
@@ -184,36 +186,38 @@ export default function AdminEventDetails() {
                 </div>
               </div>
 
-              {/* Primary Actions - Stack on mobile, row on desktop */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button
-                  onClick={() => setShowRequestForm(!showRequestForm)}
-                  className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 font-medium transition-all"
-                >
-                  <AlertTriangle className="w-4 h-4 text-yellow-600" />
-                  {showRequestForm ? "Cancel Request" : "Request Changes"}
-                </button>
+              {/* Primary Actions - Only show if not in view-only mode */}
+              {!isViewOnly && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <button
+                    onClick={() => setShowRequestForm(!showRequestForm)}
+                    className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 font-medium transition-all"
+                  >
+                    <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                    {showRequestForm ? "Cancel Request" : "Request Changes"}
+                  </button>
 
-                <button
-                  onClick={() => setShowRejectForm(!showRejectForm)}
-                  className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-700 rounded-lg shadow-sm hover:bg-red-50 font-medium transition-all"
-                >
-                  <XCircle className="w-4 h-4" />
-                  {showRejectForm ? "Cancel Reject" : "Reject"}
-                </button>
+                  <button
+                    onClick={() => setShowRejectForm(!showRejectForm)}
+                    className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-700 rounded-lg shadow-sm hover:bg-red-50 font-medium transition-all"
+                  >
+                    <XCircle className="w-4 h-4" />
+                    {showRejectForm ? "Cancel Reject" : "Reject"}
+                  </button>
 
-                <button
-                  onClick={handleApprove}
-                  className="justify-center cursor-pointer flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all font-medium"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  Approve Event
-                </button>
-              </div>
+                  <button
+                    onClick={handleApprove}
+                    className="justify-center cursor-pointer flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all font-medium"
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    Approve Event
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* --- Conditional Action Forms (Action Panel) --- */}
-            {(showRejectForm || showRequestForm) && (
+            {/* --- Conditional Action Forms (Action Panel) - Only show if not in view-only mode --- */}
+            {!isViewOnly && (showRejectForm || showRequestForm) && (
               <div className="bg-white border-l-4 border-emerald-500 rounded-r-xl shadow-lg p-4 sm:p-6 animate-in slide-in-from-top-4 fade-in duration-200">
                 <div className="flex items-start justify-between mb-4">
                   <div>
@@ -259,8 +263,8 @@ export default function AdminEventDetails() {
                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
                   <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
                     <img
-                      src={event.eventThumbnail}
-                      alt={event.eventName}
+                      src={event.eventThumbnail || event.event_banner}
+                      alt={event.title}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -309,11 +313,8 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Date</div>
-                        <div className="text-gray-900 font-semibold truncate"> {new Date(event.event_date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                        <div className="text-gray-900 font-semibold truncate">
+                          {formatEventDate(event.event_date)}
                         </div>
                       </div>
                     </div>
@@ -324,11 +325,9 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Time</div>
-                        {/* <div className="text-gray-900 font-semibold truncate">{event.startTime} - {event.endTime}</div> */}
-                        <div className="text-gray-900 font-semibold truncate">{new Date(event.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}</div>
+                        <div className="text-gray-900 font-semibold">
+                          {formatEventTime(event.event_start_time)} - {formatEventTime(event.event_end_time)}
+                        </div>
                       </div>
                     </div>
 
@@ -338,47 +337,101 @@ export default function AdminEventDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Price</div>
-                        <div className="text-gray-900 font-semibold truncate">{event.price || 25}</div>
+                        <div className="text-gray-900 font-semibold truncate">
+                          {event.price ? `$${parseFloat(event.price).toFixed(2)}` : 'Free'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
+                        <Users className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm text-gray-500 font-medium">Max Participants</div>
+                        <div className="text-gray-900 font-semibold truncate">
+                          {event.max_participants || 'Unlimited'}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Stats Card */}
+                {/* Additional Details Card */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Capacity & Stats</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                      <div className="text-2xl font-bold text-gray-900">{event.registeredCount || 800}</div>
-                      <div className="text-xs text-gray-500 mt-1 font-medium">Registered</div>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Additional Information</h3>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-500">Event Type</span>
+                      <span className="font-medium text-gray-900">{event.event_type}</span>
                     </div>
-                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
-                      <div className="text-2xl font-bold text-gray-900">{event.capacity || 1000}</div>
-                      <div className="text-xs text-gray-500 mt-1 font-medium">Capacity</div>
+
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-500">Pets Allowed</span>
+                      <span className={`font-medium ${event.pets_allowed ? 'text-emerald-600' : 'text-red-600'}`}>
+                        {event.pets_allowed ? 'Yes' : 'No'}
+                      </span>
                     </div>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between text-sm text-gray-500 px-1">
-                    <span>Type</span>
-                    <span className="font-medium text-gray-900">{event.event_type}</span>
+
+                    {event.special_arrangements && (
+                      <div className="pt-3 border-t border-gray-100">
+                        <div className="text-sm text-gray-500 font-medium mb-2">Special Arrangements</div>
+                        <div className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
+                          {event.special_arrangements}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="pt-3 border-t border-gray-100">
+                      <div className="text-sm text-gray-500 font-medium mb-2">Created</div>
+                      <div className="text-sm text-gray-900">
+                        {new Date(event.created_at).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                {/* Stats Card - Using Participation count if available */}
+                {event.Participation && (
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Participation Stats</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                        <div className="text-2xl font-bold text-gray-900">
+                          {Array.isArray(event.Participation) ? event.Participation.length : 0}
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1 font-medium">Registered</div>
+                      </div>
+                      <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                        <div className="text-2xl font-bold text-gray-900">{event.max_participants || '∞'}</div>
+                        <div className="text-xs text-gray-500 mt-1 font-medium">Capacity</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Organizer Card */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Organizer</h3>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
-                      {/* {event.organizerName.charAt(0)} */}
-                      {event.User.full_name.charAt(0)}
-
+                      {event.User.full_name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-gray-900 truncate">{event.User.full_name}</div>
-                      {/* <div className="font-semibold text-gray-900 truncate">{event.organizerName}</div> */}
-
-                      <div className="text-xs text-emerald-600 hover:text-emerald-800 cursor-pointer transition-colors">
+                      <button
+                        onClick={() => nav(`/admin/users/${event.owner_id}/profile`)}
+                        className="text-xs text-emerald-600 hover:text-emerald-800 cursor-pointer transition-colors hover:underline"
+                      >
                         View Profile
-                      </div>
+                      </button>
                     </div>
                     <User className="w-5 h-5 text-gray-300 shrink-0" />
                   </div>

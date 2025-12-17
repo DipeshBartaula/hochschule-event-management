@@ -52,18 +52,18 @@ export default function Pagination({
     };
 
     return (
-        <div className="flex items-center justify-between mt-6 bg-white rounded-lg shadow-sm p-4">
-            <div className="text-sm text-slate-600">
-                Showing <span className="font-medium">{startItem}</span> to{" "}
-                <span className="font-medium">{endItem}</span> of{" "}
-                <span className="font-medium">{totalItems}</span> results
+        <div className="flex items-center justify-between mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="text-sm text-gray-500">
+                Showing <span className="font-medium text-emerald-600">{startItem}</span> to{" "}
+                <span className="font-medium text-emerald-600">{endItem}</span> of{" "}
+                <span className="font-medium text-emerald-600">{totalItems}</span> results
             </div>
 
             <div className="flex items-center gap-2">
                 <button
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
                 >
                     <FaChevronLeft className="mr-1" />
                     Previous
@@ -75,9 +75,9 @@ export default function Pagination({
                         <button
                             key={pageNum}
                             onClick={() => onPageChange(pageNum)}
-                            className={`w-10 h-10 cursor-pointer rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
-                                ? 'bg-slate-700 text-white'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            className={`w-10 h-10 cursor-pointer rounded-lg text-sm font-medium transition-all shadow-sm ${currentPage === pageNum
+                                ? 'bg-emerald-500 text-white shadow-emerald-200'
+                                : 'bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border border-gray-200 hover:border-emerald-200'
                                 }`}
                         >
                             {pageNum}
@@ -88,7 +88,7 @@ export default function Pagination({
                 <button
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
                 >
                     Next
                     <FaChevronRight className="ml-1" />
