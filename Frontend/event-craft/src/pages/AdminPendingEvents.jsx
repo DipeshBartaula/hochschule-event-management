@@ -5,7 +5,8 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { fetchPendingEvents } from "../lib/api";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaTachometerAlt } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog, FaTachometerAlt, FaComments } from "react-icons/fa";
+import chatService from "../features/chat/api/chatService";
 import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
 import Pagination from "../components/admin/Pagination";
@@ -54,6 +55,26 @@ export default function AdminPendingEvents() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleChat = async (eventId, ownerName) => {
+    try {
+      if (!user) return;
+
+      const chatGroup = await chatService.startPrivateChatWithOwner({
+        senderId: user.user_id,
+        eventId: eventId,
+      });
+
+      nav('/admin/messages', {
+        state: {
+          targetChatId: chatGroup.chat_group_id
+        }
+      });
+    } catch (error) {
+      console.error('Failed to start chat:', error);
+      toast.error('Failed to start chat with event owner');
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
       <Sidebar
@@ -61,6 +82,7 @@ export default function AdminPendingEvents() {
         setActiveView={() => { }}
         menuItems={[
           { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -100,6 +122,7 @@ export default function AdminPendingEvents() {
                       event={ev}
                       onPrimaryAction={(id) => nav(`/admin/events/${id}`)}
                       onSecondaryAction={(id) => nav(`/admin/events/${id}?action=quick-approve`)}
+                      onChatAction={(id) => handleChat(id)}
                       primaryActionLabel="Review"
                       secondaryActionLabel="Quick Approve"
                       statusBadge={{ label: "PENDING REVIEW", color: "bg-blue-50 text-blue-700" }}

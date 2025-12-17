@@ -22,6 +22,7 @@ import AdminUsersList from './pages/AdminUsersList';
 import AdminUserProfile from './pages/AdminUserProfile';
 import DashboardAdmin from './pages/DashboardAdmin';
 import AdminConfiguration from './pages/AdminConfiguration';
+import AdminMessages from './pages/AdminMessages';
 function App() {
   return (
     <EventProvider>
@@ -133,6 +134,14 @@ function App() {
           <RequireAuth>
             <RequireRole allowed="Admin">
               <AdminConfiguration />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
+        <Route path="/admin/messages" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminMessages />
             </RequireRole>
           </RequireAuth>
         } />

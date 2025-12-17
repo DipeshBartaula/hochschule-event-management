@@ -1,5 +1,5 @@
 import React from "react";
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser } from "react-icons/fa";
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments } from "react-icons/fa";
 import { formatEventDate, formatEventTime } from "../../utils/dateUtils";
 import { getAvatarColorByRole } from "../../utils/userUtils";
 
@@ -8,6 +8,7 @@ import { getAvatarColorByRole } from "../../utils/userUtils";
  * @param {Object} event - Event object
  * @param {Function} onPrimaryAction - Primary action handler (e.g., Review, View Details)
  * @param {Function} onSecondaryAction - Secondary action handler (optional)
+ * @param {Function} onChatAction - Chat action handler (optional)
  * @param {string} primaryActionLabel - Label for primary button
  * @param {string} secondaryActionLabel - Label for secondary button (optional)
  * @param {string} statusBadge - Status badge config {label, color}
@@ -17,6 +18,7 @@ export default function EventCard({
     event,
     onPrimaryAction,
     onSecondaryAction,
+    onChatAction,
     primaryActionLabel = "View",
     secondaryActionLabel,
     statusBadge,
@@ -83,8 +85,8 @@ export default function EventCard({
                     {/* Feedback/Reason (for changes requested or rejected) */}
                     {showFeedback && event.disapproval_reason && (
                         <div className={`text-sm p-3 rounded-lg ${statusBadge?.label === 'CHANGES REQUESTED'
-                                ? 'text-orange-700 bg-orange-50'
-                                : 'text-red-700 bg-red-50'
+                            ? 'text-orange-700 bg-orange-50'
+                            : 'text-red-700 bg-red-50'
                             }`}>
                             <strong>{statusBadge?.label === 'CHANGES REQUESTED' ? 'Changes Requested:' : 'Rejection Reason:'}</strong> {event.disapproval_reason}
                         </div>
@@ -96,12 +98,12 @@ export default function EventCard({
                     <button
                         onClick={() => onPrimaryAction(event.event_id)}
                         className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${statusBadge?.label === 'PENDING REVIEW'
-                                ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                : statusBadge?.label === 'CHANGES REQUESTED'
-                                    ? 'bg-orange-500 text-white hover:bg-orange-600'
-                                    : statusBadge?.label === 'APPROVED'
-                                        ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            : statusBadge?.label === 'CHANGES REQUESTED'
+                                ? 'bg-orange-500 text-white hover:bg-orange-600'
+                                : statusBadge?.label === 'APPROVED'
+                                    ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
                     >
                         {primaryActionLabel}
@@ -112,6 +114,15 @@ export default function EventCard({
                             className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
                         >
                             {secondaryActionLabel}
+                        </button>
+                    )}
+                    {onChatAction && (
+                        <button
+                            onClick={() => onChatAction(event.event_id)}
+                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                            title="Chat with Event Owner"
+                        >
+                            <FaComments className="mr-2" /> Chat
                         </button>
                     )}
                 </div>
