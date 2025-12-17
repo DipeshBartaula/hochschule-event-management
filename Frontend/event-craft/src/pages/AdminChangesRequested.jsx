@@ -4,9 +4,10 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers } from "react-icons/fa";
+import { FaExclamationTriangle, FaClock, FaCheckCircle, FaTimesCircle, FaCog, FaUsers, FaCalendarAlt, FaMapMarkerAlt, FaUser } from "react-icons/fa";
 import { fetchEventsWithRequestedChanges } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
+import { formatEventDate, formatEventTime } from "../utils/dateUtils";
 
 export default function AdminChangesRequested() {
   const { user } = useAuth();
@@ -89,20 +90,24 @@ export default function AdminChangesRequested() {
                           CHANGES REQUESTED
                         </span>
                       </div>
-                      <div className="text-sm text-slate-500 mb-2">
-                        {new Date(ev.event_date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: false
-                        })} • {ev.location}
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mb-2">
+                        <div className="flex items-center gap-1">
+                          <FaCalendarAlt className="text-slate-400" />
+                          <span>{formatEventDate(ev.event_date)}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <FaClock className="text-slate-400" />
+                          <span>{formatEventTime(ev.event_start_time)}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <FaMapMarkerAlt className="text-slate-400" />
+                          <span>{ev.location}</span>
+                        </div>
                       </div>
                       {ev.User && (
-                        <div className="text-sm text-slate-500 mb-2">
-                          <span className="font-medium">Organizer:</span> {ev.User.full_name}
+                        <div className="flex items-center gap-1 text-sm text-slate-500 mb-2">
+                          <FaUser className="text-slate-400" />
+                          <span>{ev.User.full_name}</span>
                         </div>
                       )}
                       <div className="text-sm text-slate-600 mb-3 line-clamp-2">

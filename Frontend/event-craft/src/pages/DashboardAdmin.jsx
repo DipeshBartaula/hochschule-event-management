@@ -11,11 +11,13 @@ import {
   FaUsers,
   FaCalendarAlt,
   FaExclamationTriangle,
-  FaBars
+  FaBars,
+  FaMapMarkerAlt
 } from "react-icons/fa";
 import { fetchPendingEvents, fetchEventsByStatus, fetchEventsWithRequestedChanges, testAdminAPI } from "../lib/api";
 import { getSidebarItems } from "../config/sidebarConfig";
 import Spinner from "../components/dashboard/Spinner";
+import { formatEventDate, formatEventTime } from "../utils/dateUtils";
 
 export default function DashboardAdmin() {
   const { user } = useAuth();
@@ -107,22 +109,24 @@ export default function DashboardAdmin() {
   };
 
   const formatEventDateTime = (event) => {
-    const date = new Date(event.event_date);
-    const time = new Date(event.event_time);
-
-    const dateStr = date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-
-    const timeStr = time.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    });
-
-    return `Date/Time: ${dateStr}, ${timeStr}`;
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-1">
+          <FaCalendarAlt className="text-slate-400" />
+          <span>{formatEventDate(event.event_date)}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <FaClock className="text-slate-400" />
+          <span>{formatEventTime(event.event_start_time)}</span>
+        </div>
+        {event.location && (
+          <div className="flex items-center gap-1">
+            <FaMapMarkerAlt className="text-slate-400" />
+            <span>{event.location}</span>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -137,15 +141,15 @@ export default function DashboardAdmin() {
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm}  onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}/>
+        <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-4 lg:p-8">
           <div className="max-w-7xl mx-auto">
             <h1 className="text-2xl font-semibold mb-8">Admin Dashboard</h1>
 
             {loading && (
               <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="admin dashboard" />
-            </div>
+                <Spinner size="lg" state="admin dashboard" />
+              </div>
             )}
 
             {!loading && (
@@ -181,9 +185,7 @@ export default function DashboardAdmin() {
                                   PENDING
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                             <button
                               onClick={(e) => {
@@ -234,9 +236,7 @@ export default function DashboardAdmin() {
                                 CHANGES REQUESTED
                               </span>
                             </div>
-                            <div className="text-xs text-slate-500 mb-2">
-                              {formatEventDateTime(event)}
-                            </div>
+                            {formatEventDateTime(event)}
                             {event.disapproval_reason && (
                               <div className="text-xs text-orange-700 mb-2 p-2 bg-orange-50 rounded-md">
                                 <strong>Feedback:</strong> {event.disapproval_reason.substring(0, 100)}
@@ -293,9 +293,7 @@ export default function DashboardAdmin() {
                                   APPROVED
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                           </div>
                         ))}
@@ -335,9 +333,7 @@ export default function DashboardAdmin() {
                                   REJECTED
                                 </span>
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {formatEventDateTime(event)}
-                              </div>
+                              {formatEventDateTime(event)}
                             </div>
                           </div>
                         ))}
