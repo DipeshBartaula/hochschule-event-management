@@ -26,6 +26,24 @@ import {
 } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 
+const FIELD_LABELS = {
+  eventTitle: "Title",
+  eventDescription: "Description",
+  eventCategory: "Category",
+  eventDate: "Date",
+  eventStartTime: "Start Time",
+  eventEndTime: "End Time",
+  eventBanner: "Banner",
+  petsAllowed: "Pets Allowed",
+  specialArrangements: "Special Arrangements",
+  eventLocation: "Location",
+  maxParticipants: "Max Participants",
+  price: "Price",
+  latitude: "Latitude",
+  longitude: "Longitude",
+  eventType: "Event Type",
+};
+
 export default function AdminEventDetails() {
   const { user } = useAuth();
   const { id } = useParams();
@@ -182,6 +200,23 @@ export default function AdminEventDetails() {
                     {event.status}
                   </span>
                 </div>
+                {Array.isArray(event.owner_change_fields) && event.owner_change_fields.length > 0 && (
+                  <div className="mt-3 w-full rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <div className="text-xs font-semibold uppercase text-amber-700">
+                      Updated by organizer after rejection
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {event.owner_change_fields.map((field) => (
+                        <span
+                          key={field}
+                          className="rounded-full border border-amber-200 bg-white px-3 py-1 text-[11px] font-semibold text-amber-700 shadow-sm"
+                        >
+                          {FIELD_LABELS[field] || field}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Primary Actions - Stack on mobile, row on desktop */}

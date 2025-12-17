@@ -199,19 +199,34 @@ export class EventsService {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
     const data: Prisma.EventUpdateInput = {};
+    const changedFields: string[] = [];
+    let shouldSetPending = false;
 
-    // If event is Disapproved, any update will resubmit it for approval
     const isDisapproved = event.status === Event_status.Disapproved;
-    if (isDisapproved) {
-      data.status = Event_status.Pending;
-      data.disapproval_reason = null; // Clear disapproval reason when resubmitting
+    const markChange = (field: string) => {
+      changedFields.push(field);
+      if (!isDisapproved) {
+        shouldSetPending = true;
+      }
+    };
+
+    if (dto.eventTitle !== undefined && dto.eventTitle !== event.title) {
+      data.title = dto.eventTitle;
+      markChange('eventTitle');
     }
 
-    if (dto.eventTitle !== undefined) data.title = dto.eventTitle;
-    if (dto.eventDescription !== undefined)
+    if (
+      dto.eventDescription !== undefined &&
+      dto.eventDescription !== event.description
+    ) {
       data.description = dto.eventDescription;
-    if (dto.eventCategory !== undefined) {
-      // Validate category exists
+      markChange('eventDescription');
+    }
+
+    if (
+      dto.eventCategory !== undefined &&
+      dto.eventCategory !== event.category_id
+    ) {
       const category = await this.prisma.category.findUnique({
         where: { category_id: dto.eventCategory },
       });
@@ -225,66 +240,117 @@ export class EventsService {
       data.Category = {
         connect: { category_id: dto.eventCategory },
       };
-      // Set to Pending if not already set by disapproved check
-      if (!isDisapproved) {
-        data.status = Event_status.Pending;
-      }
+      markChange('eventCategory');
     }
+
     if (dto.eventDate !== undefined) {
-      data.event_date = EventsService.buildEventDate(dto.eventDate);
-      // Set to Pending if not already set by disapproved check
-      if (!isDisapproved) {
-        data.status = Event_status.Pending;
+      const newDate = EventsService.buildEventDate(dto.eventDate);
+      const currentDate = new Date(event.event_date);
+      if (newDate.toISOString().substring(0, 10) !== currentDate.toISOString().substring(0, 10)) {
+        data.event_date = newDate;
+        markChange('eventDate');
       }
     }
+
     if (dto.eventStartTime !== undefined) {
-      (data as any).event_start_time = EventsService.buildEventTime(
-        dto.eventStartTime,
-      );
-      // Set to Pending if not already set by disapproved check
-      if (!isDisapproved) {
-        data.status = Event_status.Pending;
+      const newStart = EventsService.buildEventTime(dto.eventStartTime);
+      if (
+        newStart.toISOString().substring(11, 19) !==
+        (event as any).event_start_time.toISOString().substring(11, 19)
+      ) {
+        (data as any).event_start_time = newStart;
+        markChange('eventStartTime');
       }
     }
+
     if (dto.eventEndTime !== undefined) {
-      (data as any).event_end_time = EventsService.buildEventTime(
-        dto.eventEndTime,
-      );
-      // Set to Pending if not already set by disapproved check
-      if (!isDisapproved) {
-        data.status = Event_status.Pending;
+      const newEnd = EventsService.buildEventTime(dto.eventEndTime);
+      if (
+        newEnd.toISOString().substring(11, 19) !==
+        (event as any).event_end_time.toISOString().substring(11, 19)
+      ) {
+        (data as any).event_end_time = newEnd;
+        markChange('eventEndTime');
       }
     }
+
     if (bannerPath !== undefined) {
-      // Delete old banner file if it exists
       if (event.event_banner) {
         await this.fileUploadService.deleteEventBanner(event.event_banner);
       }
       (data as any).event_banner = bannerPath;
-      // Set to Pending if not already set by disapproved check
-      if (!isDisapproved) {
+      markChange('eventBanner');
+    }
+
+    if (
+      dto.petsAllowed !== undefined &&
+      dto.petsAllowed !== event.pets_allowed
+    ) {
+      (data as any).pets_allowed = dto.petsAllowed;
+      markChange('petsAllowed');
+    }
+
+    if (
+      dto.specialArrangements !== undefined &&
+      dto.specialArrangements !== event.special_arrangements
+    ) {
+      (data as any).special_arrangements = dto.specialArrangements;
+      markChange('specialArrangements');
+    }
+
+    if (
+      dto.eventLocation !== undefined &&
+      dto.eventLocation !== event.location
+    ) {
+      (data as any).location = dto.eventLocation;
+      markChange('eventLocation');
+    }
+
+    if (
+      dto.maxParticipants !== undefined &&
+      dto.maxParticipants !== event.max_participants
+    ) {
+      (data as any).max_participants = dto.maxParticipants;
+      markChange('maxParticipants');
+    }
+
+    if (
+      dto.price !== undefined &&
+      dto.price !== Number(event.price ?? 0)
+    ) {
+      (data as any).price = dto.price;
+      markChange('price');
+    }
+
+    if (dto.latitude !== undefined && dto.latitude !== event.latitude) {
+      (data as any).latitude = dto.latitude;
+      markChange('latitude');
+    }
+    if (dto.longitude !== undefined && dto.longitude !== event.longitude) {
+      (data as any).longitude = dto.longitude;
+      markChange('longitude');
+    }
+    if (dto.eventType !== undefined && dto.eventType !== event.event_type) {
+      (data as any).event_type = dto.eventType;
+      markChange('eventType');
+    }
+
+    if (changedFields.length === 0) {
+      return {
+        ...event,
+        notice: 'No fields were changed in this update.',
+      };
+    }
+
+    if (isDisapproved) {
+      data.status = Event_status.Pending;
+      data.disapproval_reason = null;
+      (data as any).owner_change_fields = changedFields;
+    } else {
+      if (shouldSetPending) {
         data.status = Event_status.Pending;
       }
-    }
-    if (dto.petsAllowed !== undefined)
-      (data as any).pets_allowed = dto.petsAllowed;
-    if (dto.specialArrangements !== undefined)
-      (data as any).special_arrangements = dto.specialArrangements;
-    if (dto.eventLocation !== undefined)
-      (data as any).location = dto.eventLocation;
-    if (dto.maxParticipants !== undefined)
-      (data as any).max_participants = dto.maxParticipants;
-    if (dto.price !== undefined) (data as any).price = dto.price;
-
-    // Legacy fields for backward compatibility
-    if (dto.latitude !== undefined) {
-      (data as any).latitude = dto.latitude;
-    }
-    if (dto.longitude !== undefined) {
-      (data as any).longitude = dto.longitude;
-    }
-    if (dto.eventType !== undefined) {
-      (data as any).event_type = dto.eventType;
+      (data as any).owner_change_fields = null;
     }
 
     return this.prisma.event.update({
@@ -322,6 +388,7 @@ export class EventsService {
       data: {
         status: Event_status.Pending,
         disapproval_reason: null,
+        owner_change_fields: null,
       },
     });
   }
@@ -390,6 +457,7 @@ export class EventsService {
         data: {
           status: Event_status.Approved,
           disapproval_reason: null,
+          owner_change_fields: null,
         },
       });
 
@@ -435,6 +503,7 @@ export class EventsService {
       data: {
         status: Event_status.Disapproved,
         disapproval_reason: dto.reason,
+        owner_change_fields: null,
       },
     });
   }
@@ -459,6 +528,7 @@ export class EventsService {
       data: {
         status: Event_status.Pending,
         disapproval_reason: dto.reason,
+        owner_change_fields: null,
       },
     });
   }

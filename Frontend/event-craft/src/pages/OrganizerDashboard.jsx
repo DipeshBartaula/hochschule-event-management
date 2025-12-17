@@ -99,18 +99,25 @@ const OrganizerDashboard = () => {
             if (editingEvent) {
                 const updated = await apiService.updateEvent(editingEvent.eventId, formData);
                 updateEvent(eventData(updated));
+                const notice = updated?.notice;
+                Swal.fire({
+                    title: notice ? 'No changes made' : 'Success!',
+                    text: notice || 'Event updated successfully.',
+                    icon: notice ? 'info' : 'success',
+                    confirmButtonColor: '#000000'
+                });
             } else {
                 const created = await apiService.createEvent(formData);
                 addEvent(eventData(created));
+                Swal.fire({
+                    title: 'Success!',
+                    text: 'Event created successfully.',
+                    icon: 'success',
+                    confirmButtonColor: '#000000'
+                });
             }
             setActiveView('my-events');
             setEditingEvent(null);
-            Swal.fire({
-                title: 'Success!',
-                text: editingEvent ? 'Event updated successfully.' : 'Event created successfully.',
-                icon: 'success',
-                confirmButtonColor: '#000000'
-            });
         } catch (err) {
             console.error('Save event failed', err);
             Swal.fire({

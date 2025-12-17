@@ -8,6 +8,24 @@ import { toast } from "react-toastify";
 import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
 import Spinner from "../components/dashboard/Spinner";
 
+const FIELD_LABELS = {
+  eventTitle: "Title",
+  eventDescription: "Description",
+  eventCategory: "Category",
+  eventDate: "Date",
+  eventStartTime: "Start Time",
+  eventEndTime: "End Time",
+  eventBanner: "Banner",
+  petsAllowed: "Pets Allowed",
+  specialArrangements: "Special Arrangements",
+  eventLocation: "Location",
+  maxParticipants: "Max Participants",
+  price: "Price",
+  latitude: "Latitude",
+  longitude: "Longitude",
+  eventType: "Event Type",
+};
+
 export default function AdminPendingEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
@@ -100,6 +118,21 @@ export default function AdminPendingEvents() {
                       <div className="text-sm text-slate-600 line-clamp-2">
                         {ev.description}
                       </div>
+                      {Array.isArray(ev.owner_change_fields) && ev.owner_change_fields.length > 0 && (
+                        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
+                          <p className="text-xs font-semibold text-amber-700">Updated by organizer after rejection</p>
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            {ev.owner_change_fields.map((field) => (
+                              <span
+                                key={field}
+                                className="rounded-full bg-white px-2 py-1 text-[11px] font-medium text-amber-700 border border-amber-200"
+                              >
+                                {FIELD_LABELS[field] || field}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-2">
