@@ -4,6 +4,7 @@ import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
 import Swal from "sweetalert2";
+import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
@@ -21,8 +22,6 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
 
   const joinedWithDetails = (joinedEvents || []).map((j) => {
     const full = events.find((e) => e.eventId === j.eventId);
-    console.log("Full data: ", full);
-    console.log("Events: ", events)
     return {
       ...j,
       location: full?.location,
@@ -43,11 +42,11 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const getStatusColor = (status) => {
     switch (status) {
       case "Registered":
-        return "bg-green-100 text-green-800";
+        return "bg-emerald-100 text-emerald-800 border border-emerald-200";
       case "Attended":
-        return "bg-blue-100 text-blue-800";
+        return "bg-blue-100 text-blue-800 border border-blue-200";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-gray-100 text-gray-800 border border-gray-200";
     }
   };
 
@@ -75,25 +74,25 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 min-h-[500px]">
-        <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-          <h2 className="text-2xl font-bold">My Events List</h2>
-          <div className="relative">
+      <div className="bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-8 min-h-[500px]">
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+          <h2 className="text-3xl font-bold text-gray-900">My Events</h2>
+
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <FaFilter />
+            </div>
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+              className="appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-2.5 pl-10 pr-10 rounded-xl leading-tight focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer font-medium hover:bg-white hover:shadow-sm"
             >
-              <option value="All">All</option>
+              <option value="All">All Status</option>
               <option value="Registered">Registered</option>
               <option value="Attended">Attended</option>
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg
-                className="fill-current h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-              >
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
                 <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
               </svg>
             </div>
@@ -102,68 +101,78 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
 
         <div className="space-y-4">
           {isLoadingJoinedEvents ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="flex justify-center items-center py-20 text-emerald-600">
               <Spinner size="lg" state="your events" />
             </div>
           ) : displayedEvents.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <p className="text-lg">No {filter.toLowerCase()} events found</p>
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
+              <p className="text-lg text-gray-500 font-medium">No {filter.toLowerCase() !== 'all' ? filter.toLowerCase() : ''} events found</p>
+              <p className="text-sm text-gray-400 mt-1">Join some events to see them here!</p>
             </div>
           ) : (
             displayedEvents.map((event) => (
               <div
                 key={event.id || event.eventId}
-                className="border border-gray-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+                className="group bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 cursor-pointer border border-transparent hover:border-emerald-100"
                 onClick={() => navigate(`/event/${event.eventId}`)}
               >
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="font-bold text-lg text-gray-900">
-                      {event.eventName}
-                    </h3>
-                    <span
-                      className={`text-xs font-bold px-2 py-1 rounded-full ${getStatusColor(
-                        event.status || "Confirmed"
-                      )}`}
-                    >
-                      {event.status || "Confirmed"}
-                    </span>
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+
+                  {/* Event Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-3">
+                      <span
+                        className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${getStatusColor(
+                          event.status || "Confirmed"
+                        )}`}
+                      >
+                        {event.status || "Confirmed"}
+                      </span>
+                      <h3 className="font-bold text-xl text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
+                        {event.eventName}
+                      </h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-6 text-sm text-gray-500">
+                      <div className="flex items-center gap-2">
+                        <FaUser className="text-gray-400 shrink-0" />
+                        <span className="truncate">{event.organizerName || "Mr. Organizer"}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FaMapMarkerAlt className="text-gray-400 shrink-0" />
+                        <span className="truncate">{event.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FaCalendarAlt className="text-gray-400 shrink-0" />
+                        <span>{event.eventDate}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-sm text-gray-600 mt-1 space-y-1">
-                    <p>
-                      <span className="font-medium">Organizer:</span>{" "}
-                      {event.organizerName || "Mr. Organizer"}
-                    </p>
-                    <p>
-                      <span className="font-medium">Location:</span>{" "}
-                      {event.location}
-                    </p>
-                    <p>
-                      <span className="font-medium">Date:</span> {event.eventDate}
-                    </p>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto mt-2 lg:mt-0">
+                    {event.status === "Registered" && (
+                      <button
+                        className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-emerald-50 text-emerald-700 font-bold rounded-xl hover:bg-emerald-100 hover:shadow-sm transition-all text-sm"
+                        onClick={e => {
+                          e.stopPropagation();
+                          setSelectedTicketEvent(event);
+                        }}
+                      >
+                        <FaTicketAlt /> Ticket
+                      </button>
+                    )}
+                    <button
+                      className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-gray-50 text-gray-600 font-bold rounded-xl hover:bg-gray-100 hover:text-gray-900 transition-all text-sm"
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleOpenChat(event);
+                      }}
+                    >
+                      <FaComments /> Group Chat
+                    </button>
                   </div>
                 </div>
-
-                {event.status === "Registered" && (
-                  <button
-                    className="px-6 py-2 cursor-pointer border border-emerald-600 text-emerald-600 font-medium rounded-lg hover:bg-emerald-50 transition-colors whitespace-nowrap mr-2"
-                    onClick={e => {
-                      e.stopPropagation();
-                      setSelectedTicketEvent(event);
-                    }}
-                  >
-                    View Ticket
-                  </button>
-                )}
-                <button
-                  className="px-6 py-2 cursor-pointer border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleOpenChat(event);
-                  }}
-                >
-                  Click here for group chat
-                </button>
               </div>
             ))
           )}
