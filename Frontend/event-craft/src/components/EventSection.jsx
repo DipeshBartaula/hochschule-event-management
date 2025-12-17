@@ -5,7 +5,7 @@ import { useEvents } from '../context/EventContext';
 import Spinner from './dashboard/Spinner';
 import { searchAndFilterEvents } from '../lib/api';
 
-const filters = ['All', 'Popular', 'Upcoming', 'Today', 'This Weekend'];
+const filters = ['All', 'Today', 'This Weekend', 'This Month', 'This Year'];
 
 const EventSection = ({
     searchQuery = '',
@@ -48,18 +48,66 @@ const EventSection = ({
         loadOptions();
     }, []);
 
+    // Helper function to calculate date ranges based on filter
+    const getDateRangeForFilter = (filter) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        switch (filter) {
+            case 'Today': {
+                const dateStr = today.toISOString().split('T')[0];
+                return { start: dateStr, end: dateStr };
+            }
+            case 'This Weekend': {
+                const dayOfWeek = today.getDay();
+                // Calculate days until Friday (5)
+                const daysUntilFriday = (5 - dayOfWeek + 7) % 7;
+                const friday = new Date(today);
+                friday.setDate(today.getDate() + daysUntilFriday);
+                const sunday = new Date(friday);
+                sunday.setDate(friday.getDate() + 2); // Friday + 2 days = Sunday
+                return {
+                    start: friday.toISOString().split('T')[0],
+                    end: sunday.toISOString().split('T')[0]
+                };
+            }
+            case 'This Month': {
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                return {
+                    start: firstDay.toISOString().split('T')[0],
+                    end: lastDay.toISOString().split('T')[0]
+                };
+            }
+            case 'This Year': {
+                const firstDay = new Date(today.getFullYear(), 0, 1);
+                const lastDay = new Date(today.getFullYear(), 11, 31);
+                return {
+                    start: firstDay.toISOString().split('T')[0],
+                    end: lastDay.toISOString().split('T')[0]
+                };
+            }
+            default:
+                return { start: undefined, end: undefined };
+        }
+    };
+
+
     // 2. Fetch Events using unified search-and-filter endpoint
     useEffect(() => {
         const fetchEvents = async () => {
             setIsSearching(true);
             try {
+                // Calculate date range based on filter
+                const filterDateRange = getDateRangeForFilter(effectiveActiveFilter);
+
                 // Build unified filter params
                 const params = {
                     q: searchQuery && searchQuery.trim().length > 0 ? searchQuery : undefined,
-                    category: effectiveActiveFilter !== 'All' && !['Popular', 'Upcoming', 'Today', 'This Weekend'].includes(effectiveActiveFilter) ? effectiveActiveFilter : undefined,
+                    category: effectiveActiveFilter !== 'All' && !['Today', 'This Weekend', 'This Month', 'This Year'].includes(effectiveActiveFilter) ? effectiveActiveFilter : undefined,
                     location: selectedLocation || undefined,
-                    dateStart: advancedFilters?.dateRange?.start || undefined,
-                    dateEnd: advancedFilters?.dateRange?.end || undefined,
+                    dateStart: filterDateRange.start || advancedFilters?.dateRange?.start || undefined,
+                    dateEnd: filterDateRange.end || advancedFilters?.dateRange?.end || undefined,
                     eventType: advancedFilters?.eventType && advancedFilters.eventType !== 'All' ? advancedFilters.eventType : undefined,
                     priceMin: advancedFilters?.priceRange?.min ? Number(advancedFilters.priceRange.min) : undefined,
                     priceMax: advancedFilters?.priceRange?.max ? Number(advancedFilters.priceRange.max) : undefined,

@@ -23,12 +23,14 @@ import AdminUserProfile from './pages/AdminUserProfile';
 import DashboardAdmin from './pages/DashboardAdmin';
 import AdminConfiguration from './pages/AdminConfiguration';
 import AdminMessages from './pages/AdminMessages';
+import AdvancedSearch from './pages/AdvancedSearch';
 function App() {
   return (
     <EventProvider>
       { }
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/search" element={<AdvancedSearch />} />
         <Route path="/event/:id" element={<EventDetails />} />
         <Route path="/organizer-dashboard" element={
           <RequireAuth>
