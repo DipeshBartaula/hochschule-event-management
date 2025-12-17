@@ -1,11 +1,17 @@
 import html2canvas from "html2canvas";
 import { QRCodeCanvas } from "qrcode.react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 const handleDownload = async (eventDetails) => {
   const element = document.getElementById("ticket-modal-content");
   if (!element) {
-    alert("Error: Ticket element not found!");
+    Swal.fire({
+      title: 'Error:',
+        text: `Ticket element not found!`,
+        icon: 'error',
+        confirmButtonColor: '#000000'
+    })
     return;
   }
 
@@ -25,7 +31,12 @@ const handleDownload = async (eventDetails) => {
     link.click();
   } catch (error) {
     console.error("Download failed", error);
-    alert("Download failed! Error: " + error.message);
+    Swal.fire({
+      title: 'Error:',
+        text: `Download failed!`,
+        icon: 'error',
+        confirmButtonColor: '#000000'
+    })
   }
 };
 

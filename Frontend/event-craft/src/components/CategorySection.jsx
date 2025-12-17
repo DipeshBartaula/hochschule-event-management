@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaFutbol, FaPalette, FaBriefcase, FaChevronDown, FaLaptopCode, FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaMusic, FaThLarge } from 'react-icons/fa';
 import { fetchCategories } from '../lib/api';
+import Spinner from './dashboard/Spinner';
 
 const iconMapping = {
     'Sports': <FaFutbol />,
@@ -22,9 +23,11 @@ const CategorySection = ({
 
 
     const [defaultCategories, setDefaultCategories] = useState([]);
+    const [isLoadingCategories, setIsLoadingCategories] = useState(true);
     const [nonDefaultCategories, setNonDefaultCategories] = useState([]);
     useEffect(() => {
         const getCategories = async () => {
+            setIsLoadingCategories(true);
             try {
                 const data = await fetchCategories();
                 if (Array.isArray(data) && data.length > 0) {
@@ -45,6 +48,8 @@ const CategorySection = ({
             } catch (err) {
                 setDefaultCategories([]);
                 setNonDefaultCategories([]);
+            } finally {
+                setIsLoadingCategories(false);
             }
         };
         getCategories();
@@ -54,30 +59,34 @@ const CategorySection = ({
         <section className="py-12 px-4">
             <div className="max-w-6xl mx-auto">
                 <h2 className="text-3xl font-bold text-center mb-10">Explore Categories</h2>
-                <div className="flex flex-wrap justify-center gap-8 md:gap-12 mb-16">
-                    {defaultCategories.map((cat) => (
-                        <div
-                            key={cat.category_id}
-                            onClick={() => setActiveFilter && setActiveFilter(cat.name)}
-                            className="flex flex-col items-center gap-4 group cursor-pointer"
-                        >
-                            <div className={`w-20 h-20 md:w-24 md:h-24 rounded-full border flex items-center justify-center text-3xl transition-all duration-300 shadow-sm ${activeFilter === cat.name
-                                ? 'border-black text-black bg-gray-100 scale-110 shadow-md'
-                                : 'border-gray-200 text-gray-500 bg-white group-hover:border-black group-hover:text-black group-hover:scale-105'
-                                }`}>
-                                {cat.icon}
+                {isLoadingCategories ? (
+                    <div className="text-center py-12 text-gray-500">
+                        <Spinner size='lg' state="events" />
+                    </div>) : (
+                    <div className="flex flex-wrap justify-center gap-8 md:gap-12 mb-16">
+                        {defaultCategories.map((cat) => (
+                            <div
+                                key={cat.category_id}
+                                onClick={() => setActiveFilter && setActiveFilter(cat.name)}
+                                className="flex flex-col items-center gap-4 group cursor-pointer"
+                            >
+                                <div className={`w-20 h-20 md:w-24 md:h-24 rounded-full border flex items-center justify-center text-3xl transition-all duration-300 shadow-sm ${activeFilter === cat.name
+                                    ? 'border-black text-black bg-gray-100 scale-110 shadow-md'
+                                    : 'border-gray-200 text-gray-500 bg-white group-hover:border-black group-hover:text-black group-hover:scale-105'
+                                    }`}>
+                                    {cat.icon}
+                                </div>
+                                <span className={`text-sm md:text-base font-medium transition-colors ${activeFilter === cat.name ? 'text-black' : 'text-gray-500 group-hover:text-black'
+                                    }`}>
+                                    {cat.name}
+                                </span>
                             </div>
-                            <span className={`text-sm md:text-base font-medium transition-colors ${activeFilter === cat.name ? 'text-black' : 'text-gray-500 group-hover:text-black'
-                                }`}>
-                                {cat.name}
-                            </span>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
+
                 <div className="max-w-5xl mx-auto">
                     <div className="bg-white rounded-[32px] shadow-xl border border-gray-100 p-4 flex flex-col lg:flex-row items-center gap-4 lg:gap-0 lg:divide-x divide-gray-100">
-
-
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaCalendarAlt size={18} />
@@ -103,6 +112,7 @@ const CategorySection = ({
                                 </div>
                             </div>
                         </div>
+
                         <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
                             <div className="text-gray-400 group-hover:text-black transition-colors">
                                 <FaMapMarkerAlt size={18} />
@@ -119,7 +129,23 @@ const CategorySection = ({
                             </div>
                         </div>
 
-
+                        <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
+                            <div className="flex flex-col flex-1 relative">
+                                <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Type</label>
+                                <div className="relative">
+                                    <select
+                                        className="w-full bg-transparent text-sm text-gray-600 focus:outline-none cursor-pointer font-medium appearance-none pr-8"
+                                        value={advancedFilters?.eventType || 'All'}
+                                        onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, eventType: e.target.value }))}
+                                    >
+                                        <option value="All">All Types</option>
+                                        <option value="In-Person">In-Person</option>
+                                        <option value="Online">Online</option>
+                                    </select>
+                                    <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
+                                </div>
+                            </div>
+                        </div>
 
                         {nonDefaultCategories.length > 0 && (
                             <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
@@ -142,6 +168,7 @@ const CategorySection = ({
                                 </div>
                             </div>
                         )}
+                        
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />

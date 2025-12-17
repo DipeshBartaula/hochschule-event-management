@@ -137,29 +137,34 @@ const EventDetails = () => {
         eventId: eventId,
       });
 
-      navigate("/user-dashboard", {
-        state: {
-          activeView: "private-chat",
-          chatData: {
-            chatGroupId: chatGroup.chat_group_id,
-            chatType: "private",
-            recipientName: event.organizerName || "Event Owner",
-            eventName: event.eventName,
-          },
-        },
-      });
-    } catch (error) {
-      console.error("Failed to start chat:", error);
-      Swal.fire({
-        title: "Chat Error",
-        text: error.message || "Failed to start chat. Please try again.",
-        icon: "error",
-        confirmButtonColor: "#000000",
-      });
-    } finally {
-      setChatLoading(false);
-    }
-  };
+            console.log('Chat group created successfully:', chatGroup);
+
+
+            navigate('/user-dashboard', {
+                state: {
+                    activeView: 'private-chat',
+                    targetChatId: chatGroup.chat_group_id,
+                    chatData: {
+                        chatGroupId: chatGroup.chat_group_id,
+                        chatType: 'private',
+                        recipientName: event.organizerName || 'Event Owner',
+                        eventName: event.eventName,
+                    }
+                },
+                replace: true
+            });
+        } catch (error) {
+            console.error('Failed to start chat:', error);
+            Swal.fire({
+                title: 'Chat Error',
+                text: error.message || 'Failed to start chat. Please try again.',
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+        } finally {
+            setChatLoading(false);
+        }
+    };
 
   if (!event) {
     return (

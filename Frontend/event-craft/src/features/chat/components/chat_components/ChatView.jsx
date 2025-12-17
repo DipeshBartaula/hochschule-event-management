@@ -1,19 +1,29 @@
 import React, { useEffect, useState, useRef } from "react";
 import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
-import chatService from "../api/chatService";
+import chatService from "../../api/chatService";
+import Spinner from "../../../../components/dashboard/Spinner";
 
-const ChatView = ({ user, chatData, onBack }) => {
+const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
   const { chatGroupId, recipientName, eventName } = chatData;
-
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const messagesEndRef = useRef(null);
+  const prevChatGroupIdRef = useRef(null);
+
+  useEffect(() => {
+    if (prevChatGroupIdRef.current !== chatGroupId) {
+      setMessages([]);
+      setLoading(true);
+      prevChatGroupIdRef.current = chatGroupId;
+    }
+  }, [chatGroupId]);
 
   useEffect(() => {
     if (!user || !chatGroupId) return;
 
     chatService.connect();
+    console.log("Connecting Socket...")
 
     chatService.joinGroup({
       userId: user.user_id,
@@ -28,8 +38,7 @@ const ChatView = ({ user, chatData, onBack }) => {
 
     const handleNewMessage = (message) => {
       console.log("New message received from socket:", message);
-
-      if (message.sender_id !== user.user_id && message.message_id) {
+      if (message.message_id) {
         chatService.markRead({
           groupId: parseInt(chatGroupId),
           lastMessageId: message.message_id,
@@ -58,11 +67,14 @@ const ChatView = ({ user, chatData, onBack }) => {
       console.log("Unread messages received:", unreadMessages);
       setMessages(unreadMessages.map((msg) => ({ ...msg, sent: true })));
       if (unreadMessages.length > 0) {
-        chatService.markRead({
-          groupId: parseInt(chatGroupId),
-          lastMessageId: unreadMessages[unreadMessages.length - 1]?.message_id,
-          userId: user.user_id,
-        });
+        const lastMessage = unreadMessages[unreadMessages.length - 1];
+        if (lastMessage?.message_id) {
+          chatService.markRead({
+            groupId: parseInt(chatGroupId),
+            lastMessageId: lastMessage.message_id,
+            userId: user.user_id,
+          });
+        }
       }
       setLoading(false);
     };
@@ -133,15 +145,17 @@ const ChatView = ({ user, chatData, onBack }) => {
   };
 
   const goBackToInbox = () => {
-    if (onBack) {
       chatService.disconnect();
+      console.log("Disconnecting Socket...");
+    if (onSwitchChat) {
+      onSwitchChat(null);
+    } else if (onBack) {
       onBack();
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
-      {/* Chat Header */}
+    <div className="flex flex-col h-full w-full bg-white rounded-lg border border-gray-200">
       <div className="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0 rounded-t-lg">
         <div className="flex items-center gap-4">
           <button
@@ -154,18 +168,19 @@ const ChatView = ({ user, chatData, onBack }) => {
             <h2 className="text-xl font-semibold text-gray-900">
               {recipientName || "Chat"}
             </h2>
-            {eventName && (
+            {eventName ? (
               <p className="text-sm text-gray-500">Regarding: {eventName}</p>
+            ) : (
+              <p className="text-sm text-gray-500">Private Chat</p>
             )}
           </div>
         </div>
       </div>
 
-      {/* Messages Container */}
       <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+            <Spinner size='lg' state={"your chat"}/>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
@@ -177,29 +192,24 @@ const ChatView = ({ user, chatData, onBack }) => {
           <div className="space-y-4">
             {messages.map((msg, index) => {
               const isOwnMessage = msg.sender_id === user.user_id;
-              const messageTime = msg.timestamp || msg.created_at;
-              
-              // Check if we should show the sender name
-              // Show name if it's a different sender than the previous message
+              const messageTime = msg.timestamp;
               const prevMsg = index > 0 ? messages[index - 1] : null;
               const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
               return (
                 <div
-                  key={msg.message_id || msg.id}
+                  key={msg.message_id}
                   className={`flex ${
                     isOwnMessage ? "justify-end" : "justify-start"
                   }`}
                 >
                   <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
-                    {/* Sender Name - only for received messages */}
                     {showSenderName && (
                       <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">
                         {msg.User.full_name || 'Unknown User'}
                       </span>
                     )}
                     
-                    {/* Message Bubble */}
                     <div
                       className={`px-4 py-2 rounded-lg shadow-sm ${
                         isOwnMessage
@@ -232,21 +242,20 @@ const ChatView = ({ user, chatData, onBack }) => {
         )}
       </div>
 
-      {/* Message Input */}
-      <div className="bg-white border-t border-gray-200 px-6 py-4 flex-shrink-0 rounded-b-lg">
+      <div className="bg-white border-t border-gray-200 px-3 md:px-6 py-3 flex-shrink-0 rounded-b-lg">
         <form onSubmit={handleSendMessage} className="flex gap-2">
           <input
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Write a message..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="flex-1 px-3 md:px-4 py-2 text-sm md:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             autoFocus
           />
           <button
             type="submit"
             disabled={!newMessage.trim()}
-            className="bg-green-500 cursor-pointer text-white px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="bg-green-500 cursor-pointer text-white px-4 md:px-6 py-2 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2 flex-shrink-0"
           >
             Send
             <FaPaperPlane size={14} />
