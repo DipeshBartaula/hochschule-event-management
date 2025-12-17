@@ -108,7 +108,6 @@ export default function DashboardAdmin() {
 
   const formatEventDateTime = (event) => {
     const date = new Date(event.event_date);
-    const time = new Date(event.event_time);
 
     const dateStr = date.toLocaleDateString("en-US", {
       year: "numeric",
@@ -116,11 +115,14 @@ export default function DashboardAdmin() {
       day: "2-digit",
     });
 
-    const timeStr = time.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    });
+    const toHHmm = (iso) => {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    };
+    const timeStr = `${toHHmm(event.event_start_time)}–${toHHmm(event.event_end_time)}`;
 
     return `Date/Time: ${dateStr}, ${timeStr}`;
   };

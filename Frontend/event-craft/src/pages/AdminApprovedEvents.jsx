@@ -14,12 +14,21 @@ import Spinner from "../components/dashboard/Spinner";
 export default function AdminApprovedEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const nav = useNavigate();
 
-  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
+  const formatUtcHHmm = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -27,12 +36,14 @@ export default function AdminApprovedEvents() {
     const load = async () => {
       setLoading(true);
       try {
-        if (typeof api.fetchEventsByStatus === "function") {
-          const data = await api.fetchEventsByStatus("Approved");
+        if (typeof api.fetchAdminEventsPaged === "function") {
+          const res = await api.fetchAdminEventsPaged({ status: "Approved", page, pageSize });
+          const data = res?.data || [];
           console.log("approved events data:", data)
           if (!mounted) return;
           // The data is now correctly extracted in the API function
           setEvents(Array.isArray(data) ? data : []);
+          setMeta(res?.meta || null);
           return;
         }
 
@@ -65,7 +76,9 @@ export default function AdminApprovedEvents() {
 
     load();
     return () => (mounted = false);
-  }, []);
+  }, [page]);
+
+  const totalPages = meta?.totalPages || 1;
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
@@ -104,9 +117,7 @@ export default function AdminApprovedEvents() {
                   <div className="ml-1 p-4 flex items-center gap-4">
                     <img
                       src={
-                        ev.event_banner
-                          ? `${IMAGE_BASE_URL}${ev.event_banner}`
-                          : "/placeholder-event.jpg"
+                        ev.eventThumbnail || "/placeholder-event.jpg"
                       }
                       alt={ev.title}
                       className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
@@ -123,11 +134,7 @@ export default function AdminApprovedEvents() {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
-                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: false
-                        })} • {ev.location}
+                        })} • {formatUtcHHmm(ev.event_start_time)} – {formatUtcHHmm(ev.event_end_time)} • {ev.location}
                       </div>
                       <div className="text-sm text-slate-600 line-clamp-2">
                         {ev.description}
@@ -146,6 +153,34 @@ export default function AdminApprovedEvents() {
                 </div>
               ))}
             </div>
+
+            {/* Pagination */}
+            {!loading && totalPages > 1 && (
+              <div className="mt-8 flex items-center justify-between">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className={`px-4 py-2 rounded-lg border text-sm font-semibold ${
+                    page <= 1 ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 cursor-pointer"
+                  }`}
+                >
+                  Previous
+                </button>
+                <div className="text-sm text-gray-600">
+                  Page <span className="font-semibold text-gray-900">{page}</span> of{" "}
+                  <span className="font-semibold text-gray-900">{totalPages}</span>
+                </div>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className={`px-4 py-2 rounded-lg border text-sm font-semibold ${
+                    page >= totalPages ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 cursor-pointer"
+                  }`}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </main>

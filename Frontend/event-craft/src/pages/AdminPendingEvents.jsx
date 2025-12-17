@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
-import { fetchPendingEvents } from "../lib/api";
+import { fetchAdminEventsPaged } from "../lib/api";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
 import { FaClock, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaUsers, FaCog } from "react-icons/fa";
@@ -29,23 +29,36 @@ const FIELD_LABELS = {
 export default function AdminPendingEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const nav = useNavigate();
+
+  const formatUtcHHmm = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  };
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const data = await fetchPendingEvents();
-        console.log("Pending events data:", data);
-        // The data is now correctly extracted in the API function
-        // Filter for events that need admin review (null disapproval_reason)
-        const eventsForReview = Array.isArray(data) ?
-          data.filter(event => event.disapproval_reason === null || event.disapproval_reason === undefined) :
-          [];
-        if (mounted) setEvents(eventsForReview);
+        const res = await fetchAdminEventsPaged({ status: "Pending", page, pageSize });
+        const data = res?.data || [];
+        // Pending review should be "Pending" with no feedback (legacy safety filter)
+        const eventsForReview = data.filter(
+          (ev) => ev.disapproval_reason === null || ev.disapproval_reason === undefined,
+        );
+        if (mounted) {
+          setEvents(eventsForReview);
+          setMeta(res?.meta || null);
+        }
       } catch (e) {
         console.error(e);
         toast.error("Failed to load events");
@@ -54,7 +67,9 @@ export default function AdminPendingEvents() {
       }
     })();
     return () => (mounted = false);
-  }, []);
+  }, [page]);
+
+  const totalPages = meta?.totalPages || 1;
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
@@ -109,20 +124,27 @@ export default function AdminPendingEvents() {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
-                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: false
-                        })} • {ev.location}
+                        })} • {formatUtcHHmm(ev.event_start_time)} – {formatUtcHHmm(ev.event_end_time)} • {ev.location}
                       </div>
                       <div className="text-sm text-slate-600 line-clamp-2">
                         {ev.description}
                       </div>
-                      {Array.isArray(ev.owner_change_fields) && ev.owner_change_fields.length > 0 && (
+                      {(() => {
+                        const oc = ev.owner_change_fields;
+                        const fields = Array.isArray(oc) ? oc : (oc && Array.isArray(oc.fields) ? oc.fields : []);
+                        const activityChanges = !Array.isArray(oc) && Array.isArray(oc?.activityChanges) ? oc.activityChanges : [];
+                        const activitySummary = activityChanges.reduce((acc, c) => {
+                          const t = (c?.type || 'update').toLowerCase();
+                          acc[t] = (acc[t] || 0) + 1;
+                          return acc;
+                        }, {});
+
+                        if ((!fields || fields.length === 0) && activityChanges.length === 0) return null;
+                        return (
                         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
                           <p className="text-xs font-semibold text-amber-700">Updated by organizer after rejection</p>
                           <div className="mt-1 flex flex-wrap gap-2">
-                            {ev.owner_change_fields.map((field) => (
+                            {fields.map((field) => (
                               <span
                                 key={field}
                                 className="rounded-full bg-white px-2 py-1 text-[11px] font-medium text-amber-700 border border-amber-200"
@@ -130,9 +152,17 @@ export default function AdminPendingEvents() {
                                 {FIELD_LABELS[field] || field}
                               </span>
                             ))}
+                            {activityChanges.length > 0 && (
+                              <span className="rounded-full bg-white px-2 py-1 text-[11px] font-medium text-amber-700 border border-amber-200">
+                                Activities: {activitySummary.create ? `+${activitySummary.create} ` : ''}
+                                {activitySummary.update ? `~${activitySummary.update} ` : ''}
+                                {activitySummary.delete ? `-${activitySummary.delete}` : ''}
+                              </span>
+                            )}
                           </div>
                         </div>
-                      )}
+                        );
+                      })()}
                     </div>
 
                     <div className="flex flex-col gap-2">
@@ -153,6 +183,34 @@ export default function AdminPendingEvents() {
                 </div>
               ))}
             </div>
+
+            {/* Pagination */}
+            {!loading && totalPages > 1 && (
+              <div className="mt-8 flex items-center justify-between">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className={`px-4 py-2 rounded-lg border text-sm font-semibold ${
+                    page <= 1 ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 cursor-pointer"
+                  }`}
+                >
+                  Previous
+                </button>
+                <div className="text-sm text-gray-600">
+                  Page <span className="font-semibold text-gray-900">{page}</span> of{" "}
+                  <span className="font-semibold text-gray-900">{totalPages}</span>
+                </div>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className={`px-4 py-2 rounded-lg border text-sm font-semibold ${
+                    page >= totalPages ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 cursor-pointer"
+                  }`}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </main>

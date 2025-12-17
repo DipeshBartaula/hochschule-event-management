@@ -11,7 +11,7 @@ import {
   IsUrl,
   Min,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateEventDto {
@@ -55,7 +55,7 @@ export class UpdateEventDto {
   @ApiPropertyOptional({ example: false })
   @IsOptional()
   @IsBoolean()
-  @Type(() => Boolean)
+  @Transform(({ value }) => value === true || value === 'true' || value === 1 || value === '1')
   petsAllowed?: boolean;
 
   @ApiPropertyOptional({ 

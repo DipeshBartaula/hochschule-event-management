@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FaPlusCircle, FaArrowRight, FaSpinner, FaUpload } from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
 import { fetchCategories } from '../../lib/api';
+import apiService from '../../services/api';
 import Swal from 'sweetalert2';
 import { s } from 'framer-motion/client';
 
@@ -14,6 +15,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         eventDate: '',
         eventStartTime: '',
         eventEndTime: '',
+        petsAllowed: 'No',
         specialArrangements: '', // store as string for formData simplicity, or handle separately
         eventLocation: '',
         maxParticipants: '',
@@ -57,6 +59,13 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         bannerFile: null
     });
 
+    // Nested activities (required for creating a new event)
+    const emptyActivity = { title: '', startTime: '', endTime: '', description: '', speaker: '' };
+    const [activities, setActivities] = useState([]);
+    const [initialActivities, setInitialActivities] = useState([]);
+    const [activityDraft, setActivityDraft] = useState(emptyActivity);
+    const [editingActivityIndex, setEditingActivityIndex] = useState(null);
+
     useEffect(() => {
         if (initialData) {
             setFormData(prev => ({ ...prev, ...initialData }));
@@ -80,6 +89,46 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         };
         loadCategories();
     }, [initialData]);
+
+    useEffect(() => {
+        let mounted = true;
+        const loadActivities = async () => {
+            try {
+                const eventId = initialData?.eventId;
+                if (!eventId) {
+                    if (mounted) {
+                        setActivities([]);
+                        setInitialActivities([]);
+                    }
+                    return;
+                }
+                const data = await apiService.getEventActivities(eventId);
+                const arr = Array.isArray(data) ? data : [];
+                const fmt = (iso) => (iso ? String(iso).slice(11, 16) : '');
+                const mapped = arr
+                    .map((a) => ({
+                        activity_id: a.activity_id,
+                        title: a.title,
+                        startTime: fmt(a.start_time),
+                        endTime: fmt(a.end_time),
+                        description: a.description || '',
+                        speaker: a.speaker || '',
+                    }))
+                    .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
+
+                if (mounted) {
+                    setActivities(mapped);
+                    setInitialActivities(mapped);
+                }
+            } catch (e) {
+                console.error('Failed to load activities for event edit:', e);
+            }
+        };
+        loadActivities();
+        return () => {
+            mounted = false;
+        };
+    }, [initialData?.eventId]);
 
     const [bannerPreview, setBannerPreview] = useState(null);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -175,19 +224,104 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+
+        // Every event must have at least 1 activity
+        if (activities.length === 0) {
+            Swal.fire({
+                title: 'Add at least 1 activity',
+                text: 'Every event must have at least one event activity (agenda item/session).',
+                icon: 'warning',
+                confirmButtonColor: '#000000'
+            });
+            return;
+        }
+
         // Join the array into a string
         const arrangementString = selectedArrangements.length > 0
             ? selectedArrangements.join(', ')
             : 'None';
 
-        // Exclude petsAllowed from submission if it was in formData
-        const { petsAllowed, ...rest } = formData;
-
         onSubmit({
-            ...rest,
+            ...formData,
             specialArrangements: arrangementString,
-            bannerFile: formData.bannerFile
+            bannerFile: formData.bannerFile,
+            activities,
+            initialActivities,
         });
+    };
+
+    const validateActivity = (a) => {
+        const toMinutes = (t) => {
+            if (!t) return null;
+            const [hh, mm] = String(t).split(':').map(Number);
+            if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+            return hh * 60 + mm;
+        };
+
+        if (!a.title?.trim()) return 'Activity title is required.';
+        if (!a.startTime) return 'Activity start time is required.';
+        if (!a.endTime) return 'Activity end time is required.';
+        const s = toMinutes(a.startTime);
+        const e = toMinutes(a.endTime);
+        if (s === null || e === null) return 'Invalid activity time format.';
+        if (s >= e) return 'Activity start time must be before end time.';
+        if (formData.eventStartTime && a.startTime < formData.eventStartTime) {
+            return 'Activity start time must be within the event time range.';
+        }
+        if (formData.eventEndTime && a.endTime > formData.eventEndTime) {
+            return 'Activity end time must be within the event time range.';
+        }
+
+        // Prevent overlaps with existing activities (client-side; backend also enforces)
+        for (let i = 0; i < activities.length; i++) {
+            if (editingActivityIndex !== null && i === editingActivityIndex) continue;
+            const ex = activities[i];
+            const exS = toMinutes(ex.startTime);
+            const exE = toMinutes(ex.endTime);
+            if (exS === null || exE === null) continue;
+            const overlaps = s < exE && e > exS;
+            if (overlaps) {
+                return `Activity overlaps with "${ex.title}" (${ex.startTime}–${ex.endTime}).`;
+            }
+        }
+
+        return null;
+    };
+
+    const upsertActivity = () => {
+        const msg = validateActivity(activityDraft);
+        if (msg) {
+            Swal.fire({
+                title: 'Invalid activity',
+                text: msg,
+                icon: 'error',
+                confirmButtonColor: '#000000'
+            });
+            return;
+        }
+
+        if (editingActivityIndex === null) {
+            setActivities((prev) => [...prev, activityDraft]);
+        } else {
+            setActivities((prev) =>
+                prev.map((a, idx) => (idx === editingActivityIndex ? activityDraft : a)),
+            );
+        }
+        setActivityDraft(emptyActivity);
+        setEditingActivityIndex(null);
+    };
+
+    const onEditActivity = (idx) => {
+        setEditingActivityIndex(idx);
+        setActivityDraft(activities[idx]);
+    };
+
+    const onRemoveActivity = (idx) => {
+        setActivities((prev) => prev.filter((_, i) => i !== idx));
+        if (editingActivityIndex === idx) {
+            setEditingActivityIndex(null);
+            setActivityDraft(emptyActivity);
+        }
     };
 
     const handleFileChange = (e) => {
@@ -307,6 +441,140 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                 />
                             </div>
                         </div>
+
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                                Pets Allowed <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                name="petsAllowed"
+                                value={formData.petsAllowed}
+                                onChange={handleChange}
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
+                                required
+                            >
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+
+                        {/* Event Activities (required) */}
+                        {(
+                            <div className="p-5 rounded-2xl border border-gray-200 bg-gray-50">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-lg font-bold">Event Activities (required)</h3>
+                                    <span className="text-sm text-gray-600">{activities.length} added</span>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">Title</label>
+                                        <input
+                                            type="text"
+                                            value={activityDraft.title}
+                                            onChange={(e) => setActivityDraft((p) => ({ ...p, title: e.target.value }))}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                                            placeholder="e.g. Opening Keynote"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">Start Time</label>
+                                        <input
+                                            type="time"
+                                            value={activityDraft.startTime}
+                                            onChange={(e) => setActivityDraft((p) => ({ ...p, startTime: e.target.value }))}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">End Time</label>
+                                        <input
+                                            type="time"
+                                            value={activityDraft.endTime}
+                                            onChange={(e) => setActivityDraft((p) => ({ ...p, endTime: e.target.value }))}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                                        />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">Description (optional)</label>
+                                        <textarea
+                                            rows="3"
+                                            value={activityDraft.description}
+                                            onChange={(e) => setActivityDraft((p) => ({ ...p, description: e.target.value }))}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all resize-none"
+                                            placeholder="What will happen in this activity?"
+                                        />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">Speaker (optional)</label>
+                                        <input
+                                            type="text"
+                                            value={activityDraft.speaker}
+                                            onChange={(e) => setActivityDraft((p) => ({ ...p, speaker: e.target.value }))}
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
+                                            placeholder="e.g. Jane Doe"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 mt-4">
+                                    <button
+                                        type="button"
+                                        onClick={upsertActivity}
+                                        className="px-4 py-2 rounded-xl bg-black text-white font-bold hover:bg-gray-800 transition-all"
+                                    >
+                                        {editingActivityIndex === null ? 'Add Activity' : 'Update Activity'}
+                                    </button>
+                                    {(editingActivityIndex !== null || activityDraft.title || activityDraft.startTime || activityDraft.endTime) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setActivityDraft(emptyActivity);
+                                                setEditingActivityIndex(null);
+                                            }}
+                                            className="px-4 py-2 rounded-xl border border-gray-300 bg-white font-bold hover:bg-gray-100 transition-all"
+                                        >
+                                            Clear
+                                        </button>
+                                    )}
+                                </div>
+
+                                {activities.length > 0 && (
+                                    <div className="mt-5 space-y-3">
+                                        {activities.map((a, idx) => (
+                                            <div key={`${a.title}-${idx}`} className="p-4 rounded-xl bg-white border border-gray-200 flex items-start justify-between gap-4">
+                                                <div className="min-w-0">
+                                                    <div className="font-bold truncate">{a.title}</div>
+                                                    <div className="text-sm text-gray-600">
+                                                        {a.startTime} – {a.endTime}
+                                                        {a.speaker ? ` • ${a.speaker}` : ''}
+                                                    </div>
+                                                    {a.description ? (
+                                                        <div className="text-sm text-gray-700 mt-1 line-clamp-2">{a.description}</div>
+                                                    ) : null}
+                                                </div>
+                                                <div className="flex gap-2 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onEditActivity(idx)}
+                                                        className="px-3 py-2 rounded-xl border border-gray-300 bg-white font-bold hover:bg-gray-100 transition-all"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onRemoveActivity(idx)}
+                                                        className="px-3 py-2 rounded-xl border border-red-300 bg-white text-red-700 font-bold hover:bg-red-50 transition-all"
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-2">

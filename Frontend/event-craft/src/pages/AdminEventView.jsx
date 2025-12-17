@@ -23,6 +23,7 @@ import {
   approveEvent,
   rejectEvent,
   requestChanges,
+  fetchEventActivities,
 } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 
@@ -33,6 +34,7 @@ export default function AdminEventView() {
   const nav = useNavigate();
 
   const [event, setEvent] = useState(null);
+  const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Mobile Sidebar State
@@ -47,6 +49,8 @@ export default function AdminEventView() {
       try {
         const data = await fetchEventById(id);
         if (mounted) setEvent(data || null);
+        const acts = await fetchEventActivities(id);
+        if (mounted) setActivities(Array.isArray(acts) ? acts : []);
       } catch (e) {
         console.error(e);
         toast.error("Could not load event");
@@ -82,6 +86,50 @@ export default function AdminEventView() {
       case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-200";
       default: return "bg-gray-100 text-gray-700 border-gray-200";
     }
+  };
+
+  const ownerChange = event?.owner_change_fields;
+  const changedFields = Array.isArray(ownerChange)
+    ? ownerChange
+    : (ownerChange && Array.isArray(ownerChange.fields) ? ownerChange.fields : []);
+  const changedDiffs = !Array.isArray(ownerChange) && ownerChange?.diffs ? ownerChange.diffs : {};
+  const rawActivityChanges = !Array.isArray(ownerChange) && Array.isArray(ownerChange?.activityChanges)
+    ? ownerChange.activityChanges
+    : [];
+  // Deduplicate legacy duplicates by keeping the latest entry per (type, activityId)
+  const activityChanges = Object.values(
+    rawActivityChanges.reduce((acc, c) => {
+      const key = `${c?.type || "update"}:${c?.activityId}`;
+      acc[key] = c;
+      return acc;
+    }, {}),
+  );
+  const changedActivityIds = new Set(
+    activityChanges.map((c) => c?.activityId).filter((x) => x !== undefined && x !== null),
+  );
+
+  const highlightIfChanged = (key) =>
+    new Set(changedFields).has(key) ? "ring-2 ring-amber-400 bg-amber-50/60" : "";
+
+  const formatValue = (v) => {
+    if (v === null) return "null";
+    if (v === undefined) return "—";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return String(v);
+    if (typeof v === "string") return v.length > 180 ? `${v.slice(0, 180)}…` : v;
+    try {
+      return JSON.stringify(v);
+    } catch {
+      return String(v);
+    }
+  };
+
+  const formatUtcHHmm = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
   };
 
   if (loading) return (
@@ -136,13 +184,95 @@ export default function AdminEventView() {
                   <ArrowLeft className="w-4 h-4 mr-1" /> Back to List
                 </button>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
+                  <h1 className={`text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight px-2 py-1 rounded-lg ${highlightIfChanged("eventTitle")}`}>
                     {event.eventName}
                   </h1>
                   <span className={`w-fit px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(event.status)}`}>
                     {event.status}
                   </span>
                 </div>
+                {changedFields.length > 0 && (
+                  <div className="mt-3 w-full rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <div className="text-xs font-semibold uppercase text-amber-700">
+                      Updated by organizer
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {changedFields.map((field) => (
+                        <span
+                          key={field}
+                          className="rounded-full border border-amber-200 bg-white px-3 py-1 text-[11px] font-semibold text-amber-700 shadow-sm"
+                        >
+                          {field}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {changedFields.length > 0 && changedDiffs && Object.keys(changedDiffs).length > 0 && (
+                  <div className="mt-4 w-full rounded-2xl border border-amber-200 bg-white p-4">
+                    <div className="text-xs font-semibold uppercase text-amber-700">
+                      Changed fields (previous → new)
+                    </div>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="text-left text-gray-500">
+                            <th className="py-2 pr-4">Field</th>
+                            <th className="py-2 pr-4">Previous</th>
+                            <th className="py-2">New</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {changedFields.map((field) => {
+                            const d = changedDiffs?.[field];
+                            if (!d) return null;
+                            return (
+                              <tr key={`diff-${field}`} className="border-t border-gray-100 align-top">
+                                <td className="py-2 pr-4 font-semibold text-gray-900">{field}</td>
+                                <td className="py-2 pr-4 text-gray-700 whitespace-pre-wrap">{formatValue(d.previous)}</td>
+                                <td className="py-2 text-gray-700 whitespace-pre-wrap">{formatValue(d.current)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {activityChanges.length > 0 && (
+                  <div className="mt-4 w-full rounded-2xl border border-amber-200 bg-white p-4">
+                    <div className="text-xs font-semibold uppercase text-amber-700">
+                      Activity changes (previous → new)
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      {activityChanges.map((c, idx) => (
+                        <div key={`ac-${idx}`} className="rounded-xl border border-gray-100 bg-gray-50 p-3 text-sm">
+                          <div className="font-semibold text-gray-900">
+                            {String(c.type || "change").toUpperCase()} • Activity #{c.activityId}
+                          </div>
+                          {c.diffs ? (
+                            <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
+                              {Object.entries(c.diffs).map(([k, v]) => (
+                                <React.Fragment key={`${idx}-${k}`}>
+                                  <div className="text-gray-500 font-medium">{k}</div>
+                                  <div className="text-gray-700 whitespace-pre-wrap">{formatValue(v?.previous)}</div>
+                                  <div className="text-gray-700 whitespace-pre-wrap">{formatValue(v?.current)}</div>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="mt-2 text-gray-600">
+                              {c.previous ? `Previous: ${formatValue(c.previous)}` : ""}
+                              {c.current ? ` New: ${formatValue(c.current)}` : ""}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
             </div>
@@ -175,6 +305,41 @@ export default function AdminEventView() {
                   <div className="prose prose-emerald prose-sm sm:prose-base text-gray-600 leading-relaxed max-w-none break-words">
                     {event.description}
                   </div>
+                </div>
+
+                {/* Activities / Agenda */}
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-emerald-500" />
+                    Event Activities
+                  </h3>
+                  {activities.length === 0 ? (
+                    <div className="text-sm text-gray-500">No activities found.</div>
+                  ) : (
+                    <div className="space-y-3">
+                      {activities.map((a) => (
+                        <div
+                          key={a.activity_id}
+                          className={`rounded-xl border border-gray-200 bg-gray-50 p-4 ${changedActivityIds.has(a.activity_id) ? "ring-2 ring-amber-400 bg-amber-50/60" : ""}`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="font-bold text-gray-900 truncate">{a.title}</div>
+                            <div className="text-sm text-gray-600 shrink-0">
+                              {formatUtcHHmm(a.start_time)} – {formatUtcHHmm(a.end_time)}
+                            </div>
+                          </div>
+                          {a.speaker ? (
+                            <div className="text-sm text-gray-600 mt-1">
+                              Speaker: <span className="font-medium">{a.speaker}</span>
+                            </div>
+                          ) : null}
+                          {a.description ? (
+                            <div className="text-sm text-gray-700 mt-2">{a.description}</div>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Map Section */}
@@ -224,11 +389,9 @@ export default function AdminEventView() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm text-gray-500 font-medium">Time</div>
-                        {/* <div className="text-gray-900 font-semibold truncate">{event.startTime} - {event.endTime}</div> */}
-                        <div className="text-gray-900 font-semibold truncate">{new Date(event.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}</div>
+                        <div className="text-gray-900 font-semibold truncate">
+                          {formatUtcHHmm(event.event_start_time)} – {formatUtcHHmm(event.event_end_time)}
+                        </div>
                       </div>
                     </div>
 

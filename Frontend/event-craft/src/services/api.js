@@ -2,6 +2,14 @@ import { filter } from 'framer-motion/client';
 import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
 
+// NOTE: For "time-only" fields (stored as MySQL TIME), converting via Date/UTC introduces timezone shifts.
+// We keep the input as HH:mm to match backend validation and avoid accidental hour offsets.
+const toUTCTime = (timeStr) => {
+    if (!timeStr) return '';
+    const [hh = '', mm = ''] = String(timeStr).split(':');
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+};
+
 const apiService = {
     async getBannerEvents() {
         try {
@@ -31,7 +39,9 @@ const apiService = {
             const formatTime = (iso) => {
                 if (!iso) return '';
                 const d = new Date(iso);
-                return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                const hh = String(d.getUTCHours()).padStart(2, '0');
+                const mm = String(d.getUTCMinutes()).padStart(2, '0');
+                return `${hh}:${mm}`;
             };
 
             return data.map(e => ({
@@ -69,7 +79,9 @@ const apiService = {
         const formatTime = (iso) => {
             if (!iso) return '';
             const d = new Date(iso);
-            return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            const hh = String(d.getUTCHours()).padStart(2, '0');
+            const mm = String(d.getUTCMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
         };
 
         return rawEvents.map(e => ({
@@ -177,14 +189,6 @@ const apiService = {
 
     // post request to create a new event organizer
     async createEvent(form) {
-        const toUTCTime = (timeStr) => {
-            if (!timeStr) return '';
-            const [h, m] = timeStr.split(':').map(Number);
-            const d = new Date();
-            d.setHours(h, m, 0, 0);
-            return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
-        };
-
         const data = new FormData();
         data.append('banner', form.bannerFile);
         data.append('eventTitle', form.eventTitle);
@@ -193,7 +197,7 @@ const apiService = {
         data.append('eventDate', form.eventDate);
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
-        data.append('petsAllowed', form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true');
+        data.append('petsAllowed', String(form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true'));
         if (form.specialArrangements) data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
         // Only send optional numeric fields if provided (avoid sending 0 which fails backend validation like Min(1))
@@ -227,16 +231,47 @@ const apiService = {
         }
     },
 
+    async createEventActivity(eventId, activity) {
+        const payload = {
+            title: activity.title,
+            startTime: toUTCTime(activity.startTime),
+            endTime: toUTCTime(activity.endTime),
+            description: activity.description || undefined,
+            speaker: activity.speaker || undefined,
+        };
+        const response = await api.post(`/events/${eventId}/activities`, payload);
+        return response.data;
+    },
+
+    async updateEventActivity(eventId, activityId, activity) {
+        const payload = {
+            title: activity.title,
+            startTime: activity.startTime ? toUTCTime(activity.startTime) : undefined,
+            endTime: activity.endTime ? toUTCTime(activity.endTime) : undefined,
+            description: activity.description || undefined,
+            speaker: activity.speaker || undefined,
+        };
+        const response = await api.patch(`/events/${eventId}/activities/${activityId}`, payload);
+        return response.data;
+    },
+
+    async deleteEventActivity(eventId, activityId) {
+        const response = await api.delete(`/events/${eventId}/activities/${activityId}`);
+        return response.data;
+    },
+
+    async getEventActivities(eventId) {
+        const response = await api.get(`/events/${eventId}/activities`);
+        return response.data?.data || response.data;
+    },
+
+    async getEvent(eventId) {
+        const response = await api.get(`/events/${eventId}`);
+        return response.data?.data ?? response.data;
+    },
+
     // update events
     async updateEvent(eventId, form) {
-        const toUTCTime = (timeStr) => {
-            if (!timeStr) return '';
-            const [h, m] = timeStr.split(':').map(Number);
-            const d = new Date();
-            d.setHours(h, m, 0, 0);
-            return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
-        };
-
         const data = new FormData();
         if (form.bannerFile) {
             data.append('banner', form.bannerFile);
@@ -248,7 +283,7 @@ const apiService = {
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
         if (form.petsAllowed !== undefined) {
-            data.append('petsAllowed', form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true');
+            data.append('petsAllowed', String(form.petsAllowed === true || form.petsAllowed === 'Yes' || form.petsAllowed === 'true'));
         }
         if (form.specialArrangements) data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);

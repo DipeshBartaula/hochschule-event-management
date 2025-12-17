@@ -259,7 +259,7 @@ export class EventsController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Admin: request changes to a pending event with feedback',
-    description: 'Keeps the event in pending status but adds feedback for the event owner to address',
+    description: 'Marks the event as disapproved with feedback for the event owner to address',
   })
   @ApiParam({ name: 'eventId', type: Number })
   requestChanges(

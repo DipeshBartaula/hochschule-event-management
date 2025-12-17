@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiService from "../services/api";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
@@ -27,15 +27,111 @@ const EventDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { events, joinedEvents } = useEvents();
-  const event = events.find((e) => e.eventId === parseInt(id));
   const { user } = useAuth();
+
+  const [activities, setActivities] = useState([]);
+  const [eventDetails, setEventDetails] = useState(null);
+
+  const formatUtcHHmm = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  };
+
+  const FILE_BASE =
+    import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ||
+    "https://gdsd-project-group-3.onrender.com";
+
+  const normalizeEvent = (raw) => {
+    if (!raw) return null;
+    const formatTime = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    };
+
+    const banner = raw.event_banner || raw.eventThumbnail || "";
+    const eventThumbnail = banner
+      ? banner.startsWith("http")
+        ? banner
+        : `${FILE_BASE}/${banner}`
+      : "";
+
+    return {
+      eventId: raw.event_id ?? raw.eventId,
+      eventName: raw.title ?? raw.eventName,
+      eventDescription: raw.description ?? raw.eventDescription ?? "",
+      eventDate: raw.event_date ? String(raw.event_date).split("T")[0] : raw.eventDate,
+      eventStartTime: formatTime(raw.event_start_time ?? raw.eventStartTime),
+      eventEndTime: formatTime(raw.event_end_time ?? raw.eventEndTime),
+      location: raw.location ?? raw.eventLocation ?? "",
+      eventThumbnail,
+      organizerName: raw?.User?.full_name ?? raw.organizerName ?? "Event Owner",
+      owner_id: raw.owner_id ?? raw.ownerId,
+      status: raw.status,
+      disapprovalReason: raw.disapproval_reason ?? raw.disapprovalReason,
+      specialArrangements: raw.special_arrangements ?? raw.specialArrangements ?? "None",
+      petsAllowed: raw.pets_allowed ?? raw.petsAllowed,
+      maxParticipants: raw.max_participants ?? raw.maxParticipants,
+      coordinates:
+        raw.latitude != null && raw.longitude != null
+          ? [raw.latitude, raw.longitude]
+          : raw.coordinates ?? null,
+    };
+  };
+
+  useEffect(() => {
+    const fromContext = events.find((e) => e.eventId === parseInt(id));
+    setEventDetails(fromContext ? normalizeEvent(fromContext) : null);
+  }, [events, id]);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      // Owners/Admins should be able to open disapproved events too; fetch from API to avoid "not found"
+      try {
+        const shouldFetch = !eventDetails || user?.role === "EventOwner" || user?.role === "Admin";
+        if (!shouldFetch) return;
+        const raw = await apiService.getEvent(id);
+        const normalized = normalizeEvent(raw);
+        if (mounted) setEventDetails(normalized);
+      } catch (e) {
+        console.error("Failed to load event details", e);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, user?.role]);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const data = await apiService.getEventActivities(id);
+        const arr = Array.isArray(data) ? data : [];
+        if (mounted) setActivities(arr);
+      } catch (e) {
+        console.error("Failed to load event activities", e);
+        if (mounted) setActivities([]);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
 
   // Check if user has already joined
   const isJoined = joinedEvents?.some((j) => j.eventId === parseInt(id));
-  const isOwner = user && event && user.user_id === event.owner_id;
+  const isOwner = user && eventDetails && user.user_id === eventDetails.owner_id;
 
-  const specialArrangements = event?.specialArrangements
-    ? event.specialArrangements.split(",").map((arr) => arr.trim())
+  const specialArrangements = eventDetails?.specialArrangements
+    ? String(eventDetails.specialArrangements).split(",").map((arr) => arr.trim())
     : [];
 
   const [activeView, setActiveView] = useState("event-details");
@@ -147,8 +243,8 @@ const EventDetails = () => {
                     chatData: {
                         chatGroupId: chatGroup.chat_group_id,
                         chatType: 'private',
-                        recipientName: event.organizerName || 'Event Owner',
-                        eventName: event.eventName,
+                        recipientName: eventDetails?.organizerName || 'Event Owner',
+                        eventName: eventDetails?.eventName,
                     }
                 },
                 replace: true
@@ -166,7 +262,7 @@ const EventDetails = () => {
         }
     };
 
-  if (!event) {
+  if (!eventDetails) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
@@ -201,8 +297,8 @@ const EventDetails = () => {
               <div className="md:w-1/2">
                 <div className="rounded-[2rem] overflow-hidden h-80 w-full shadow-sm">
                   <img
-                    src={event.eventThumbnail}
-                    alt={event.eventName}
+                    src={eventDetails.eventThumbnail}
+                    alt={eventDetails.eventName}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -232,14 +328,25 @@ const EventDetails = () => {
                 )}
 
                 <h2 className="text-4xl font-light text-gray-900 mb-2">
-                  {event.eventName}
+                  {eventDetails.eventName}
                 </h2>
                 <div className="mb-4">
                   <span className="text-lg text-gray-600">Organizer: </span>
                   <span className="text-lg text-gray-900 underline cursor-pointer hover:text-gray-700">
-                    {event.organizerName ?? "Event Owner"}
+                    {eventDetails.organizerName ?? "Event Owner"}
                   </span>
                 </div>
+
+                {isOwner && eventDetails.status === "Disapproved" && eventDetails.disapprovalReason && (
+                  <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+                    <div className="text-xs font-semibold uppercase text-red-700">
+                      Disapproved by admin
+                    </div>
+                    <div className="mt-1 text-sm text-red-800 whitespace-pre-wrap">
+                      {eventDetails.disapprovalReason}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex gap-1 mb-6 text-black">
                   {[...Array(4)].map((_, i) => (
@@ -251,12 +358,12 @@ const EventDetails = () => {
                   <div>
                     <div className="mb-3">
                       <p className="font-medium text-gray-900 mb-1">Date:</p>
-                      <p>{event.eventDate}</p>
+                      <p>{eventDetails.eventDate}</p>
                     </div>
                     <div className="mb-3">
                       <p className="font-medium text-gray-900 mb-1">Time:</p>
                       <p>
-                        {event.eventStartTime} – {event.eventEndTime}
+                        {eventDetails.eventStartTime} – {eventDetails.eventEndTime}
                       </p>
                     </div>
                     <div className="flex flex-col mb-3">
@@ -265,14 +372,18 @@ const EventDetails = () => {
                         <p className="font-medium text-gray-900 mb-1">
                           Max Participants
                         </p>
-                        <span>{event.maxParticipants}</span>
+                        <span>{eventDetails.maxParticipants}</span>
                       </div>
                     </div>
                     <div className="mb-3">
                       <p className="font-medium text-gray-900 mb-1">
                         Location:
                       </p>
-                      <p>{event.location}</p>
+                      <p>{eventDetails.location}</p>
+                    </div>
+                    <div className="mb-3">
+                      <p className="font-medium text-gray-900 mb-1">Pets Allowed:</p>
+                      <p>{eventDetails.petsAllowed ? "Yes" : "No"}</p>
                     </div>
                   </div>
                   <div className="my-2 flex flex-wrap gap-2 items-start">
@@ -330,19 +441,62 @@ const EventDetails = () => {
                   Description:
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  {event.eventDescription}
+                  {eventDetails.eventDescription}
                 </p>
               </div>
 
               <div className="md:w-1/2">
                 <div className="w-full h-full min-h-[250px] bg-gray-100 rounded-lg overflow-hidden relative z-0">
                   <EventMap
-                    lat={event.coordinates ? event.coordinates[0] : 50.552}
-                    lng={event.coordinates ? event.coordinates[1] : 9.675}
-                    locationName={event.location}
+                    lat={eventDetails.coordinates ? eventDetails.coordinates[0] : 50.552}
+                    lng={eventDetails.coordinates ? eventDetails.coordinates[1] : 9.675}
+                    locationName={eventDetails.location}
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Agenda / Activities */}
+            <div className="mt-8 border border-gray-200 p-6 rounded-lg">
+              <h3 className="text-lg font-normal mb-4 text-gray-800">
+                Event Activities
+              </h3>
+              {activities.length === 0 ? (
+                <p className="text-sm text-gray-500">No activities found.</p>
+              ) : (
+                <div className="space-y-3">
+                  {activities.map((a) => (
+                    <div
+                      key={a.activity_id}
+                      className="p-4 rounded-xl bg-gray-50 border border-gray-200"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-gray-900 break-words">
+                            {a.title}
+                          </div>
+                          <div className="mt-1 text-sm text-gray-600">
+                            <span className="font-medium">Start:</span> {formatUtcHHmm(a.start_time)}{" "}
+                            <span className="mx-2">•</span>
+                            <span className="font-medium">End:</span> {formatUtcHHmm(a.end_time)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="text-sm text-gray-700">
+                          <div className="text-xs font-semibold uppercase text-gray-500">Speaker</div>
+                          <div className="mt-1">{a.speaker || "—"}</div>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <div className="text-xs font-semibold uppercase text-gray-500">Description</div>
+                          <div className="mt-1 whitespace-pre-wrap break-words">{a.description || "—"}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

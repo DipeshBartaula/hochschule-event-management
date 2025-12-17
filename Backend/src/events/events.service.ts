@@ -200,9 +200,15 @@ export class EventsService {
 
     const data: Prisma.EventUpdateInput = {};
     const changedFields: string[] = [];
+    const changedFieldDiffs: Record<
+      string,
+      { previous: unknown; current: unknown }
+    > = {};
     let shouldSetPending = false;
 
     const isDisapproved = event.status === Event_status.Disapproved;
+    const isChangesRequested =
+      event.status === Event_status.Pending && event.disapproval_reason !== null;
     const markChange = (field: string) => {
       changedFields.push(field);
       if (!isDisapproved) {
@@ -210,9 +216,14 @@ export class EventsService {
       }
     };
 
+    const markDiff = (field: string, previous: unknown, current: unknown) => {
+      changedFieldDiffs[field] = { previous, current };
+      markChange(field);
+    };
+
     if (dto.eventTitle !== undefined && dto.eventTitle !== event.title) {
       data.title = dto.eventTitle;
-      markChange('eventTitle');
+      markDiff('eventTitle', event.title, dto.eventTitle);
     }
 
     if (
@@ -220,7 +231,7 @@ export class EventsService {
       dto.eventDescription !== event.description
     ) {
       data.description = dto.eventDescription;
-      markChange('eventDescription');
+      markDiff('eventDescription', event.description, dto.eventDescription);
     }
 
     if (
@@ -240,7 +251,7 @@ export class EventsService {
       data.Category = {
         connect: { category_id: dto.eventCategory },
       };
-      markChange('eventCategory');
+      markDiff('eventCategory', event.category_id, dto.eventCategory);
     }
 
     if (dto.eventDate !== undefined) {
@@ -248,7 +259,11 @@ export class EventsService {
       const currentDate = new Date(event.event_date);
       if (newDate.toISOString().substring(0, 10) !== currentDate.toISOString().substring(0, 10)) {
         data.event_date = newDate;
-        markChange('eventDate');
+        markDiff(
+          'eventDate',
+          currentDate.toISOString().substring(0, 10),
+          newDate.toISOString().substring(0, 10),
+        );
       }
     }
 
@@ -259,7 +274,11 @@ export class EventsService {
         (event as any).event_start_time.toISOString().substring(11, 19)
       ) {
         (data as any).event_start_time = newStart;
-        markChange('eventStartTime');
+        markDiff(
+          'eventStartTime',
+          (event as any).event_start_time.toISOString().substring(11, 19),
+          newStart.toISOString().substring(11, 19),
+        );
       }
     }
 
@@ -270,7 +289,11 @@ export class EventsService {
         (event as any).event_end_time.toISOString().substring(11, 19)
       ) {
         (data as any).event_end_time = newEnd;
-        markChange('eventEndTime');
+        markDiff(
+          'eventEndTime',
+          (event as any).event_end_time.toISOString().substring(11, 19),
+          newEnd.toISOString().substring(11, 19),
+        );
       }
     }
 
@@ -279,7 +302,7 @@ export class EventsService {
         await this.fileUploadService.deleteEventBanner(event.event_banner);
       }
       (data as any).event_banner = bannerPath;
-      markChange('eventBanner');
+      markDiff('eventBanner', event.event_banner, bannerPath);
     }
 
     if (
@@ -287,7 +310,7 @@ export class EventsService {
       dto.petsAllowed !== event.pets_allowed
     ) {
       (data as any).pets_allowed = dto.petsAllowed;
-      markChange('petsAllowed');
+      markDiff('petsAllowed', event.pets_allowed, dto.petsAllowed);
     }
 
     if (
@@ -295,7 +318,7 @@ export class EventsService {
       dto.specialArrangements !== event.special_arrangements
     ) {
       (data as any).special_arrangements = dto.specialArrangements;
-      markChange('specialArrangements');
+      markDiff('specialArrangements', event.special_arrangements, dto.specialArrangements);
     }
 
     if (
@@ -303,7 +326,7 @@ export class EventsService {
       dto.eventLocation !== event.location
     ) {
       (data as any).location = dto.eventLocation;
-      markChange('eventLocation');
+      markDiff('eventLocation', event.location, dto.eventLocation);
     }
 
     if (
@@ -311,7 +334,7 @@ export class EventsService {
       dto.maxParticipants !== event.max_participants
     ) {
       (data as any).max_participants = dto.maxParticipants;
-      markChange('maxParticipants');
+      markDiff('maxParticipants', event.max_participants, dto.maxParticipants);
     }
 
     if (
@@ -319,20 +342,20 @@ export class EventsService {
       dto.price !== Number(event.price ?? 0)
     ) {
       (data as any).price = dto.price;
-      markChange('price');
+      markDiff('price', event.price ? Number(event.price) : null, dto.price);
     }
 
     if (dto.latitude !== undefined && dto.latitude !== event.latitude) {
       (data as any).latitude = dto.latitude;
-      markChange('latitude');
+      markDiff('latitude', event.latitude, dto.latitude);
     }
     if (dto.longitude !== undefined && dto.longitude !== event.longitude) {
       (data as any).longitude = dto.longitude;
-      markChange('longitude');
+      markDiff('longitude', event.longitude, dto.longitude);
     }
     if (dto.eventType !== undefined && dto.eventType !== event.event_type) {
       (data as any).event_type = dto.eventType;
-      markChange('eventType');
+      markDiff('eventType', event.event_type, dto.eventType);
     }
 
     if (changedFields.length === 0) {
@@ -342,10 +365,23 @@ export class EventsService {
       };
     }
 
-    if (isDisapproved) {
+    if (isDisapproved || isChangesRequested) {
       data.status = Event_status.Pending;
       data.disapproval_reason = null;
-      (data as any).owner_change_fields = changedFields;
+      const existingOwnerChange: any = (event as any).owner_change_fields;
+      const existingActivityChanges =
+        existingOwnerChange &&
+        !Array.isArray(existingOwnerChange) &&
+        Array.isArray(existingOwnerChange.activityChanges)
+          ? existingOwnerChange.activityChanges
+          : undefined;
+      (data as any).owner_change_fields = {
+        fields: changedFields,
+        diffs: changedFieldDiffs,
+        ...(existingActivityChanges
+          ? { activityChanges: existingActivityChanges }
+          : {}),
+      };
     } else {
       if (shouldSetPending) {
         data.status = Event_status.Pending;
@@ -388,7 +424,8 @@ export class EventsService {
       data: {
         status: Event_status.Pending,
         disapproval_reason: null,
-        owner_change_fields: Prisma.JsonNull,
+        // Mark explicit "no changes" resubmission so admin UI can show a clear message.
+        owner_change_fields: [],
       } as any,
     });
   }
@@ -526,7 +563,8 @@ export class EventsService {
     return this.prisma.event.update({
       where: { event_id: eventId },
       data: {
-        status: Event_status.Pending,
+        // Move out of the "pending review" queue while organizer addresses feedback
+        status: Event_status.Disapproved,
         disapproval_reason: dto.reason,
         owner_change_fields: Prisma.JsonNull,
       } as any,
@@ -769,13 +807,17 @@ export class EventsService {
   }
 
   private static compareTime(time1: Date, time2: Date): number {
-    const t1 = time1.getHours() * 60 + time1.getMinutes();
-    const t2 = time2.getHours() * 60 + time2.getMinutes();
+    // Times are stored/constructed as UTC "time-only" values (1970-01-01T..Z),
+    // so comparisons must use UTC getters to avoid timezone shifts.
+    const t1 = time1.getUTCHours() * 60 + time1.getUTCMinutes();
+    const t2 = time2.getUTCHours() * 60 + time2.getUTCMinutes();
     return t1 - t2;
   }
 
   private static formatTime(time: Date): string {
-    return time.toTimeString().substring(0, 5);
+    const hh = String(time.getUTCHours()).padStart(2, '0');
+    const mm = String(time.getUTCMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
   }
 
   private async validateActivityTimes(
@@ -937,7 +979,7 @@ export class EventsService {
 
     await this.validateActivityTimes(eventId, startTime, endTime);
 
-    return this.prisma.eventActivity.create({
+    const created = await this.prisma.eventActivity.create({
       data: {
         event_id: eventId,
         title: dto.title,
@@ -947,6 +989,55 @@ export class EventsService {
         speaker: dto.speaker ?? null,
       },
     });
+
+    // Track activity changes for admin review when relevant
+    const shouldTrack =
+      event.status === Event_status.Disapproved ||
+      event.disapproval_reason !== null ||
+      (event as any).owner_change_fields !== null;
+    if (shouldTrack) {
+      const existing: any = (event as any).owner_change_fields;
+      const payload: any =
+        !existing
+          ? {}
+          : Array.isArray(existing)
+            ? { fields: existing }
+            : typeof existing === 'object'
+              ? existing
+              : {};
+      const activityChanges = Array.isArray(payload.activityChanges)
+        ? payload.activityChanges
+        : [];
+      // Replace any previous "create" entry for this activity to avoid duplicates on retries
+      const deduped = activityChanges.filter(
+        (c: any) => !(c?.type === 'create' && c?.activityId === created.activity_id),
+      );
+      activityChanges.push({
+        type: 'create',
+        activityId: created.activity_id,
+        current: {
+          title: created.title,
+          startTime: created.start_time.toISOString().substring(11, 19),
+          endTime: created.end_time.toISOString().substring(11, 19),
+          description: created.description,
+          speaker: created.speaker,
+        },
+      });
+      payload.activityChanges = [...deduped, activityChanges[activityChanges.length - 1]];
+      const shouldResubmit =
+        event.status === Event_status.Disapproved || event.disapproval_reason !== null;
+      await this.prisma.event.update({
+        where: { event_id: eventId },
+        data: {
+          owner_change_fields: payload,
+          ...(shouldResubmit
+            ? { status: Event_status.Pending, disapproval_reason: null }
+            : {}),
+        } as any,
+      });
+    }
+
+    return created;
   }
 
   async updateEventActivity(
@@ -1004,10 +1095,79 @@ export class EventsService {
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.speaker !== undefined) data.speaker = dto.speaker;
 
-    return this.prisma.eventActivity.update({
+    const before = {
+      title: activity.title,
+      startTime: activity.start_time.toISOString().substring(11, 19),
+      endTime: activity.end_time.toISOString().substring(11, 19),
+      description: activity.description,
+      speaker: activity.speaker,
+    };
+
+    const updated = await this.prisma.eventActivity.update({
       where: { activity_id: activityId },
       data,
     });
+
+    const shouldTrack =
+      activity.Event.status === Event_status.Disapproved ||
+      activity.Event.disapproval_reason !== null ||
+      (activity.Event as any).owner_change_fields !== null;
+    if (shouldTrack) {
+      const after = {
+        title: updated.title,
+        startTime: updated.start_time.toISOString().substring(11, 19),
+        endTime: updated.end_time.toISOString().substring(11, 19),
+        description: updated.description,
+        speaker: updated.speaker,
+      };
+      const diffs: any = {};
+      for (const k of Object.keys(before)) {
+        if ((before as any)[k] !== (after as any)[k]) {
+          diffs[k] = { previous: (before as any)[k], current: (after as any)[k] };
+        }
+      }
+      // Don't record a notification if nothing actually changed
+      if (Object.keys(diffs).length === 0) {
+        return updated;
+      }
+
+      const existing: any = (activity.Event as any).owner_change_fields;
+      const payload: any =
+        !existing
+          ? {}
+          : Array.isArray(existing)
+            ? { fields: existing }
+            : typeof existing === 'object'
+              ? existing
+              : {};
+      const activityChanges = Array.isArray(payload.activityChanges)
+        ? payload.activityChanges
+        : [];
+      // Replace any previous "update" entry for this activity to avoid duplicates on retries
+      const deduped = activityChanges.filter(
+        (c: any) => !(c?.type === 'update' && c?.activityId === updated.activity_id),
+      );
+      const entry = {
+        type: 'update',
+        activityId: updated.activity_id,
+        diffs,
+      };
+      payload.activityChanges = [...deduped, entry];
+      const shouldResubmit =
+        activity.Event.status === Event_status.Disapproved ||
+        activity.Event.disapproval_reason !== null;
+      await this.prisma.event.update({
+        where: { event_id: eventId },
+        data: {
+          owner_change_fields: payload,
+          ...(shouldResubmit
+            ? { status: Event_status.Pending, disapproval_reason: null }
+            : {}),
+        } as any,
+      });
+    }
+
+    return updated;
   }
 
   async deleteEventActivity(
@@ -1036,9 +1196,58 @@ export class EventsService {
       );
     }
 
+    const before = {
+      title: activity.title,
+      startTime: activity.start_time.toISOString().substring(11, 19),
+      endTime: activity.end_time.toISOString().substring(11, 19),
+      description: activity.description,
+      speaker: activity.speaker,
+    };
+
     await this.prisma.eventActivity.delete({
       where: { activity_id: activityId },
     });
+
+    const shouldTrack =
+      activity.Event.status === Event_status.Disapproved ||
+      activity.Event.disapproval_reason !== null ||
+      (activity.Event as any).owner_change_fields !== null;
+    if (shouldTrack) {
+      const existing: any = (activity.Event as any).owner_change_fields;
+      const payload: any =
+        !existing
+          ? {}
+          : Array.isArray(existing)
+            ? { fields: existing }
+            : typeof existing === 'object'
+              ? existing
+              : {};
+      const activityChanges = Array.isArray(payload.activityChanges)
+        ? payload.activityChanges
+        : [];
+      // Replace any previous "delete" entry for this activity to avoid duplicates on retries
+      const deduped = activityChanges.filter(
+        (c: any) => !(c?.type === 'delete' && c?.activityId === activity.activity_id),
+      );
+      const entry = {
+        type: 'delete',
+        activityId: activity.activity_id,
+        previous: before,
+      };
+      payload.activityChanges = [...deduped, entry];
+      const shouldResubmit =
+        activity.Event.status === Event_status.Disapproved ||
+        activity.Event.disapproval_reason !== null;
+      await this.prisma.event.update({
+        where: { event_id: eventId },
+        data: {
+          owner_change_fields: payload,
+          ...(shouldResubmit
+            ? { status: Event_status.Pending, disapproval_reason: null }
+            : {}),
+        } as any,
+      });
+    }
 
     return { success: true };
   }

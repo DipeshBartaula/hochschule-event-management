@@ -1,5 +1,8 @@
 import axios from "axios";
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
+
+// Normalize base URL so concatenating paths never produces "http://host:portpath"
+const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
+const API_BASE = String(RAW_API_BASE).replace(/\/+$/, "");
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -27,12 +30,34 @@ export async function registerUser(payload) {
   return res;
 }
 
+const joinUrl = (base, path) => `${String(base).replace(/\/+$/, "")}/${String(path || "").replace(/^\/+/, "")}`;
+
 const mapEvent = (e) => ({
   ...e,
   eventThumbnail: e.event_banner
-    ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
+    ? joinUrl(API_BASE, e.event_banner)
     : '/placeholder-event.jpg',
 });
+
+export async function fetchAdminEventsPaged({ status, page = 1, pageSize = 10 } = {}) {
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+
+  const params = new URLSearchParams();
+  if (status) params.append("status", status);
+  params.append("page", String(page));
+  params.append("pageSize", String(pageSize));
+
+  const res = await api.get(`/events/admin?${params.toString()}`);
+  const data = Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+  const meta = res.data?.meta;
+  return {
+    data: (data || []).map(mapEvent),
+    meta,
+  };
+}
 
 export async function fetchPendingEvents() {
   // Ensure we have the latest token
@@ -62,6 +87,11 @@ export async function fetchEventById(eventId) {
   console.log("Pending Events Data:", res.data);
   const e = res.data?.data ?? res.data;
   return mapEvent(e);
+}
+
+export async function fetchEventActivities(eventId) {
+  const res = await api.get(`/events/${encodeURIComponent(eventId)}/activities`);
+  return res.data?.data ?? res.data;
 }
 
 export async function approveEvent(eventId) {
@@ -114,9 +144,9 @@ export async function fetchEventsForReview() {
   return mapEvent(e);
 }
 
-// Fetch events that admin requested changes for (Pending with non-null disapproval_reason)
+// Fetch events that admin requested changes for (Disapproved with feedback)
 export async function fetchEventsWithRequestedChanges() {
-  const res = await api.get("/events/admin?status=Pending");
+  const res = await api.get("/events/admin?status=Disapproved");
   // Filter for events with requested changes (non-null disapproval_reason)
   const events = Array.isArray(res.data.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
   return events.filter(event => event.disapproval_reason !== null);
