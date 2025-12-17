@@ -127,6 +127,11 @@ export default function AdminRejectedEvents() {
                           hour12: false
                         })} • {ev.location}
                       </div>
+                      {ev.User && (
+                        <div className="text-sm text-slate-500 mb-2">
+                          <span className="font-medium">Organizer:</span> {ev.User.full_name}
+                        </div>
+                      )}
                       <div className="text-sm text-slate-600 mb-2 line-clamp-2">
                         {ev.description}
                       </div>
