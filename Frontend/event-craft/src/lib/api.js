@@ -301,4 +301,39 @@ export async function deleteCategory(id) {
   return res.data.data || res.data;
 }
 
+// Combined search and filter endpoint
+export async function searchAndFilterEvents(params = {}) {
+  const queryParams = new URLSearchParams();
+
+  // Text search
+  if (params.q) queryParams.append('q', params.q);
+
+  // Filters
+  if (params.category) queryParams.append('category', params.category);
+  if (params.dateStart) queryParams.append('dateStart', params.dateStart);
+  if (params.dateEnd) queryParams.append('dateEnd', params.dateEnd);
+  if (params.location) queryParams.append('location', params.location);
+  if (params.eventType && params.eventType !== 'All') queryParams.append('eventType', params.eventType);
+
+  // New filters
+  if (params.priceMin !== undefined) queryParams.append('priceMin', params.priceMin);
+  if (params.priceMax !== undefined) queryParams.append('priceMax', params.priceMax);
+  if (params.isFree) queryParams.append('isFree', 'true');
+  if (params.hasAvailableSpots) queryParams.append('hasAvailableSpots', 'true');
+  if (params.hasSpecialArrangements) queryParams.append('hasSpecialArrangements', 'true');
+
+  // Pagination
+  if (params.limit) queryParams.append('limit', params.limit);
+  if (params.offset) queryParams.append('offset', params.offset);
+
+  const res = await api.get(`/events/search-and-filter?${queryParams.toString()}`);
+  const events = res.data.events?.map(mapEvent) || [];
+
+  return {
+    events,
+    total: res.data.total || 0,
+    hasMore: res.data.hasMore || false,
+  };
+}
+
 export default api;
