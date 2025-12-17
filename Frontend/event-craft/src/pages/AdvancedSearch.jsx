@@ -47,6 +47,20 @@ const AdvancedSearch = () => {
         loadCategories();
     }, []);
 
+    // Debounced search effect
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            handleSearch();
+        }, 500); // 500ms debounce
+
+        return () => clearTimeout(timer);
+    }, [
+        searchQuery,
+        selectedLocation,
+        selectedCategory,
+        advancedFilters
+    ]);
+
     const handleSearch = async () => {
         setIsSearching(true);
         setHasSearched(true);
@@ -88,30 +102,32 @@ const AdvancedSearch = () => {
             hasAvailableSpots: false,
             hasSpecialArrangements: false,
         });
-        setEvents([]);
-        setHasSearched(false);
+        // State update triggers the effect, no need to call handleSearch
     };
 
     // Filter Tag Component
     const FilterTag = ({ label, active, onClick }) => (
         <button
             onClick={onClick}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${active
-                    ? 'bg-emerald-600 text-white shadow-emerald-200'
-                    : 'bg-white text-gray-600 hover:bg-gray-50'
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${active
+                ? 'bg-emerald-600 text-white shadow-emerald-200'
+                : 'bg-white text-gray-600 hover:bg-gray-50'
                 }`}
         >
-            {active && <FaCheck size={10} />}
             {label}
         </button>
     );
+
+    // Initial search on mount is handled by the debounce effect since initial state triggers it
+
+    // Removed handleKeyDown as search is now automatic
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-50/50">
             <Navbar setSearchQuery={setSearchQuery} showBrand={true} />
 
-            <main className="flex-1 py-12 px-4">
-                <div className="max-w-7xl mx-auto">
+            <main className="flex-1 py-12 px-4 w-full">
+                <div className="max-w-7xl mx-auto h-full">
 
                     {/* Header */}
                     <div className="text-center mb-12">
@@ -151,7 +167,6 @@ const AdvancedSearch = () => {
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             placeholder="Keywords..."
                                             className="w-full pl-11 pr-4 py-3 bg-gray-50 rounded-2xl text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:bg-white transition-all shadow-sm"
-                                            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                                         />
                                     </div>
 
@@ -183,24 +198,24 @@ const AdvancedSearch = () => {
                                         <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={12} />
                                     </div>
 
-                                    {/* Date Range */}
+                                    {/* Date range */}
                                     <div className="space-y-3">
                                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Date</label>
                                         <div className="flex gap-2">
-                                            <div className="relative flex-1">
+                                            <div className="relative w-1/2">
                                                 <input
                                                     type="date"
                                                     value={advancedFilters.dateRange.start}
                                                     onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, start: e.target.value } }))}
-                                                    className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm"
+                                                    className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm min-w-0"
                                                 />
                                             </div>
-                                            <div className="relative flex-1">
+                                            <div className="relative w-1/2">
                                                 <input
                                                     type="date"
                                                     value={advancedFilters.dateRange.end}
                                                     onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, end: e.target.value } }))}
-                                                    className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm"
+                                                    className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm min-w-0"
                                                 />
                                             </div>
                                         </div>
@@ -235,7 +250,7 @@ const AdvancedSearch = () => {
                                     </div>
 
                                     {/* Tags */}
-                                    <div className="flex flex-wrap gap-2 pt-2">
+                                    <div className="flex flex-wrap gap-2 pt-2 pb-6">
                                         <FilterTag
                                             label="Free"
                                             active={advancedFilters.isFree}
@@ -253,14 +268,13 @@ const AdvancedSearch = () => {
                                         />
                                     </div>
 
-                                    <button
-                                        onClick={handleSearch}
-                                        disabled={isSearching}
-                                        className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-200 hover:bg-emerald-700 hover:shadow-xl hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4"
-                                    >
-                                        {isSearching ? <Spinner size="sm" /> : <FaSearch />}
-                                        {isSearching ? 'Searching...' : 'Search Events'}
-                                    </button>
+                                    {/* Spinner for searching state feedback where button used to be */}
+                                    {isSearching && (
+                                        <div className="flex items-center justify-center gap-2 text-emerald-600 text-sm font-medium animate-pulse">
+                                            <Spinner size="sm" />
+                                            Updating results...
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
