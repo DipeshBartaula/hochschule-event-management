@@ -150,7 +150,7 @@ const CategorySection = ({
                                         >
                                             <option value="">Select Category</option>
                                             {nonDefaultCategories.map(cat => (
-                                                <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                                <option key={cat.category_id} value={cat.name}>{cat.name}</option>
                                             ))}
                                         </select>
                                         <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
