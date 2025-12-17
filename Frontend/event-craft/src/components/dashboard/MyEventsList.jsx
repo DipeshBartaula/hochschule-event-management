@@ -4,12 +4,14 @@ import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
 import Swal from "sweetalert2";
+import ReviewModal from "../ReviewModal";
 
 const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
+  const [reviewEvent, setReviewEvent] = useState(null);
 
   const filteredBySearch = (list) => {
     if (!searchTerm) return list || [];
@@ -155,6 +157,17 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
                     View Ticket
                   </button>
                 )}
+                {event.status === "Attended" && (
+                  <button
+                    className="px-6 py-2 border border-yellow-500 text-yellow-600 rounded-lg hover:bg-yellow-50"
+                    onClick={e => {
+                      e.stopPropagation();
+                      setReviewEvent(event);
+                    }}
+                  >
+                    Add Review & Rating
+                  </button>
+                )}
                 <button
                   className="px-6 py-2 cursor-pointer border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
                   onClick={e => {
@@ -167,6 +180,14 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
               </div>
             ))
           )}
+          {reviewEvent && (
+        <ReviewModal
+          eventId={reviewEvent.eventId}
+          user={{ user_id: userId }}
+          onClose={() => setReviewEvent(null)}
+          onSaved={() => Swal.fire("Success", "Review added", "success")}
+        />
+      )}
         </div>
       </div>
       {

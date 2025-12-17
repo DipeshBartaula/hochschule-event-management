@@ -29,7 +29,8 @@ const EventDetails = () => {
   const { events, joinedEvents } = useEvents();
   const event = events.find((e) => e.eventId === parseInt(id));
   const { user } = useAuth();
-
+  const allReviews = JSON.parse(localStorage.getItem("eventReviews")) || {};
+  const reviews = allReviews[id] || [];
   // Check if user has already joined
   const isJoined = joinedEvents?.some((j) => j.eventId === parseInt(id));
   const isOwner = user && event && user.user_id === event.owner_id;
@@ -44,6 +45,13 @@ const EventDetails = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const sidebarItems = getSidebarItems(user);
+
+
+  const avgRating =
+  reviews.length > 0
+    ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
 
   const handleSidebarNavigation = (viewId) => {
 
@@ -241,12 +249,29 @@ const EventDetails = () => {
                   </span>
                 </div>
 
-                <div className="flex gap-1 mb-6 text-black">
+                {/* <div className="flex gap-1 mb-6 text-black">
                   {[...Array(4)].map((_, i) => (
                     <FaStar key={i} size={18} />
                   ))}
-                </div>
-
+                </div> */}
+              <div className="flex items-center gap-2 mb-6">
+                {avgRating ? (
+                  <>
+                    {[...Array(5)].map((_, i) => (
+                      <FaStar
+                        key={i}
+                        size={18}
+                        className={i < Math.round(avgRating) ? "text-yellow-400" : "text-gray-300"}
+                      />
+                    ))}
+                    <span className="text-sm text-gray-600">
+                      {avgRating} ({reviews.length} reviews)
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-sm text-gray-400">No ratings yet</span>
+                )}
+              </div>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm text-gray-700 mb-8">
                   <div>
                     <div className="mb-3">
@@ -344,6 +369,31 @@ const EventDetails = () => {
                 </div>
               </div>
             </div>
+
+            <div className="mt-8 border-t pt-6">
+  <h3 className="text-lg font-semibold mb-4">Reviews</h3>
+
+  {reviews.length === 0 ? (
+    <p className="text-gray-500">No reviews yet</p>
+  ) : (
+    <div className="space-y-4">
+      {reviews.map((r, i) => (
+        <div key={i} className="border rounded-lg p-4">
+          <div className="flex justify-between mb-1">
+            <span className="font-medium">{r.userName}</span>
+            <div className="flex">
+              {[...Array(r.rating)].map((_, i) => (
+                <FaStar key={i} size={14} className="text-yellow-400" />
+              ))}
+            </div>
+          </div>
+          <p className="text-sm text-gray-600">{r.comment}</p>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
+
           </div>
         </div>
       </main>
