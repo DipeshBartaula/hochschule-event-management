@@ -18,7 +18,11 @@ const LandingPage = () => {
         setSearchParams(params);
     }, [activeFilter, searchQuery, setSearchParams]);
     const [advancedFilters, setAdvancedFilters] = useState({
-        dateRange: { start: '', end: '' }
+        dateRange: { start: '', end: '' },
+        priceRange: { min: '', max: '' },
+        isFree: false,
+        hasAvailableSpots: false,
+        hasSpecialArrangements: false,
     });
     const eventsRef = useRef(null);
     const scrollToEvents = () => {

@@ -3,8 +3,7 @@ import EventCard from './EventCard';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
 import Spinner from './dashboard/Spinner';
-
-import apiService from '../services/api';
+import { searchAndFilterEvents } from '../lib/api';
 
 const filters = ['All', 'Popular', 'Upcoming', 'Today', 'This Weekend'];
 
@@ -49,64 +48,33 @@ const EventSection = ({
         loadOptions();
     }, []);
 
-    // 2. Fetch Events (Search or Filter)
+    // 2. Fetch Events using unified search-and-filter endpoint
     useEffect(() => {
         const fetchEvents = async () => {
             setIsSearching(true);
             try {
-                if (searchQuery && searchQuery.trim().length > 0) {
-                    // Text Search API
-                    console.log("Searching with query:", searchQuery);
-                    const results = await apiService.searchEvents(searchQuery);
+                // Build unified filter params
+                const params = {
+                    q: searchQuery && searchQuery.trim().length > 0 ? searchQuery : undefined,
+                    category: effectiveActiveFilter !== 'All' && !['Popular', 'Upcoming', 'Today', 'This Weekend'].includes(effectiveActiveFilter) ? effectiveActiveFilter : undefined,
+                    location: selectedLocation || undefined,
+                    dateStart: advancedFilters?.dateRange?.start || undefined,
+                    dateEnd: advancedFilters?.dateRange?.end || undefined,
+                    eventType: advancedFilters?.eventType && advancedFilters.eventType !== 'All' ? advancedFilters.eventType : undefined,
+                    priceMin: advancedFilters?.priceRange?.min ? Number(advancedFilters.priceRange.min) : undefined,
+                    priceMax: advancedFilters?.priceRange?.max ? Number(advancedFilters.priceRange.max) : undefined,
+                    isFree: advancedFilters?.isFree || undefined,
+                    hasAvailableSpots: advancedFilters?.hasAvailableSpots || undefined,
+                    hasSpecialArrangements: advancedFilters?.hasSpecialArrangements || undefined,
+                    limit: 50,
+                };
 
-                    // If API search returns no results, fall back to client-side search
-                    if (results.length === 0) {
-                        console.log("API search returned no results, using client-side fallback");
-                        const allEvents = await apiService.getEvents();
-                        const filtered = allEvents.filter(event =>
-                            event.eventName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            event.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            event.location?.toLowerCase().includes(searchQuery.toLowerCase())
-                        );
-                        setDisplayedEvents(filtered);
-                    } else {
-                        // Double-check API results client-side in case backend returns loose matches
-                        const verifiedResults = results.filter(e =>
-                            (e.eventName?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                            (e.eventDescription?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                            (e.location?.toLowerCase().includes(searchQuery.toLowerCase()))
-                        );
-                        setDisplayedEvents(verifiedResults);
-                    }
-                } else {
-                    // Filter API
-                    const apiFilters = {};
-
-                    // Map category name to ID
-                    if (selectedCategory && categoriesMap[selectedCategory]) {
-                        apiFilters.categories = String(categoriesMap[selectedCategory]);
-                    }
-
-                    // Map tab selection to category if applicable
-                    if (effectiveActiveFilter !== 'All' &&
-                        !['Popular', 'Upcoming', 'Today', 'This Weekend'].includes(effectiveActiveFilter)) {
-                        if (categoriesMap[effectiveActiveFilter]) {
-                            // If a tab is selected and it matches a category ID, use it
-                            apiFilters.categories = String(categoriesMap[effectiveActiveFilter]);
-                        }
-                    }
-
-                    if (selectedLocation) apiFilters.location = selectedLocation;
-                    if (advancedFilters?.dateRange?.start) apiFilters.startDate = advancedFilters.dateRange.start;
-                    if (advancedFilters?.dateRange?.end) apiFilters.endDate = advancedFilters.dateRange.end;
-                    if (advancedFilters?.eventType && advancedFilters.eventType !== 'All') apiFilters.eventType = advancedFilters.eventType;
-
-                    console.log("Fetching filtered events with params:", apiFilters);
-                    const results = await apiService.getFilteredEvents(apiFilters);
-                    setDisplayedEvents(results);
-                }
+                console.log("Fetching events with unified params:", params);
+                const results = await searchAndFilterEvents(params);
+                setDisplayedEvents(results.events || []);
             } catch (err) {
                 console.error("Error loading events in EventSection", err);
+                setDisplayedEvents([]);
             } finally {
                 setIsSearching(false);
             }
@@ -117,7 +85,7 @@ const EventSection = ({
         }, 300); // debounce
         return () => clearTimeout(timeoutId);
 
-    }, [searchQuery, effectiveActiveFilter, selectedCategory, selectedLocation, advancedFilters, categoriesMap]);
+    }, [searchQuery, effectiveActiveFilter, selectedCategory, selectedLocation, advancedFilters]);
     const handleFilterClick = (filter) => {
         if (setActiveFilter) {
             setActiveFilter(filter);
@@ -210,8 +178,8 @@ const EventSection = ({
                                 key={filter}
                                 onClick={() => handleFilterClick(filter)}
                                 className={`text-sm md:text-base font-medium transition-colors ${effectiveActiveFilter === filter
-                                        ? 'text-white bg-black px-4 py-1 rounded-full'
-                                        : 'text-gray-600 hover:text-black'
+                                    ? 'text-white bg-black px-4 py-1 rounded-full'
+                                    : 'text-gray-600 hover:text-black'
                                     }`}
                             >
                                 {filter}

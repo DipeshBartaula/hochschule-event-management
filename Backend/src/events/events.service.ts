@@ -572,9 +572,7 @@ export class EventsService {
     // Text search - if provided, use search engine then filter by IDs
     if (q) {
       const searchResults = await this.searchEngine.searchByTitle({ query: q });
-      const eventIds = Array.isArray(searchResults)
-        ? searchResults.map((r) => r.event_id)
-        : [];
+      const eventIds = searchResults.events?.map((r) => r.event_id) || [];
 
       if (eventIds.length > 0) {
         where.event_id = { in: eventIds };

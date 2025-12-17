@@ -169,6 +169,58 @@ const CategorySection = ({
                             </div>
                         )}
 
+                        <div className="flex-1 px-4 py-2 w-full lg:w-auto flex items-center gap-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
+                            <div className="flex flex-col flex-1">
+                                <label className="text-xs font-bold text-gray-800 uppercase tracking-wider">Price Range</label>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="number"
+                                        value={advancedFilters?.priceRange?.min || ''}
+                                        onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, priceRange: { ...prev.priceRange, min: e.target.value } }))}
+                                        placeholder="Min"
+                                        className="w-full bg-transparent text-xs text-gray-600 focus:outline-none cursor-pointer font-medium"
+                                    />
+                                    <span className="text-gray-400">-</span>
+                                    <input
+                                        type="number"
+                                        value={advancedFilters?.priceRange?.max || ''}
+                                        onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, priceRange: { ...prev.priceRange, max: e.target.value } }))}
+                                        placeholder="Max"
+                                        className="w-full bg-transparent text-xs text-gray-600 focus:outline-none cursor-pointer font-medium"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1 mt-2">
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={advancedFilters?.isFree || false}
+                                            onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, isFree: e.target.checked }))}
+                                            className="cursor-pointer"
+                                        />
+                                        <span className="text-xs text-gray-600">Free only</span>
+                                    </label>
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={advancedFilters?.hasAvailableSpots || false}
+                                            onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, hasAvailableSpots: e.target.checked }))}
+                                            className="cursor-pointer"
+                                        />
+                                        <span className="text-xs text-gray-600">Available spots</span>
+                                    </label>
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={advancedFilters?.hasSpecialArrangements || false}
+                                            onChange={(e) => setAdvancedFilters && setAdvancedFilters(prev => ({ ...prev, hasSpecialArrangements: e.target.checked }))}
+                                            className="cursor-pointer"
+                                        />
+                                        <span className="text-xs text-gray-600">Accessible</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
                         <div className="p-2 w-full lg:w-auto">
                             <button className="w-full cursor-pointer lg:w-auto bg-black text-white rounded-full p-4 hover:bg-gray-800 transition-transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
                                 <FaSearch />
