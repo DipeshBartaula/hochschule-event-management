@@ -4,22 +4,22 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
 import { toast } from "react-toastify";
-import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt, FaComments } from "react-icons/fa";
 import * as api from "../lib/api";
-
-import { MOCK_EVENTS } from "../data/mockEvents";
-import { getSidebarItems } from "../config/sidebarConfig";
 import Spinner from "../components/dashboard/Spinner";
+import EventCard from "../components/admin/EventCard";
+import Pagination from "../components/admin/Pagination";
+import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
 
 export default function AdminApprovedEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [totalEvents, setTotalEvents] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const nav = useNavigate();
-
-  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
   useEffect(() => {
     let mounted = true;
@@ -27,34 +27,14 @@ export default function AdminApprovedEvents() {
     const load = async () => {
       setLoading(true);
       try {
-        if (typeof api.fetchEventsByStatus === "function") {
-          const data = await api.fetchEventsByStatus("Approved");
-          console.log("approved events data:", data)
-          if (!mounted) return;
-          // The data is now correctly extracted in the API function
-          setEvents(Array.isArray(data) ? data : []);
-          return;
-        }
+        const response = await api.fetchEventsByStatus("Approved", { page: currentPage, pageSize: ADMIN_PAGE_SIZE });
+        console.log("approved events response:", response);
 
-        if (typeof api.fetchAllEvents === "function") {
-          const all = await api.fetchAllEvents();
-          if (!mounted) return;
-          setEvents(Array.isArray(all) ? all.filter((e) => (e.status || "").toLowerCase() === "Approved") : []);
-          return;
-        }
-
-        if (typeof api.fetchPendingEvents === "function" && typeof api.fetchEventsByStatus !== "function") {
-          const maybeAll = await api.fetchPendingEvents();
-          if (!mounted) return;
-          if (Array.isArray(maybeAll)) {
-            setEvents(maybeAll.filter((e) => (e.status || "").toLowerCase() === "Approved"));
-            return;
-          }
-        }
-
-        const mock = Array.isArray(MOCK_EVENTS) ? MOCK_EVENTS.filter((e) => ((e.status || "").toLowerCase() === "confirmed" || (e.status || "").toLowerCase() === "approved")) : [];
+        const eventsData = response.events || response;
         if (!mounted) return;
-        setEvents(mock);
+
+        setEvents(Array.isArray(eventsData) ? eventsData : []);
+        setTotalEvents(response.total || (Array.isArray(eventsData) ? eventsData.length : 0));
       } catch (err) {
         console.error(err);
         toast.error("Failed to load approved events");
@@ -65,7 +45,14 @@ export default function AdminApprovedEvents() {
 
     load();
     return () => (mounted = false);
-  }, []);
+  }, [currentPage]);
+
+  const totalPages = Math.ceil(totalEvents / ADMIN_PAGE_SIZE);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
@@ -73,6 +60,8 @@ export default function AdminApprovedEvents() {
         activeView={"approved"}
         setActiveView={() => { }}
         menuItems={[
+          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
           { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
           { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
           { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
@@ -88,64 +77,45 @@ export default function AdminApprovedEvents() {
         <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
-            <h1 className="text-2xl font-semibold mb-6">Approved Events</h1>
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-semibold">Approved Events</h1>
+              <div className="text-sm text-slate-500">
+                {totalEvents} total event{totalEvents !== 1 ? 's' : ''}
+              </div>
+            </div>
 
             {loading && <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="your approved events" />
+              <Spinner size="lg" state="approved events" />
             </div>}
+
             {!loading && events.length === 0 && (
               <div className="text-gray-500">No approved events found.</div>
             )}
 
-            <div className="grid gap-4">
-              {events.map((ev) => (
-                <div key={ev.event_id} className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
-                  <div className="absolute left-0 top-0 h-full w-1 bg-emerald-500" />
-                  <div className="ml-1 p-4 flex items-center gap-4">
-                    <img
-                      src={
-                        ev.event_banner
-                          ? `${IMAGE_BASE_URL}${ev.event_banner}`
-                          : "/placeholder-event.jpg"
-                      }
-                      alt={ev.title}
-                      className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+            {!loading && events.length > 0 && (
+              <>
+                <div className="grid gap-4">
+                  {events.map((ev) => (
+                    <EventCard
+                      key={ev.event_id}
+                      event={ev}
+                      onPrimaryAction={(id) => nav(`/ admin / events / ${id}?mode = view`)}
+                      primaryActionLabel="View Details"
+                      statusBadge={{ label: "APPROVED", color: "bg-emerald-50 text-emerald-700" }}
+                      borderColor="bg-emerald-500"
                     />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="text-lg font-semibold text-slate-900">{ev.title}</div>
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-                          APPROVED
-                        </span>
-                      </div>
-                      <div className="text-sm text-slate-500 mb-2">
-                        {new Date(ev.event_date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })} • {new Date(ev.event_time).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: false
-                        })} • {ev.location}
-                      </div>
-                      <div className="text-sm text-slate-600 line-clamp-2">
-                        {ev.description}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <button
-                        onClick={() => nav(`/admin/events/${ev.event_id}/view`)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
-                      >
-                        View Details
-                      </button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  totalItems={totalEvents}
+                />
+              </>
+            )}
           </div>
         </div>
       </main>

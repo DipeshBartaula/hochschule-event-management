@@ -18,7 +18,7 @@ export interface SearchResult {
 
 @Injectable()
 export class EventSearchEngine {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   /* currently only support these:
     1. stemming (finding the root word)
@@ -88,7 +88,7 @@ export class EventSearchEngine {
           relevanceScore,
         };
       })
-      .filter((event) => event.relevanceScore > 50); // Only keep reasonably relevant results
+      .filter((event) => event.relevanceScore > 50);
 
     // Sort by relevance and event date
     scoredEvents.sort((a, b) => {
@@ -112,7 +112,7 @@ export class EventSearchEngine {
   // get root form of the word
   private stem(word: string): string {
     const stemmedWord = natural.PorterStemmer.stem(word);
-    console.log(stemmedWord);
+    console.log(`Search: ${word} -> ${stemmedWord}`);
     return stemmedWord;
   }
 }

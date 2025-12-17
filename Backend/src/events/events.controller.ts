@@ -30,6 +30,7 @@ import { DisapproveEventDto } from './dto/disapprove-event.dto';
 import { RequestChangesDto } from './dto/request-changes.dto';
 import { CreateEventActivityDto } from './dto/create-event-activity.dto';
 import { UpdateEventActivityDto } from './dto/update-event-activity.dto';
+import { SearchFilterQueryDto } from './dto/search-filter-query.dto';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -69,6 +70,16 @@ export class EventsController {
       limit: limit ? Number(limit) : undefined,
       offset: offset ? Number(offset) : undefined,
     });
+  }
+
+  @Get('search-and-filter')
+  @Public()
+  @ApiOperation({
+    summary: 'Search and filter events with combined criteria',
+    description: 'Supports text search (q), category, date range, location, event type, and pagination'
+  })
+  searchAndFilter(@Query() query: SearchFilterQueryDto) {
+    return this.eventsService.searchAndFilter(query);
   }
 
   @Post('generate-banner')
@@ -217,7 +228,7 @@ export class EventsController {
   @Get('admin')
   @Roles(User_role.Admin)
   @ApiBearerAuth()
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Admin: list events by status (pending/approved/disapproved/ended/cancelled)',
     description: 'Defaults to pending events if no status is provided'
   })

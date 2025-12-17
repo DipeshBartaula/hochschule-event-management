@@ -30,7 +30,7 @@ export class EventsService {
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
     private fileUploadService: FileUploadService,
-  ) {}
+  ) { }
 
   private static buildEventTime(time: string): Date {
     const normalized = time.length === 5 ? `${time}:00` : time;
@@ -58,7 +58,7 @@ export class EventsService {
       where: { status: Event_status.Approved },
       include: {
         Category: true,
-        User:{
+        User: {
           select: { user_id: true, full_name: true, email: true },
         }
       },
@@ -327,12 +327,27 @@ export class EventsService {
   }
 
   async listAdminEvents(query: AdminEventsQueryDto) {
-    const { page = 1, pageSize = 10, status = Event_status.Pending } = query;
+    const { page = 1, pageSize = 10, status = Event_status.Pending, hasDisapprovalReason } = query;
     const skip = (page - 1) * pageSize;
+
+    console.log('listAdminEvents query:', { page, pageSize, status, hasDisapprovalReason, type: typeof hasDisapprovalReason });
 
     const where: Prisma.EventWhereInput = {
       status: status,
     };
+
+    // Filter by disapproval_reason presence if specified
+    if (hasDisapprovalReason !== undefined) {
+      if (hasDisapprovalReason === true) {
+        // Only events WITH disapproval_reason (changes requested)
+        where.disapproval_reason = { not: null };
+        console.log('Filtering for events WITH disapproval_reason');
+      } else {
+        // Only events WITHOUT disapproval_reason (pending review)
+        where.disapproval_reason = null;
+        console.log('Filtering for events WITHOUT disapproval_reason');
+      }
+    }
 
     const [total, data] = await Promise.all([
       this.prisma.event.count({ where }),
@@ -362,6 +377,7 @@ export class EventsService {
         pageSize,
         totalPages: Math.ceil(total / pageSize) || 1,
         status,
+        hasDisapprovalReason,
       },
     };
   }
@@ -466,6 +482,147 @@ export class EventsService {
   searchByTitle(options: SearchOptions) {
     return this.searchEngine.searchByTitle(options);
   }
+
+  async searchAndFilter(query: {
+    q?: string;
+    category?: string;
+    dateStart?: string;
+    dateEnd?: string;
+    location?: string;
+    eventType?: string;
+    priceMin?: number;
+    priceMax?: number;
+    isFree?: boolean;
+    hasAvailableSpots?: boolean;
+    hasSpecialArrangements?: boolean;
+    limit?: number;
+    offset?: number;
+  }) {
+    const {
+      q,
+      category,
+      dateStart,
+      dateEnd,
+      location,
+      eventType,
+      priceMin,
+      priceMax,
+      isFree,
+      hasAvailableSpots,
+      hasSpecialArrangements,
+      limit = 20,
+      offset = 0,
+    } = query;
+
+    // Build Prisma where clause for filters
+    const where: Prisma.EventWhereInput = {
+      status: Event_status.Approved,
+    };
+
+    // Category filter
+    if (category) {
+      where.Category = { name: category };
+    }
+
+    // Date range filter
+    if (dateStart && dateEnd) {
+      where.event_date = {
+        gte: new Date(dateStart),
+        lte: new Date(dateEnd),
+      };
+    } else if (dateStart) {
+      where.event_date = { gte: new Date(dateStart) };
+    } else if (dateEnd) {
+      where.event_date = { lte: new Date(dateEnd) };
+    }
+
+    // Location filter (case-insensitive partial match)
+    if (location) {
+      where.location = { contains: location };
+    }
+
+    // Event type filter
+    if (eventType && eventType !== 'All') {
+      where.event_type = eventType;
+    }
+
+    // Price filters
+    if (isFree) {
+      where.OR = [
+        { price: null },
+        { price: 0 },
+      ];
+    } else {
+      if (priceMin !== undefined || priceMax !== undefined) {
+        where.price = {};
+        if (priceMin !== undefined) {
+          where.price.gte = priceMin;
+        }
+        if (priceMax !== undefined) {
+          where.price.lte = priceMax;
+        }
+      }
+    }
+
+    // Special arrangements filter
+    if (hasSpecialArrangements) {
+      where.special_arrangements = { not: null };
+    }
+
+    // Text search - if provided, use search engine then filter by IDs
+    if (q) {
+      const searchResults = await this.searchEngine.searchByTitle({ query: q });
+      const eventIds = searchResults.events?.map((r) => r.event_id) || [];
+
+      if (eventIds.length > 0) {
+        where.event_id = { in: eventIds };
+      } else {
+        // No search results, return empty
+        return { events: [], total: 0, limit, offset, hasMore: false };
+      }
+    }
+
+    // Execute query with pagination
+    let [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        include: {
+          Category: true,
+          User: {
+            select: { user_id: true, full_name: true, email: true },
+          },
+          Participation: hasAvailableSpots ? {
+            where: { status: { in: ['Registered', 'Attended'] } },
+            select: { participation_id: true },
+          } : false,
+        },
+        skip: offset,
+        take: limit,
+        orderBy: { created_at: 'desc' },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    // Post-query filter for available spots
+    if (hasAvailableSpots) {
+      events = events.filter((event: any) => {
+        if (!event.max_participants) return true; // No limit = always available
+        const registeredCount = event.Participation?.length || 0;
+        return registeredCount < event.max_participants;
+      });
+      // Remove Participation from response
+      events = events.map(({ Participation, ...event }: any) => event);
+    }
+
+    return {
+      events,
+      total,
+      limit,
+      offset,
+      hasMore: offset + limit < total,
+    };
+  }
+
 
   async joinevent(user_id: number, event_id: number) {
     return await this.prisma.$transaction(async (tx) => {

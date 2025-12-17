@@ -1,4 +1,4 @@
-import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt, FaClock, FaExclamationTriangle } from 'react-icons/fa';
+import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaTachometerAlt, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt, FaClock, FaExclamationTriangle } from 'react-icons/fa';
 
 export const sidebarConfig = {
     guest: [
@@ -25,6 +25,8 @@ export const sidebarConfig = {
         { id: 'inbox', label: 'Chats / Messages', icon: FaComments },
     ],
     admin: [
+        { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
+        { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
         { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
         { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
         { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },

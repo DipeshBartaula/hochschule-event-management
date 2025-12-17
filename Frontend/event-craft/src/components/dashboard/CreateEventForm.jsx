@@ -49,7 +49,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const [isArrangementOpen, setIsArrangementOpen] = useState(false);
     const [customArrangement, setCustomArrangement] = useState('');
     const [allArrangementOptions, setAllArrangementOptions] = useState(ARRANGEMENT_OPTIONS);
-    const [categories , setCategories] = useState([]);
+    const [categories, setCategories] = useState([]);
 
     const [formData, setFormData] = useState({
         ...defaultData,
@@ -73,7 +73,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         const loadCategories = async () => {
             try {
                 const categories = await fetchCategories();
-                setCategories(categories);
+                setCategories(categories.categories);
             } catch (error) {
                 console.error('Failed to fetch categories:', error);
             }
@@ -255,7 +255,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                         onChange={handleChange}
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
                                     >
-                                            {categories.map(option => (
+                                        {categories.map(option => (
                                             <option key={option.category_id} value={option.category_id}>
                                                 {option.name}
                                             </option>
