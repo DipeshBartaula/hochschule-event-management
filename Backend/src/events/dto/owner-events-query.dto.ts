@@ -50,5 +50,18 @@ export class OwnerEventsQueryDto {
   @IsOptional()
   @IsInt()
   categoryId?: number;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Filter by disapproval reason presence. true = has disapproval_reason (changes requested), false = no disapproval_reason (pending review), undefined = all',
+  })
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    if (value === true || value === false) return value;
+    return undefined;
+  })
+  @IsOptional()
+  hasDisapprovalReason?: boolean;
 }
 

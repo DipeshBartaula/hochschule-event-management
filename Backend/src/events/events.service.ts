@@ -89,6 +89,7 @@ export class EventsService {
       status,
       eventId,
       categoryId,
+      hasDisapprovalReason,
     } = query;
 
     const where: Prisma.EventWhereInput = {
@@ -97,6 +98,21 @@ export class EventsService {
       ...(eventId ? { event_id: eventId } : {}),
       ...(categoryId ? { category_id: categoryId } : {}),
     };
+
+    if (status == "Pending") {
+      // Filter by disapproval_reason presence if specified
+      if (hasDisapprovalReason !== undefined) {
+        if (hasDisapprovalReason === true) {
+          // Only events WITH disapproval_reason (changes requested)
+          where.disapproval_reason = { not: null };
+        } else {
+          // Only events WITHOUT disapproval_reason (pending review)
+          where.disapproval_reason = null;
+        }
+      } else {
+        where.disapproval_reason = null;
+      }
+    }
 
     if (search) {
       where.OR = [

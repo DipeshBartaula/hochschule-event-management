@@ -265,7 +265,14 @@ const apiService = {
         params.append('page', page);
         params.append('pageSize', pageSize);
         if (search) params.append('search', search);
-        if (status) params.append('status', status);
+        if (status) {
+            if (status === 'ChangesRequested') {
+                params.append('status', 'Pending');
+                params.append('hasDisapprovalReason', 'true');
+            } else {
+                params.append('status', status);
+            }
+        }
         if (eventId) params.append('eventId', eventId);
         if (categoryId) params.append('categoryId', categoryId);
 
