@@ -15,6 +15,11 @@ export const resolveImageUrl = (path, baseUrl = API_BASE_URL) => {
         return path;
     }
 
+    // If path already starts with /api, don't prepend baseUrl
+    if (path.startsWith('/api/')) {
+        return path;
+    }
+
     // Clean slashes
     const cleanBase = baseUrl.replace(/\/+$/, '');
     const cleanPath = path.replace(/^\/+/, '');
