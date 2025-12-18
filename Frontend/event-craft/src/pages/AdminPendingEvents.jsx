@@ -37,6 +37,12 @@ export default function AdminPendingEvents() {
         if (mounted) {
           setEvents(events);
           setTotalEvents(response.total || events.length);
+          // Debug logging for owner_change_fields
+          events.forEach(ev => {
+            if (ev.owner_change_fields) {
+              console.log(`Event ${ev.event_id} has changed fields:`, ev.owner_change_fields);
+            }
+          });
         }
       } catch (e) {
         console.error(e);
