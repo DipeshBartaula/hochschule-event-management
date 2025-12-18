@@ -41,11 +41,33 @@ const HeaderNotificationsContent = ({
 }) => {
     // If not controlled, we can use local state for the dropdown toggle
     const [localOpen, setLocalOpen] = useState(false);
+    const menuRef = React.useRef(null);
     const show = isOpen !== undefined ? isOpen : localOpen;
     const toggle = onToggle || (() => setLocalOpen(!localOpen));
 
+    // Click outside handler
+    React.useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                if (onToggle) {
+                    onToggle();
+                } else {
+                    setLocalOpen(false);
+                }
+            }
+        };
+
+        if (show) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [show, onToggle]);
+
     return (
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
             <button
                 onClick={toggle}
                 className="relative inline-flex cursor-pointer text-gray-500 hover:text-black transition-colors p-1"
