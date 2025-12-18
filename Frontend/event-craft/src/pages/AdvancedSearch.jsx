@@ -8,7 +8,7 @@ import { getSidebarItems } from '../config/sidebarConfig';
 import {
     FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaChevronDown,
     FaDollarSign, FaFilter, FaLayerGroup, FaTags, FaCheck,
-    FaEuroSign
+    FaEuroSign, FaChevronLeft, FaChevronRight
 } from 'react-icons/fa';
 import { searchAndFilterEvents } from '../lib/api';
 import EventCard from '../components/EventCard';
@@ -16,6 +16,9 @@ import Spinner from '../components/dashboard/Spinner';
 import { fetchCategories } from '../lib/api';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
+import Pagination from '../components/admin/Pagination';
+
+const ITEMS_PER_PAGE = 10;
 
 const AdvancedSearch = () => {
     const { user } = useAuth();
@@ -41,8 +44,14 @@ const AdvancedSearch = () => {
     const [isSearching, setIsSearching] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
 
+    // Pagination state
+    const [page, setPage] = useState(1);
+    const [totalEvents, setTotalEvents] = useState(0);
+
     const sidebarItems = getSidebarItems(user);
     const isParticipant = user?.role === 'Participant';
+
+    const totalPages = Math.ceil(totalEvents / ITEMS_PER_PAGE);
 
     // Load categories
     useEffect(() => {
@@ -71,7 +80,8 @@ const AdvancedSearch = () => {
         searchQuery,
         selectedLocation,
         selectedCategory,
-        advancedFilters
+        advancedFilters,
+        page // Add page to dependency array
     ]);
 
     const handleSearch = async () => {
@@ -90,14 +100,17 @@ const AdvancedSearch = () => {
                 isFree: advancedFilters.isFree || undefined,
                 hasAvailableSpots: advancedFilters.hasAvailableSpots || undefined,
                 hasSpecialArrangements: advancedFilters.hasSpecialArrangements || undefined,
-                limit: 100,
+                limit: ITEMS_PER_PAGE,
+                offset: (page - 1) * ITEMS_PER_PAGE,
             };
 
             const results = await searchAndFilterEvents(params);
             setEvents(results.events || []);
+            setTotalEvents(results.total || 0);
         } catch (err) {
             console.error('Error searching events:', err);
             setEvents([]);
+            setTotalEvents(0);
         } finally {
             setIsSearching(false);
         }
@@ -115,8 +128,20 @@ const AdvancedSearch = () => {
             hasAvailableSpots: false,
             hasSpecialArrangements: false,
         });
-        // State update triggers the effect, no need to call handleSearch
+        setPage(1); // Reset page
     };
+
+    // Helper handlers to reset page on filter change
+    const handleFilterChange = (setter, value) => {
+        setter(value);
+        setPage(1);
+    };
+
+    const handleAdvancedFilterChange = (updater) => {
+        setAdvancedFilters(updater);
+        setPage(1);
+    };
+
 
     // Filter Tag Component
     const FilterTag = ({ label, active, onClick }) => (
@@ -175,7 +200,7 @@ const AdvancedSearch = () => {
                 {isParticipant ? (
                     <DashboardHeader user={user} />
                 ) : (
-                    <Navbar setSearchQuery={setSearchQuery} showBrand={true} />
+                    <Navbar setSearchQuery={(q) => { setSearchQuery(q); setPage(1); }} showBrand={true} />
                 )}
 
                 <main className="flex-1 overflow-y-auto py-12 px-4 w-full">
@@ -214,7 +239,7 @@ const AdvancedSearch = () => {
                                         <div className="relative group">
                                             <Input
                                                 value={searchQuery}
-                                                onChange={(e) => setSearchQuery(e.target.value)}
+                                                onChange={(e) => handleFilterChange(setSearchQuery, e.target.value)}
                                                 placeholder="Keywords..."
                                                 icon={FaSearch}
                                             />
@@ -224,7 +249,7 @@ const AdvancedSearch = () => {
                                         <div className="relative group">
                                             <Input
                                                 value={selectedLocation}
-                                                onChange={(e) => setSelectedLocation(e.target.value)}
+                                                onChange={(e) => handleFilterChange(setSelectedLocation, e.target.value)}
                                                 placeholder="City or Venue"
                                                 icon={FaMapMarkerAlt}
                                             />
@@ -234,7 +259,7 @@ const AdvancedSearch = () => {
                                         <div className="relative group">
                                             <Select
                                                 value={selectedCategory}
-                                                onChange={(e) => setSelectedCategory(e.target.value)}
+                                                onChange={(e) => handleFilterChange(setSelectedCategory, e.target.value)}
                                                 icon={FaLayerGroup}
                                             >
                                                 <option value="">All Categories</option>
@@ -252,14 +277,14 @@ const AdvancedSearch = () => {
                                                     <Input
                                                         type="date"
                                                         value={advancedFilters.dateRange.start}
-                                                        onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, start: e.target.value } }))}
+                                                        onChange={(e) => handleAdvancedFilterChange(prev => ({ ...prev, dateRange: { ...prev.dateRange, start: e.target.value } }))}
                                                     />
                                                 </div>
                                                 <div className="relative w-1/2">
                                                     <Input
                                                         type="date"
                                                         value={advancedFilters.dateRange.end}
-                                                        onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, end: e.target.value } }))}
+                                                        onChange={(e) => handleAdvancedFilterChange(prev => ({ ...prev, dateRange: { ...prev.dateRange, end: e.target.value } }))}
                                                     />
                                                 </div>
                                             </div>
@@ -273,7 +298,7 @@ const AdvancedSearch = () => {
                                                     <Input
                                                         type="number"
                                                         value={advancedFilters.priceRange.max}
-                                                        onChange={(e) => setAdvancedFilters(prev => ({ ...prev, priceRange: { ...prev.priceRange, max: e.target.value } }))}
+                                                        onChange={(e) => handleAdvancedFilterChange(prev => ({ ...prev, priceRange: { ...prev.priceRange, max: e.target.value } }))}
                                                         placeholder="Max Price"
                                                         icon={FaEuroSign}
                                                     />
@@ -281,7 +306,7 @@ const AdvancedSearch = () => {
                                                 <div className="relative flex-1">
                                                     <Select
                                                         value={advancedFilters.eventType}
-                                                        onChange={(e) => setAdvancedFilters(prev => ({ ...prev, eventType: e.target.value }))}
+                                                        onChange={(e) => handleAdvancedFilterChange(prev => ({ ...prev, eventType: e.target.value }))}
                                                     >
                                                         <option value="All">Any Type</option>
                                                         <option value="In-Person">In-Person</option>
@@ -296,17 +321,17 @@ const AdvancedSearch = () => {
                                             <FilterTag
                                                 label="Free"
                                                 active={advancedFilters.isFree}
-                                                onClick={() => setAdvancedFilters(prev => ({ ...prev, isFree: !prev.isFree }))}
+                                                onClick={() => handleAdvancedFilterChange(prev => ({ ...prev, isFree: !prev.isFree }))}
                                             />
                                             <FilterTag
                                                 label="Available"
                                                 active={advancedFilters.hasAvailableSpots}
-                                                onClick={() => setAdvancedFilters(prev => ({ ...prev, hasAvailableSpots: !prev.hasAvailableSpots }))}
+                                                onClick={() => handleAdvancedFilterChange(prev => ({ ...prev, hasAvailableSpots: !prev.hasAvailableSpots }))}
                                             />
                                             <FilterTag
                                                 label="Accessible"
                                                 active={advancedFilters.hasSpecialArrangements}
-                                                onClick={() => setAdvancedFilters(prev => ({ ...prev, hasSpecialArrangements: !prev.hasSpecialArrangements }))}
+                                                onClick={() => handleAdvancedFilterChange(prev => ({ ...prev, hasSpecialArrangements: !prev.hasSpecialArrangements }))}
                                             />
                                         </div>
 
@@ -337,21 +362,32 @@ const AdvancedSearch = () => {
                                     <div>
                                         <div className="flex items-center justify-between mb-6 px-2">
                                             <h2 className="text-2xl font-bold text-gray-800">
-                                                Results <span className="text-gray-400 text-lg font-normal ml-2">({events.length} found)</span>
+                                                Results <span className="text-gray-400 text-lg font-normal ml-2">({totalEvents} found)</span>
                                             </h2>
                                             {/* Sort dropdown could go here */}
                                         </div>
 
-                                        {isSearching ? (
+                                        {isSearching && events.length === 0 ? (
                                             <div className="col-span-full flex justify-center py-20">
                                                 <Spinner size="lg" state="events" />
                                             </div>
                                         ) : events.length > 0 ? (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
-                                                {events.map((event) => (
-                                                    <EventCard key={event.eventId} event={event} />
-                                                ))}
-                                            </div>
+                                            <>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
+                                                    {events.map((event) => (
+                                                        <EventCard key={event.eventId} event={event} />
+                                                    ))}
+                                                </div>
+
+                                                {/* Pagination Controls */}
+                                                <Pagination
+                                                    currentPage={page}
+                                                    totalPages={totalPages}
+                                                    onPageChange={setPage}
+                                                    pageSize={ITEMS_PER_PAGE}
+                                                    totalItems={totalEvents}
+                                                />
+                                            </>
                                         ) : (
                                             <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl shadow-sm">
                                                 <div className="text-6xl mb-4">🔍</div>
