@@ -66,7 +66,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
 
     const [selectedArrangements, setSelectedArrangements] = useState([]);
     const [isArrangementOpen, setIsArrangementOpen] = useState(false);
-    const [customArrangement, setCustomArrangement] = useState('');
+    const [inputValue, setInputValue] = useState('');
     const [allArrangementOptions, setAllArrangementOptions] = useState(ARRANGEMENT_OPTIONS);
     const [categories, setCategories] = useState([]);
 
@@ -166,26 +166,30 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         });
     };
 
-    const handleAddCustomArrangement = () => {
-        const trimmed = customArrangement.trim();
+    const handleAddCustomArrangement = (customValue = inputValue) => {
+        const trimmed = customValue.trim();
         if (trimmed && !allArrangementOptions.includes(trimmed)) {
             setAllArrangementOptions(prev => [...prev, trimmed]);
             setSelectedArrangements(prev => [...prev, trimmed]);
-            setCustomArrangement('');
+            setInputValue('');
         } else if (trimmed && allArrangementOptions.includes(trimmed)) {
             if (!selectedArrangements.includes(trimmed)) {
                 setSelectedArrangements(prev => [...prev, trimmed]);
             }
-            setCustomArrangement('');
+            setInputValue('');
         }
     };
 
-    const handleCustomInputKeyDown = (e) => {
+    const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             handleAddCustomArrangement();
         }
     };
+
+    const filteredOptions = allArrangementOptions.filter(option =>
+        option.toLowerCase().includes(inputValue.toLowerCase())
+    );
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -221,6 +225,21 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     };
 
 
+
+    const dropdownRef = React.useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsArrangementOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
 
     return (
         <div className="max-w-5xl mx-auto">
@@ -425,52 +444,73 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                 ))}
                             </div>
 
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsArrangementOpen(!isArrangementOpen)}
-                                    className="w-full px-5 py-4 bg-gray-50 hover:bg-white rounded-2xl text-left font-medium text-gray-600 hover:text-gray-900 shadow-inner hover:shadow-lg hover:shadow-gray-200/50 transition-all flex justify-between items-center group"
-                                >
-                                    <span>Add Amenities...</span>
-                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm text-gray-400 group-hover:text-emerald-500 transition-colors">
-                                        <FaPlusCircle />
-                                    </div>
-                                </button>
+                            <div className="relative" ref={dropdownRef}>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        value={inputValue}
+                                        onChange={(e) => {
+                                            setInputValue(e.target.value);
+                                            setIsArrangementOpen(true);
+                                        }}
+                                        onFocus={() => setIsArrangementOpen(true)}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder="Search or add amenities..."
+                                        className="w-full px-5 py-4 bg-gray-50 hover:bg-white rounded-2xl text-left font-medium text-gray-900 shadow-inner hover:shadow-lg hover:shadow-gray-200/50 transition-all outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsArrangementOpen(!isArrangementOpen)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-gray-400 hover:text-emerald-500 transition-colors cursor-pointer"
+                                    >
+                                        <FaPlusCircle className={`transform transition-transform duration-300 ${isArrangementOpen ? 'rotate-45' : ''}`} />
+                                    </button>
+                                </div>
 
                                 {isArrangementOpen && (
-                                    <div className="absolute right-0 w-full min-w-[300px] mt-3 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-3 z-[60] animate-in fade-in slide-in-from-top-2">
+                                    <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-3 z-[60] animate-in fade-in slide-in-from-top-2">
                                         <div className="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
-                                            {allArrangementOptions.map((option) => (
-                                                <label key={option} className="flex items-center gap-3 p-3 hover:bg-emerald-50 rounded-xl cursor-pointer transition-colors group">
-                                                    <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${selectedArrangements.includes(option) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 group-hover:border-emerald-400'
-                                                        }`}>
-                                                        {selectedArrangements.includes(option) && <FaCheck size={10} className="text-white" />}
-                                                    </div>
-                                                    <span className={`text-sm font-medium ${selectedArrangements.includes(option) ? 'text-emerald-900' : 'text-gray-600'}`}>
-                                                        {option}
-                                                    </span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                        <div className="border-t border-gray-100 mt-3 pt-3">
-                                            <div className="flex gap-2">
-                                                <input
-                                                    type="text"
-                                                    value={customArrangement}
-                                                    onChange={(e) => setCustomArrangement(e.target.value)}
-                                                    onKeyDown={handleCustomInputKeyDown}
-                                                    placeholder="Custom..."
-                                                    className="flex-1 px-4 py-2 bg-gray-50 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-black/5"
-                                                />
+                                            {/* Matches */}
+                                            {filteredOptions.length > 0 ? (
+                                                filteredOptions.map((option) => (
+                                                    <label key={option} className="flex items-center gap-3 p-3 hover:bg-emerald-50 rounded-xl cursor-pointer transition-colors group">
+                                                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${selectedArrangements.includes(option) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 group-hover:border-emerald-400'
+                                                            }`}>
+                                                            {selectedArrangements.includes(option) && <FaCheck size={10} className="text-white" />}
+                                                        </div>
+                                                        <span className={`text-sm font-medium ${selectedArrangements.includes(option) ? 'text-emerald-900' : 'text-gray-600'}`}>
+                                                            {option}
+                                                        </span>
+                                                        <input
+                                                            type="checkbox"
+                                                            className="hidden"
+                                                            checked={selectedArrangements.includes(option)}
+                                                            onChange={() => toggleArrangement(option)}
+                                                        />
+                                                    </label>
+                                                ))
+                                            ) : (
+                                                <div className="p-4 text-center text-gray-500 text-sm">
+                                                    No standard matches found.
+                                                </div>
+                                            )}
+
+                                            {/* Create New Option */}
+                                            {inputValue && !allArrangementOptions.some(opt => opt.toLowerCase() === inputValue.toLowerCase()) && (
                                                 <button
                                                     type="button"
-                                                    onClick={handleAddCustomArrangement}
-                                                    className="w-10 flex items-center justify-center bg-black text-white rounded-xl hover:bg-gray-800 transition-colors shrink-0"
-                                                    title="Add"
+                                                    onClick={() => handleAddCustomArrangement()}
+                                                    className="w-full flex items-center gap-3 p-3 bg-emerald-50/50 hover:bg-emerald-100/50 rounded-xl cursor-pointer transition-colors text-emerald-700 mt-2"
                                                 >
-                                                    <FaPlus size={12} />
+                                                    <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center">
+                                                        <FaPlus size={10} className="text-emerald-600" />
+                                                    </div>
+                                                    <div className="text-left">
+                                                        <span className="text-xs font-bold uppercase tracking-wider opacity-60 block">Create new</span>
+                                                        <span className="font-bold">{inputValue}</span>
+                                                    </div>
                                                 </button>
-                                            </div>
+                                            )}
                                         </div>
                                     </div>
                                 )}
