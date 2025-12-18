@@ -87,8 +87,8 @@ export default function AdminEventView() {
   if (loading) return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <div className="text-center py-12 text-gray-500">
-              <Spinner size="lg" state="your approved events" />
-            </div>
+        <Spinner size="lg" state="your approved events" />
+      </div>
     </div>
   );
 
@@ -103,7 +103,15 @@ export default function AdminEventView() {
 
       {/* Sidebar with Mobile Logic */}
       <Sidebar
-        activeView={"pending-events"}
+        activeView={(() => {
+          if (!event) return "";
+          const s = (event.status || "").toLowerCase();
+          console.log("AdminEventView: status=", s, "reason=", event.disapproval_reason);
+          if (s === "approved") return "approved";
+          if (s === "disapproved" || s === "rejected") return "rejected";
+          if (s === "pending") return event.disapproval_reason ? "changes-requested" : "pending-events";
+          return "";
+        })()}
         setActiveView={() => { }}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -121,7 +129,7 @@ export default function AdminEventView() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
         {/* Desktop Header (Usually hidden on mobile if DashboardHeader contains nav, 
             but kept here assuming it handles user profile) */}
-        <DashboardHeader user={user} searchTerm={""} onSearchChange={()=>{}} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
+        <DashboardHeader user={user} searchTerm={""} onSearchChange={() => { }} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
 
         <div className="flex-1 overflow-y-auto bg-gray-50/50 p-4 lg:p-10">
           <div className="max-w-7xl mx-auto space-y-6">

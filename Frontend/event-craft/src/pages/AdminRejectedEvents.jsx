@@ -99,7 +99,7 @@ export default function AdminRejectedEvents() {
                     <EventCard
                       key={ev.event_id}
                       event={ev}
-                      onPrimaryAction={(id) => nav(`/ admin / events / ${id}?mode = view`)}
+                      onPrimaryAction={(id) => nav(`/admin/events/${id}?mode=view`)}
                       primaryActionLabel="View Details"
                       statusBadge={{ label: "REJECTED", color: "bg-red-50 text-red-700" }}
                       borderColor="bg-red-500"

@@ -99,7 +99,7 @@ export default function AdminApprovedEvents() {
                     <EventCard
                       key={ev.event_id}
                       event={ev}
-                      onPrimaryAction={(id) => nav(`/ admin / events / ${id}?mode = view`)}
+                      onPrimaryAction={(id) => nav(`/admin/events/${id}?mode=view`)}
                       primaryActionLabel="View Details"
                       statusBadge={{ label: "APPROVED", color: "bg-emerald-50 text-emerald-700" }}
                       borderColor="bg-emerald-500"

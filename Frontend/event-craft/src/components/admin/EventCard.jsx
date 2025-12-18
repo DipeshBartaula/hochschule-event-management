@@ -33,12 +33,7 @@ export default function EventCard({
             <div className={`absolute left-0 top-0 h-full w-1 ${borderColor}`} />
             <div className="ml-1 p-4 flex items-center gap-4">
                 <img
-                    src={
-                        event.eventThumbnail ||
-                        (event.event_banner
-                            ? (event.event_banner.startsWith('http') ? event.event_banner : `${IMAGE_BASE_URL}${event.event_banner}`)
-                            : "/placeholder-event.jpg")
-                    }
+                    src={resolveImageUrl(event.eventThumbnail) || resolveImageUrl(event.event_banner) || "/placeholder-event.jpg"}
                     alt={event.title}
                     className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
                 />
