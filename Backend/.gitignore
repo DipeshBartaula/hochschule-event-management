@@ -56,3 +56,30 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /generated/prisma
+
+# Event banners (uploaded by users)
+event-banner/*
+# But keep seed event banners for development
+!event-banner/tech-summit-2024.jpg
+!event-banner/startup-pitch-night.jpg
+!event-banner/art-exhibition.jpg
+!event-banner/sports-day.jpg
+!event-banner/music-festival.jpg
+!event-banner/coding-bootcamp.jpg
+!event-banner/web-dev-workshop.jpg
+!event-banner/street-food-festival.jpg
+!event-banner/vegan-cooking.jpg
+!event-banner/wine-tasting.jpg
+!event-banner/study-abroad-fair.jpg
+!event-banner/scientific-writing.jpg
+!event-banner/soap-workshop.jpg
+!event-banner/photography-walk.jpg
+!event-banner/board-game-night.jpg
+!event-banner/charity-run.jpg
+!event-banner/neighborhood-cleanup.jpg
+!event-banner/hiking-trip.jpg
+!event-banner/botanical-garden.jpg
+!event-banner/jazz-night.jpg
+!event-banner/yoga-park.jpg
+!event-banner/hackathon-2025.jpg
+!event-banner/.gitkeep

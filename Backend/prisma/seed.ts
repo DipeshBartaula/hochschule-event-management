@@ -9,12 +9,36 @@ const DEFAULT_PASSWORD = 'Password123!';
 async function main() {
   console.log('Starting seeding...');
 
-// Ensure banner images exist in the configured banner storage directory.
+  // Ensure banner images exist in the configured banner storage directory.
   // In Docker we mount EVENT_BANNER_DIR (a volume) so we must copy seed images into it.
   const bannerDir = process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
   const seedBannerDir = join(process.cwd(), 'event-banner'); // repo folder (committed seed images)
   if (!existsSync(bannerDir)) mkdirSync(bannerDir, { recursive: true });
-  const seedBanners = ['tech-summit-2024.jpg'];
+  const seedBanners = [
+    'tech-summit-2024.jpg',
+    'startup-pitch-night.jpg',
+    'art-exhibition.jpg',
+    'sports-day.jpg',
+    'music-festival.jpg',
+    'coding-bootcamp.jpg',
+    'web-dev-workshop.jpg',
+    // Extra events banners
+    'street-food-festival.jpg',
+    'vegan-cooking.jpg',
+    'wine-tasting.jpg',
+    'study-abroad-fair.jpg',
+    'scientific-writing.jpg',
+    'soap-workshop.jpg',
+    'photography-walk.jpg',
+    'board-game-night.jpg',
+    'charity-run.jpg',
+    'neighborhood-cleanup.jpg',
+    'hiking-trip.jpg',
+    'botanical-garden.jpg',
+    'jazz-night.jpg',
+    'yoga-park.jpg',
+    'hackathon-2025.jpg'
+  ];
   for (const f of seedBanners) {
     const src = join(seedBannerDir, f);
     const dest = join(bannerDir, f);
@@ -164,7 +188,7 @@ async function main() {
       event_date: new Date('2025-02-15T00:00:00Z'),
       event_start_time: new Date('1970-01-01T18:30:00Z'),
       event_end_time: new Date('1970-01-01T21:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/startup-pitch-night.jpg',
       pets_allowed: false,
       max_participants: 100,
       price: 25.00,
@@ -204,7 +228,7 @@ async function main() {
       event_date: new Date('2026-03-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T11:00:00Z'),
       event_end_time: new Date('1970-01-01T16:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/art-exhibition.jpg',
       pets_allowed: false,
       max_participants: 50,
       price: 15.00,
@@ -244,7 +268,7 @@ async function main() {
       event_date: new Date('2026-05-25T00:00:00Z'),
       event_start_time: new Date('1970-01-01T09:30:00Z'),
       event_end_time: new Date('1970-01-01T17:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/sports-day.jpg',
       pets_allowed: true,
       max_participants: 300,
       price: 0.00,
@@ -331,7 +355,7 @@ async function main() {
       event_date: new Date('2025-07-20T00:00:00Z'),
       event_start_time: new Date('1970-01-01T16:00:00Z'),
       event_end_time: new Date('1970-01-01T22:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/music-festival.jpg',
       pets_allowed: false,
       max_participants: 500,
       price: 75.00,
@@ -372,7 +396,7 @@ async function main() {
       event_date: new Date('2025-04-15T00:00:00Z'),
       event_start_time: new Date('1970-01-01T09:00:00Z'),
       event_end_time: new Date('1970-01-01T18:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/coding-bootcamp.jpg',
       pets_allowed: false,
       special_arrangements: 'Laptops required',
       max_participants: 30,
@@ -420,7 +444,7 @@ async function main() {
       event_date: new Date('2025-03-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T10:00:00Z'),
       event_end_time: new Date('1970-01-01T15:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/web-dev-workshop.jpg',
       pets_allowed: false,
       max_participants: 25,
       price: 40.00,
@@ -460,7 +484,7 @@ async function main() {
       event_date: new Date('2025-06-10T00:00:00Z'),
       event_start_time: new Date('1970-01-01T19:00:00Z'),
       event_end_time: new Date('1970-01-01T21:00:00Z'),
-      event_banner: 'event-banner/tech-summit-2024.jpg',
+      event_banner: 'event-banner/startup-pitch-night.jpg',
       pets_allowed: false,
       max_participants: 50,
       price: 10.00,
@@ -785,7 +809,7 @@ async function main() {
       location: 'Fulda Market Square',
       type: 'Festival',
       price: 0,
-      banner: 'hero-bg.png' // Utilizing the available asset for now
+      banner: 'street-food-festival.jpg'
     },
     {
       title: 'Vegan Cooking Masterclass',
@@ -794,7 +818,7 @@ async function main() {
       location: 'Fulda Culinary School',
       type: 'Workshop',
       price: 45,
-      banner: 'hero-bg.png'
+      banner: 'vegan-cooking.jpg'
     },
     {
       title: 'Wine Tasting Evening',
@@ -803,7 +827,7 @@ async function main() {
       location: 'Vintage Cellars',
       type: 'Social',
       price: 30,
-      banner: 'hero-bg.png'
+      banner: 'wine-tasting.jpg'
     },
     // Education
     {
@@ -813,7 +837,7 @@ async function main() {
       location: 'University Hall',
       type: 'Fair',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'study-abroad-fair.jpg'
     },
     {
       title: 'Scientific Writing Seminar',
@@ -822,7 +846,7 @@ async function main() {
       location: 'Library Conference Room',
       type: 'Seminar',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'scientific-writing.jpg'
     },
     // Hobbies
     {
@@ -832,7 +856,7 @@ async function main() {
       location: 'Community Center',
       type: 'Workshop',
       price: 15,
-      banner: 'hero-bg.png'
+      banner: 'soap-workshop.jpg'
     },
     {
       title: 'Photography Walk',
@@ -841,7 +865,7 @@ async function main() {
       location: 'Castle Gardens',
       type: 'Meetup',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'photography-walk.jpg'
     },
     {
       title: 'Board Game Night',
@@ -850,7 +874,7 @@ async function main() {
       location: 'Student Cafe',
       type: 'Social',
       price: 5,
-      banner: 'hero-bg.png'
+      banner: 'board-game-night.jpg'
     },
     // Community
     {
@@ -860,7 +884,7 @@ async function main() {
       location: 'City Park',
       type: 'Charity',
       price: 10,
-      banner: 'hero-bg.png'
+      banner: 'charity-run.jpg'
     },
     {
       title: 'Neighborhood Cleanup',
@@ -869,7 +893,7 @@ async function main() {
       location: 'North District',
       type: 'Volunteering',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'neighborhood-cleanup.jpg'
     },
     // Nature
     {
@@ -879,7 +903,7 @@ async function main() {
       location: 'Wasserkuppe',
       type: 'Trip',
       price: 20,
-      banner: 'hero-bg.png'
+      banner: 'hiking-trip.jpg'
     },
     {
       title: 'Botanical Garden Tour',
@@ -888,7 +912,7 @@ async function main() {
       location: 'Fulda Botanical Gardens',
       type: 'Tour',
       price: 5,
-      banner: 'hero-bg.png'
+      banner: 'botanical-garden.jpg'
     },
     // Music
     {
@@ -898,7 +922,7 @@ async function main() {
       location: 'Blue Note Club',
       type: 'Concert',
       price: 15,
-      banner: 'hero-bg.png'
+      banner: 'jazz-night.jpg'
     },
     // Sports
     {
@@ -908,7 +932,7 @@ async function main() {
       location: 'City Park Green',
       type: 'Class',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'yoga-park.jpg'
     },
     // Technology
     {
@@ -918,7 +942,7 @@ async function main() {
       location: 'Innovation Hub',
       type: 'Competition',
       price: 0,
-      banner: 'hero-bg.png'
+      banner: 'hackathon-2025.jpg'
     }
   ];
 
@@ -939,7 +963,7 @@ async function main() {
         event_date: new Date(new Date().setMonth(new Date().getMonth() + Math.floor(Math.random() * 6))),
         event_start_time: new Date('1970-01-01T10:00:00Z'),
         event_end_time: new Date('1970-01-01T12:00:00Z'),
-        event_banner: evt.banner,
+        event_banner: `event-banner/${evt.banner}`,
         pets_allowed: Math.random() > 0.5,
         max_participants: 50,
         price: evt.price,
