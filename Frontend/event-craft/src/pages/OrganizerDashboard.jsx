@@ -38,7 +38,7 @@ const OrganizerDashboard = () => {
 
     const [activeChatData, setActiveChatData] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [editingEvent, setEditingEvent] = useState(null);
+    const [editingEvent, setEditingEvent] = useState(location.state?.editingEvent || null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
 
@@ -240,10 +240,10 @@ const OrganizerDashboard = () => {
                 return <AnalyticsView />;
 
             case 'inbox':
-                return <ChatContainer user={user} />;
+                return <ChatContainer user={user} targetEventId={location.state?.targetEventId} />;
 
             case 'chat':
-                return <ChatContainer user={user} />;
+                return <ChatContainer user={user} targetEventId={location.state?.targetEventId} />;
 
             default:
                 return (

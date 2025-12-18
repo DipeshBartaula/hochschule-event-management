@@ -15,6 +15,8 @@ import {
   FaMapMarkerAlt,
   FaSignInAlt,
   FaUserPlus,
+  FaEdit,
+  FaTrash,
 } from "react-icons/fa";
 import EventMap from "../components/EventMap";
 import { useAuth } from "../context/AuthProvider";
@@ -28,7 +30,7 @@ import Swal from "sweetalert2";
 const EventDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { events, joinedEvents } = useEvents();
+  const { events, joinedEvents, deleteEvent } = useEvents();
   const event = events.find((e) => e.eventId === parseInt(id));
   const { user } = useAuth();
 
@@ -93,17 +95,8 @@ const EventDetails = () => {
       return;
     }
 
-    // block chatting with yourself
-    if (user.role === "EventOwner") {
-      Swal.fire({
-        icon: "info",
-        title: "You cannot chat with yourself",
-        text: "Please open the chat from Chats/Messages.",
-        confirmButtonColor: "#008000", // green
-        confirmButtonText: "OK",
-        background: "#ffffff",
-        color: "#000000",
-      });
+    if (isOwner) {
+      navigate('/organizer-dashboard', { state: { activeView: 'inbox', targetEventId: event.eventId } });
       return;
     }
 
@@ -167,6 +160,49 @@ const EventDetails = () => {
     }
   };
 
+  const handleEditEvent = () => {
+    navigate('/organizer-dashboard', {
+      state: {
+        activeView: 'create-event',
+        editingEvent: event
+      }
+    });
+  };
+
+  const handleDeleteEvent = () => {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#000000',
+      confirmButtonText: 'Yes, delete it!'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteEvent(event.eventId);
+          Swal.fire({
+            title: 'Deleted!',
+            text: 'Your event has been deleted.',
+            icon: 'success',
+            confirmButtonColor: '#000000'
+          }).then(() => {
+            navigate('/organizer-dashboard');
+          });
+        } catch (error) {
+          console.error("Delete failed", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to delete event. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#000000'
+          });
+        }
+      }
+    });
+  };
+
   if (!event) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
@@ -222,15 +258,36 @@ const EventDetails = () => {
 
                 {/* Details Section */}
                 <div className="md:w-1/2 p-8 md:p-12 relative">
-                  {/* Chat Button */}
-                  {user && !isOwner && (
-                    <div className="absolute top-8 right-8 z-30">
+                  {/* Action Buttons */}
+                  {user && (
+                    <div className="absolute top-8 right-8 z-30 flex gap-2">
+                      {/* Edit/Delete for Owner */}
+                      {isOwner && (
+                        <>
+                          <button
+                            onClick={handleEditEvent}
+                            className="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 transition-all active:scale-95"
+                            title="Edit Event"
+                          >
+                            <FaEdit size={20} />
+                          </button>
+                          <button
+                            onClick={handleDeleteEvent}
+                            className="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95"
+                            title="Delete Event"
+                          >
+                            <FaTrash size={20} />
+                          </button>
+                        </>
+                      )}
+
+                      {/* Chat Button */}
                       <button
                         onClick={handleChatWithOwner}
                         disabled={chatLoading}
                         className={`w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-emerald-600 hover:bg-emerald-50 transition-all active:scale-95 ${chatLoading ? "opacity-50 cursor-not-allowed" : ""
                           }`}
-                        title="Chat with organizer"
+                        title={isOwner ? "Go to Inbox" : "Chat with organizer"}
                       >
                         {chatLoading ? (
                           <div className="animate-spin h-5 w-5 border-2 border-emerald-600 border-t-transparent rounded-full" />
