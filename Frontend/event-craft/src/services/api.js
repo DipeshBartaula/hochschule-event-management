@@ -155,8 +155,17 @@ const apiService = {
 
     // fetch event by ID
     async getEventById(id) {
-        const events = await this.getEvents();
-        return events.find(e => e.eventId === parseInt(id));
+        try {
+            const response = await api.get(`/events/${id}`);
+            const rawEvent = response.data;
+
+            // Normalize the single event
+            const normalized = this.normalizeEvents([rawEvent]);
+            return normalized[0];
+        } catch (error) {
+            console.error('Error fetching event by ID:', error);
+            return null;
+        }
     },
 
     // verify ticket API call

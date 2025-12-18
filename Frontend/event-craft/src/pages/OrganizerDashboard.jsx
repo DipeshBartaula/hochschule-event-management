@@ -38,6 +38,7 @@ const OrganizerDashboard = () => {
 
     const [activeChatData, setActiveChatData] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
     const [editingEvent, setEditingEvent] = useState(location.state?.editingEvent || null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -58,12 +59,22 @@ const OrganizerDashboard = () => {
             minute: '2-digit',
         });
     };
+
+    // Debounce search term
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchTerm(searchTerm);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
     useEffect(() => {
         const loadEvents = async () => {
             setLoading(true);
             try {
                 const response = await apiService.ownerEvents({
-                    search: searchTerm,
+                    search: debouncedSearchTerm,
                     status: statusFilter || undefined,
                     page: currentPage,
                     pageSize: pageSize
@@ -84,12 +95,12 @@ const OrganizerDashboard = () => {
         };
 
         loadEvents();
-    }, [statusFilter, searchTerm, currentPage]);
+    }, [statusFilter, debouncedSearchTerm, currentPage]);
 
     // Reset page when filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [statusFilter, searchTerm]);
+    }, [statusFilter, debouncedSearchTerm]);
 
     const eventData = (e) => ({
         eventId: e.event_id,
@@ -206,7 +217,7 @@ const OrganizerDashboard = () => {
                 }
                 return (
                     <OrganizerEvents
-                        events={filteredEvents}
+                        events={events}
                         statusFilter={statusFilter}
                         setStatusFilter={setStatusFilter}
                         onCreateClick={() => {

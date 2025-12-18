@@ -41,11 +41,33 @@ const HeaderNotificationsContent = ({
 }) => {
     // If not controlled, we can use local state for the dropdown toggle
     const [localOpen, setLocalOpen] = useState(false);
+    const menuRef = React.useRef(null);
     const show = isOpen !== undefined ? isOpen : localOpen;
     const toggle = onToggle || (() => setLocalOpen(!localOpen));
 
+    // Click outside handler
+    React.useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                if (onToggle) {
+                    onToggle();
+                } else {
+                    setLocalOpen(false);
+                }
+            }
+        };
+
+        if (show) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [show, onToggle]);
+
     return (
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
             <button
                 onClick={toggle}
                 className="relative inline-flex cursor-pointer text-gray-500 hover:text-black transition-colors p-1"
@@ -58,7 +80,7 @@ const HeaderNotificationsContent = ({
             </button>
 
             {show && (
-                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100 origin-top-right">
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-[70] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
                     <div className="px-4 py-3 border-b border-gray-50 flex justify-between items-center">
                         <h3 className="font-bold text-sm text-gray-900">Notifications</h3>
                         {count > 0 && <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-600">{count} New</span>}

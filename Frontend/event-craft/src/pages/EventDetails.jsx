@@ -32,8 +32,11 @@ const EventDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { events, joinedEvents, deleteEvent } = useEvents();
-  const event = events.find((e) => e.eventId === parseInt(id));
   const { user } = useAuth();
+
+  // Local state for event data
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   // Check if user has already joined
   const isJoined = joinedEvents?.some((j) => j.eventId === parseInt(id));
@@ -47,6 +50,40 @@ const EventDetails = () => {
   const [chatLoading, setChatLoading] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+
+  // Fetch event data on mount or when ID changes
+  React.useEffect(() => {
+    const loadEvent = async () => {
+      setLoading(true);
+      try {
+        // First try to get from context
+        const contextEvent = events.find((e) => e.eventId === parseInt(id));
+
+        if (contextEvent) {
+          setEvent(contextEvent);
+          setLoading(false);
+          return;
+        }
+
+        // If not in context, fetch from API
+        const eventData = await apiService.getEventById(parseInt(id));
+
+        if (eventData) {
+          setEvent(eventData);
+        } else {
+          setEvent(null);
+        }
+      } catch (error) {
+        console.error('Failed to load event:', error);
+        setEvent(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadEvent();
+  }, [id, events]);
+
 
   const sidebarItems = getSidebarItems(user);
 
@@ -203,6 +240,17 @@ const EventDetails = () => {
       }
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-emerald-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">Loading event details...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
@@ -445,7 +493,7 @@ const EventDetails = () => {
             {/* Description & Map Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Description Card */}
-              <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] h-full">
+              <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] min-h-[300px] h-full">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
                     <FaInfoCircle size={24} />
@@ -458,7 +506,7 @@ const EventDetails = () => {
               </div>
 
               {/* Map Card */}
-              <div className="bg-white rounded-[2rem] p-2 shadow-[0_10px_30px_rgba(0,0,0,0.05)] h-[400px] lg:h-auto overflow-hidden">
+              <div className="bg-white rounded-[2rem] p-2 shadow-[0_10px_30px_rgba(0,0,0,0.05)] min-h-[500px] h-[500px] lg:h-auto overflow-hidden">
                 <div className="w-full h-full rounded-[1.5rem] overflow-hidden relative">
                   <EventMap
                     lat={event.coordinates ? event.coordinates[0] : 50.552}

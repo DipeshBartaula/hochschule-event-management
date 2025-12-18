@@ -5,10 +5,10 @@ FROM node:22-alpine3.21 AS frontend-build
 WORKDIR /app/frontend
 
 # npm install only runs if dependencies change
-COPY Frontend/portfolio/package*.json ./
+COPY Frontend/event-craft/package*.json ./
 RUN npm install
 
-COPY Frontend/portfolio .
+COPY Frontend/event-craft .
 RUN npm run build
 
 
