@@ -4,6 +4,7 @@ import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useEvents } from '../context/EventContext';
 import Spinner from './dashboard/Spinner';
 import { searchAndFilterEvents } from '../lib/api';
+import apiService from '../services/api';
 
 const filters = ['All', 'Today', 'This Weekend', 'This Month', 'This Year'];
 
