@@ -7,6 +7,7 @@ import HeaderUserMenu from "./dashboard/HeaderUserMenu";
 import HeaderNotifications from "./dashboard/HeaderNotifications";
 
 export default function Navbar({
+  searchQuery,
   setSearchQuery,
   onSearchSubmit,
   showBrand = true,
@@ -52,6 +53,7 @@ export default function Navbar({
                 type="text"
                 placeholder="Search events..."
                 className="w-full rounded-2xl border border-gray-200 bg-gray-50/50 py-2.5 pl-11 pr-4 text-sm font-medium outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
+                value={searchQuery || ''}
                 onChange={handleSearchChange}
                 onKeyDown={handleKeyDown}
               />

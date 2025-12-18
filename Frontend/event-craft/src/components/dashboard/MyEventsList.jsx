@@ -6,17 +6,18 @@ import Spinner from "./Spinner";
 import Swal from "sweetalert2";
 import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
 
-const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
+const MyEventsList = ({ userId, onOpenEventChat }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
+  const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
 
   const filteredBySearch = (list) => {
-    if (!searchTerm) return list || [];
+    if (!localSearchTerm) return list || [];
     return (list || []).filter(e =>
-      e.eventName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (e.location && e.location.toLowerCase().includes(searchTerm.toLowerCase()))
+      e.eventName.toLowerCase().includes(localSearchTerm.toLowerCase()) ||
+      (e.location && e.location.toLowerCase().includes(localSearchTerm.toLowerCase()))
     );
   };
 
@@ -37,7 +38,7 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
       list = list.filter(e => (e.status || "").toLowerCase() === filter.toLowerCase());
     }
     return filteredBySearch(list);
-  }, [joinedWithDetails, filter, searchTerm]);
+  }, [joinedWithDetails, filter, localSearchTerm]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -78,23 +79,41 @@ const MyEventsList = ({ userId, onOpenEventChat, searchTerm = '' }) => {
         <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
           <h2 className="text-3xl font-bold text-gray-900">My Events</h2>
 
-          <div className="relative group">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-              <FaFilter />
+          <div className="flex items-center gap-4">
+            {/* Search Input */}
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                placeholder="Search events..."
+                value={localSearchTerm}
+                onChange={(e) => setLocalSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all w-full sm:w-64"
+              />
             </div>
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-2.5 pl-10 pr-10 rounded-xl leading-tight focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer font-medium hover:bg-white hover:shadow-sm"
-            >
-              <option value="All">All Status</option>
-              <option value="Registered">Registered</option>
-              <option value="Attended">Attended</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-              </svg>
+
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <FaFilter />
+              </div>
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-2.5 pl-10 pr-10 rounded-xl leading-tight focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer font-medium hover:bg-white hover:shadow-sm"
+              >
+                <option value="All">All Status</option>
+                <option value="Registered">Registered</option>
+                <option value="Attended">Attended</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
+              </div>
             </div>
           </div>
         </div>

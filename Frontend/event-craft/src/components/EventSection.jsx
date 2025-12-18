@@ -9,6 +9,7 @@ const filters = ['All', 'Today', 'This Weekend', 'This Month', 'This Year'];
 
 const EventSection = ({
     searchQuery = '',
+    setSearchQuery,
     activeFilter = 'All',
     setActiveFilter,
     selectedDate,
@@ -144,6 +145,7 @@ const EventSection = ({
     };
 
     const clearFilters = () => {
+        if (setSearchQuery) setSearchQuery('');
         if (setSelectedDate) setSelectedDate('');
         if (setSelectedCategory) setSelectedCategory('');
         if (setSelectedLocation) setSelectedLocation('');

@@ -218,6 +218,8 @@ const OrganizerDashboard = () => {
                         currentPage={currentPage}
                         totalPages={totalPages}
                         onPageChange={setCurrentPage}
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
                     />
                 );
 
@@ -266,8 +268,6 @@ const OrganizerDashboard = () => {
             <main className="flex-1 flex flex-col h-full overflow-hidden">
                 <DashboardHeader
                     user={user}
-                    searchTerm={searchTerm}
-                    onSearchChange={setSearchTerm}
                     onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
                 />
                 <div className="flex-1 overflow-y-auto p-8">

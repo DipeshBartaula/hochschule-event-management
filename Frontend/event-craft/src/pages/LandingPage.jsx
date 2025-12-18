@@ -35,12 +35,12 @@ const LandingPage = () => {
 
     return (
         <div className="flex flex-col h-full overflow-y-auto font-sans text-gray-900 bg-gray-50">
-            <Navbar setSearchQuery={setSearchQuery} onSearchSubmit={scrollToEvents} showBrand={true} />
+            <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearchSubmit={scrollToEvents} showBrand={true} />
             <main className="flex-1">
                 <Banner onDiscoverEvents={scrollToEvents} />
 
                 {/* Simple Advanced Search CTA */}
-                <div className="max-w-4xl mx-auto mt-12">
+                <div ref={eventsRef} className="max-w-4xl mx-auto mt-12">
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-8 text-center border border-emerald-100">
                         <h3 className="text-2xl font-bold text-gray-900 mb-2">Looking for something specific?</h3>
                         <p className="text-gray-600 mb-6">Use our advanced search to find events by date, location, price, and more</p>
@@ -62,10 +62,10 @@ const LandingPage = () => {
                     advancedFilters={advancedFilters}
                     setAdvancedFilters={setAdvancedFilters}
                 />
-                <div
-                    ref={eventsRef}>
+                <div>
                     <EventSection
                         searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
                         activeFilter={activeFilter}
                         setActiveFilter={setActiveFilter}
                         selectedLocation={selectedLocation}

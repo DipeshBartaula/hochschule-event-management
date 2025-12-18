@@ -13,7 +13,9 @@ const OrganizerEvents = ({
     setStatusFilter,
     currentPage,
     totalPages,
-    onPageChange
+    onPageChange,
+    searchTerm,
+    onSearchChange
 }) => {
 
     return (
@@ -21,6 +23,22 @@ const OrganizerEvents = ({
             <div className="flex justify-between items-center mb-8">
                 <h2 className="text-3xl font-bold text-gray-900">My Events</h2>
                 <div className="flex items-center gap-4">
+                    {/* Search Input */}
+                    <div className="relative hidden md:block">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search events..."
+                            value={searchTerm}
+                            onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+                            className="bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent min-w-[200px]"
+                        />
+                    </div>
+
                     <select
                         value={statusFilter}
                         onChange={e => setStatusFilter(e.target.value || '')}
