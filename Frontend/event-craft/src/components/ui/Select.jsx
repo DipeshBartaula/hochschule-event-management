@@ -31,7 +31,7 @@ const Select = forwardRef(({
                         w-full bg-gray-50 rounded-2xl p-4 
                         ${Icon ? 'pl-12' : 'pl-4'} 
                         pr-10
-                        text-gray-900 font-medium placeholder-gray-400
+                        text-gray-700 font-medium placeholder-gray-400
                         border border-transparent
                         focus:bg-white focus:border-emerald-100 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none
                         hover:bg-gray-100 

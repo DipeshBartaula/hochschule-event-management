@@ -7,7 +7,8 @@ import { useAuth } from '../context/AuthProvider';
 import { getSidebarItems } from '../config/sidebarConfig';
 import {
     FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaChevronDown,
-    FaDollarSign, FaFilter, FaLayerGroup, FaTags, FaCheck
+    FaDollarSign, FaFilter, FaLayerGroup, FaTags, FaCheck,
+    FaEuroSign
 } from 'react-icons/fa';
 import { searchAndFilterEvents } from '../lib/api';
 import EventCard from '../components/EventCard';
@@ -196,13 +197,13 @@ const AdvancedSearch = () => {
                             <div className="w-full lg:w-1/3 xl:w-1/4">
                                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sticky top-24">
                                     <div className="flex items-center justify-between mb-6">
-                                        <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                                            <FaFilter className="text-emerald-600" />
+                                        <h2 className="text-base font-semibold text-gray-600 flex items-center gap-2">
+                                            <FaFilter className="text-emerald-500" />
                                             Filters
                                         </h2>
                                         <button
                                             onClick={clearFilters}
-                                            className="text-sm text-gray-400 hover:text-red-500 transition-colors font-medium"
+                                            className="text-xs text-gray-400 hover:text-red-500 transition-colors font-medium"
                                         >
                                             Reset All
                                         </button>
@@ -245,7 +246,7 @@ const AdvancedSearch = () => {
 
                                         {/* Date range */}
                                         <div className="space-y-3">
-                                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Date</label>
+                                            <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest ml-1">Date</label>
                                             <div className="flex gap-2">
                                                 <div className="relative w-1/2">
                                                     <Input
@@ -266,7 +267,7 @@ const AdvancedSearch = () => {
 
                                         {/* Price & Type */}
                                         <div className="space-y-3">
-                                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Price & Type</label>
+                                            <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest ml-1">Price & Type</label>
                                             <div className="flex gap-2">
                                                 <div className="relative flex-1 group">
                                                     <Input
@@ -274,7 +275,7 @@ const AdvancedSearch = () => {
                                                         value={advancedFilters.priceRange.max}
                                                         onChange={(e) => setAdvancedFilters(prev => ({ ...prev, priceRange: { ...prev.priceRange, max: e.target.value } }))}
                                                         placeholder="Max Price"
-                                                        icon={FaDollarSign}
+                                                        icon={FaEuroSign}
                                                     />
                                                 </div>
                                                 <div className="relative flex-1">
