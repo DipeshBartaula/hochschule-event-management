@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
@@ -13,16 +13,22 @@ const AdminMessages = () => {
     const [activeView, setActiveView] = useState("messages");
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [initialTargetChatId, setInitialTargetChatId] = useState(null);
 
     const sidebarItems = getSidebarItems(user);
 
     // Get chat props from navigation state if available
-    const { targetChatId } = location.state || {};
+    useEffect(() => {
+        if (location.state?.targetChatId) {
+            setInitialTargetChatId(location.state.targetChatId);
+            // Clear the navigation state after capturing it
+            navigate("/admin/messages", { replace: true, state: {} });
+        }
+    }, [location.state?.targetChatId]);
 
     const handleBack = () => {
-        // If we have history, go back, otherwise stay here (or clear selection)
-        // For now, let's just clear the state which might be handled by ChatContainer or just do nothing
-        navigate("/admin/messages", { replace: true, state: {} });
+        // Clear the initial target when going back
+        setInitialTargetChatId(null);
     };
 
     return (
@@ -49,7 +55,7 @@ const AdminMessages = () => {
                         <div className="h-[calc(100vh-200px)]">
                             <ChatContainer
                                 user={user}
-                                targetChatId={targetChatId}
+                                targetChatId={initialTargetChatId}
                                 onBack={handleBack}
                             />
                         </div>

@@ -38,7 +38,7 @@ const ChatContainer = ({ user, targetChatId = null, targetEventId = null, onBack
     }, [user, selectedChat]);
 
     useEffect(() => {
-        if (conversations.length > 0) {
+        if (conversations.length > 0 && (targetChatId || targetEventId)) {
             let targetChat = null;
 
             if (targetChatId) {
@@ -52,13 +52,13 @@ const ChatContainer = ({ user, targetChatId = null, targetEventId = null, onBack
             }
 
             if (targetChat) {
-                // Select if no chat selected OR if selection doesn't match target
-                if (!selectedChat || selectedChat.chatGroupId !== targetChat.chat_group_id) {
+                // Only auto-select if no chat is currently selected
+                if (!selectedChat) {
                     handleSelectChat(targetChat);
                 }
             }
         }
-    }, [targetChatId, targetEventId, conversations, selectedChat]);
+    }, [targetChatId, targetEventId, conversations]);
 
     const loadInbox = async () => {
         try {
