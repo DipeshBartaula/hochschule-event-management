@@ -239,8 +239,9 @@ const apiService = {
         if (form.locationDetails) data.append('locationDetails', form.locationDetails);
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
-        data.append('latitude', form.latitude || '');
-        data.append('longitude', form.longitude || '');
+        // Only send coordinates if they have actual values (not empty strings)
+        if (form.latitude && form.latitude !== '') data.append('latitude', form.latitude);
+        if (form.longitude && form.longitude !== '') data.append('longitude', form.longitude);
         data.append('eventType', form.eventType || 'Sports');
 
         const response = await api.patch(`/events/owner/${eventId}`, data, {
