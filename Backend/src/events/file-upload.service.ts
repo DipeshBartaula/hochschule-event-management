@@ -5,7 +5,8 @@ import * as crypto from 'crypto';
 
 @Injectable()
 export class FileUploadService {
-  private readonly uploadDir = join(process.cwd(), 'event-banner');
+  private readonly uploadDir =
+    process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
   private readonly allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
   private readonly maxFileSize = 5 * 1024 * 1024; // 5MB
 
@@ -60,7 +61,11 @@ export class FileUploadService {
   }
 
   getFullPath(relativePath: string): string {
+    if (!relativePath) return this.uploadDir;
+    if (relativePath.startsWith('event-banner/')) {
+      return join(this.uploadDir, relativePath.replace('event-banner/', ''));
+    }
+    // Fallback for any other relative paths
     return join(process.cwd(), relativePath);
   }
 }
-

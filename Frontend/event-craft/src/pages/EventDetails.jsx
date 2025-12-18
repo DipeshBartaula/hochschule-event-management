@@ -26,6 +26,7 @@ import JoinEventForm from "../components/dashboard/JoinEventForm";
 import LoginPromptModal from "../components/dashboard/LoginPromptModal";
 import { useEvents } from "../context/EventContext";
 import Swal from "sweetalert2";
+import { resolveImageUrl } from "../utils/imageUtils";
 
 const EventDetails = () => {
   const { id } = useParams();
@@ -249,7 +250,7 @@ const EventDetails = () => {
                 <div className="md:w-1/2 h-[400px] md:h-auto relative group">
                   <div className="absolute inset-0 bg-gray-200 animate-pulse" />
                   <img
-                    src={event.eventThumbnail}
+                    src={resolveImageUrl(event.eventThumbnail)}
                     alt={event.eventName}
                     className="w-full h-full object-cover relative z-10 transition-transform duration-700 group-hover:scale-105"
                   />
@@ -261,8 +262,8 @@ const EventDetails = () => {
                   {/* Action Buttons */}
                   {user && (
                     <div className="absolute top-8 right-8 z-30 flex gap-2">
-                      {/* Edit/Delete for Owner */}
-                      {isOwner && (
+                      {/* Edit/Delete for Owner - Only show if event is not approved */}
+                      {isOwner && event.status?.toLowerCase() !== 'approved' && (
                         <>
                           <button
                             onClick={handleEditEvent}

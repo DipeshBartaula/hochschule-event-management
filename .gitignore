@@ -31,3 +31,4 @@ dist-ssr
 # Event banner uploads (keep folder structure, ignore uploaded files)
 Backend/event-banner/*
 !Backend/event-banner/.gitkeep
+!Backend/event-banner/tech-summit-2024.jpg

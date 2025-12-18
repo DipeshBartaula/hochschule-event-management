@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaComments, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaComments, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt, FaEdit } from "react-icons/fa";
 
 import {
   Calendar, Clock, MapPin, Users, DollarSign, User,
@@ -106,6 +106,50 @@ export default function AdminEventDetails() {
     }
   };
 
+  // Map frontend field names to backend field names
+  const fieldNameMap = {
+    'title': 'eventTitle',
+    'description': 'eventDescription',
+    'event_date': 'eventDate',
+    'event_start_time': 'eventStartTime',
+    'event_end_time': 'eventEndTime',
+    'location': 'eventLocation',
+    'event_banner': 'eventBanner',
+    'category_id': 'eventCategory',
+    'price': 'price',
+    'max_participants': 'maxParticipants',
+  };
+
+  // Helper function to check if a field was changed
+  const isFieldChanged = (fieldName) => {
+    if (!event || event.status?.toLowerCase() !== 'pending') return false;
+    // Backend sends owner_change_fields as an object with a fields array
+    const changedFields = event.owner_change_fields?.fields;
+    if (!changedFields || !Array.isArray(changedFields)) {
+      return false;
+    }
+    // Map the frontend field name to backend field name
+    const backendFieldName = fieldNameMap[fieldName] || fieldName;
+    return changedFields.includes(backendFieldName);
+  };
+
+  // Helper function to get highlight classes for changed fields
+  const getHighlightClasses = (fieldName) => {
+    return isFieldChanged(fieldName)
+      ? "bg-yellow-50 border-2 border-yellow-300 rounded-lg px-3 py-2"
+      : "";
+  };
+
+  // Get total count of changed fields
+  const changedFieldsCount = event?.owner_change_fields?.fields?.length || 0;
+
+  // Debug logging
+  useEffect(() => {
+    if (event?.owner_change_fields) {
+      console.log(`Event ${event.event_id} has changed fields:`, event.owner_change_fields);
+    }
+  }, [event]);
+
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
       case "approved": return "bg-emerald-100 text-emerald-700 border-emerald-200";
@@ -179,40 +223,52 @@ export default function AdminEventDetails() {
                   <ArrowLeft className="w-4 h-4 mr-1" /> Back to List
                 </button>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
-                    {event.title}
-                  </h1>
+                  <div className="flex items-center gap-2">
+                    <h1 className={`text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight ${getHighlightClasses('title')}`}>
+                      {event.title}
+                      {isFieldChanged('title') && (
+                        <FaEdit className="inline ml-2 text-yellow-600 text-lg" title="This field was changed" />
+                      )}
+                    </h1>
+                  </div>
                   <span className={`w-fit px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(event.status)}`}>
                     {event.status}
                   </span>
                 </div>
+                {/* Changed Fields Indicator - Only show for pending events */}
+                {event.status?.toLowerCase() === 'pending' && changedFieldsCount > 0 && (
+                  <div className="mt-3 text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-3 py-2 inline-flex items-center gap-2">
+                    <FaEdit />
+                    <span>{changedFieldsCount} field{changedFieldsCount !== 1 ? 's' : ''} updated by owner</span>
+                  </div>
+                )}
               </div>
 
               {/* Primary Actions - Only show if not in view-only mode */}
               {!isViewOnly && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowRequestForm(!showRequestForm)}
-                    className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 font-medium transition-all"
+                    className="cursor-pointer flex items-center justify-center w-10 h-10 bg-white border border-gray-300 text-gray-700 rounded-full shadow-sm hover:bg-yellow-50 hover:border-yellow-400 hover:text-yellow-700 transition-all"
+                    title="Request Changes"
                   >
-                    <AlertTriangle className="w-4 h-4 text-yellow-600" />
-                    {showRequestForm ? "Cancel Request" : "Request Changes"}
+                    <AlertTriangle className="w-4 h-4" />
                   </button>
 
                   <button
                     onClick={() => setShowRejectForm(!showRejectForm)}
-                    className="justify-center cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-700 rounded-lg shadow-sm hover:bg-red-50 font-medium transition-all"
+                    className="cursor-pointer flex items-center justify-center w-10 h-10 bg-white border border-red-200 text-red-700 rounded-full shadow-sm hover:bg-red-50 hover:border-red-400 transition-all"
+                    title="Reject Event"
                   >
                     <XCircle className="w-4 h-4" />
-                    {showRejectForm ? "Cancel Reject" : "Reject"}
                   </button>
 
                   <button
                     onClick={handleApprove}
-                    className="justify-center cursor-pointer flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all font-medium"
+                    className="cursor-pointer flex items-center justify-center w-10 h-10 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-full shadow-md hover:shadow-lg hover:scale-105 transition-all"
+                    title="Approve Event"
                   >
                     <CheckCircle className="w-4 h-4" />
-                    Approve Event
                   </button>
                 </div>
               )}
@@ -278,23 +334,35 @@ export default function AdminEventDetails() {
                     <MoreHorizontal className="w-5 h-5 text-emerald-500" />
                     About Event
                   </h3>
-                  <div className="prose prose-emerald prose-sm sm:prose-base text-gray-600 leading-relaxed max-w-none break-words">
+                  <div className={`prose prose-emerald prose-sm sm:prose-base text-gray-600 leading-relaxed max-w-none break-words ${getHighlightClasses('description')}`}>
                     {event.description}
+                    {isFieldChanged('description') && (
+                      <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />
+                    )}
                   </div>
                 </div>
 
                 {/* Map Section */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gray-50/50">
-                    <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-emerald-500" /> Location
-                    </h3>
-                    <div className="flex flex-col">
-                      <span className="text-sm text-gray-500 truncate max-w-full">{event.location}</span>
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <MapPin className="w-5 h-5 text-emerald-500" />
+                      <h3 className="font-semibold text-gray-900">Location</h3>
+                    </div>
+                    <div className={`${getHighlightClasses('location')}`}>
+                      <p className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                        {event.location}
+                        {isFieldChanged('location') && (
+                          <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
+                        )}
+                      </p>
                       {event.locationDetails && (
-                        <span className="text-xs font-semibold text-emerald-600 mt-1 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 self-end sm:self-auto w-fit">
-                          {event.locationDetails}
-                        </span>
+                        <div className="flex items-center gap-1.5 p-2 bg-emerald-50 rounded-lg border border-emerald-100/50">
+                          <div className="w-1 h-8 rounded-full bg-emerald-300/50 shrink-0"></div>
+                          <p className="text-sm font-medium text-emerald-800 leading-snug">
+                            {event.locationDetails}
+                          </p>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -316,50 +384,62 @@ export default function AdminEventDetails() {
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Logistics</h3>
 
                   <div className="space-y-5">
-                    <div className="flex items-start gap-4">
+                    <div className={`flex items-start gap-4 ${getHighlightClasses('event_date')}`}>
                       <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
                         <Calendar className="w-5 h-5" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm text-gray-500 font-medium">Date</div>
-                        <div className="text-gray-900 font-semibold truncate">
+                        <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {formatEventDate(event.event_date)}
+                          {isFieldChanged('event_date') && (
+                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4">
+                    <div className={`flex items-start gap-4 ${getHighlightClasses('event_start_time')}`}>
                       <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
                         <Clock className="w-5 h-5" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm text-gray-500 font-medium">Time</div>
-                        <div className="text-gray-900 font-semibold">
+                        <div className="text-gray-900 font-semibold flex items-center gap-2">
                           {formatEventTime(event.event_start_time)} - {formatEventTime(event.event_end_time)}
+                          {isFieldChanged('event_start_time') && (
+                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4">
+                    <div className={`flex items-start gap-4 ${getHighlightClasses('price')}`}>
                       <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
                         <DollarSign className="w-5 h-5" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm text-gray-500 font-medium">Price</div>
-                        <div className="text-gray-900 font-semibold truncate">
+                        <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {event.price ? `$${parseFloat(event.price).toFixed(2)}` : 'Free'}
+                          {isFieldChanged('price') && (
+                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4">
+                    <div className={`flex items-start gap-4 ${getHighlightClasses('max_participants')}`}>
                       <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
                         <Users className="w-5 h-5" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm text-gray-500 font-medium">Max Participants</div>
-                        <div className="text-gray-900 font-semibold truncate">
+                        <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {event.max_participants || 'Unlimited'}
+                          {isFieldChanged('max_participants') && (
+                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
+                          )}
                         </div>
                       </div>
                     </div>
@@ -374,13 +454,6 @@ export default function AdminEventDetails() {
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-500">Event Type</span>
                       <span className="font-medium text-gray-900">{event.event_type}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">Pets Allowed</span>
-                      <span className={`font-medium ${event.pets_allowed ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {event.pets_allowed ? 'Yes' : 'No'}
-                      </span>
                     </div>
 
                     {event.special_arrangements && (

@@ -1,5 +1,5 @@
 import React from "react";
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments } from "react-icons/fa";
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments, FaEdit } from "react-icons/fa";
 import { formatEventDate, formatEventTime } from "../../utils/dateUtils";
 import { getAvatarColorByRole } from "../../utils/userUtils";
 import { resolveImageUrl } from "../../utils/imageUtils";
@@ -28,6 +28,40 @@ export default function EventCard({
 }) {
     const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
 
+    // Map frontend field names to backend field names
+    const fieldNameMap = {
+        'title': 'eventTitle',
+        'description': 'eventDescription',
+        'event_date': 'eventDate',
+        'event_start_time': 'eventStartTime',
+        'event_end_time': 'eventEndTime',
+        'location': 'eventLocation',
+        'event_banner': 'eventBanner',
+        'category_id': 'eventCategory',
+    };
+
+    // Helper function to check if a field was changed
+    const isFieldChanged = (fieldName) => {
+        // Backend sends owner_change_fields as an object with a fields array
+        const changedFields = event.owner_change_fields?.fields;
+        if (!changedFields || !Array.isArray(changedFields)) {
+            return false;
+        }
+        // Map the frontend field name to backend field name
+        const backendFieldName = fieldNameMap[fieldName] || fieldName;
+        return changedFields.includes(backendFieldName);
+    };
+
+    // Helper function to get highlight classes for changed fields
+    const getHighlightClasses = (fieldName) => {
+        return isFieldChanged(fieldName)
+            ? "bg-yellow-50 border border-yellow-300 rounded px-2 py-1"
+            : "";
+    };
+
+    // Get total count of changed fields
+    const changedFieldsCount = event.owner_change_fields?.fields?.length || 0;
+
     return (
         <div className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
             <div className={`absolute left-0 top-0 h-full w-1 ${borderColor}`} />
@@ -39,7 +73,12 @@ export default function EventCard({
                 />
                 <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                        <div className="text-lg font-semibold text-slate-900">{event.title}</div>
+                        <div className={`text-lg font-semibold text-slate-900 ${getHighlightClasses('title')}`}>
+                            {event.title}
+                            {isFieldChanged('title') && (
+                                <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />
+                            )}
+                        </div>
                         {statusBadge && (
                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${statusBadge.color}`}>
                                 {statusBadge.label}
@@ -49,17 +88,26 @@ export default function EventCard({
 
                     {/* Date, Time, Location */}
                     <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mb-2">
-                        <div className="flex items-center gap-1">
+                        <div className={`flex items-center gap-1 ${getHighlightClasses('event_date')}`}>
                             <FaCalendarAlt className="text-slate-400" />
                             <span>{formatEventDate(event.event_date)}</span>
+                            {isFieldChanged('event_date') && (
+                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
+                            )}
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className={`flex items-center gap-1 ${getHighlightClasses('event_start_time')}`}>
                             <FaClock className="text-slate-400" />
                             <span>{formatEventTime(event.event_start_time)}</span>
+                            {isFieldChanged('event_start_time') && (
+                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
+                            )}
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className={`flex items-center gap-1 ${getHighlightClasses('location')}`}>
                             <FaMapMarkerAlt className="text-slate-400" />
                             <span>{event.location}</span>
+                            {isFieldChanged('location') && (
+                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
+                            )}
                         </div>
                     </div>
 
@@ -75,9 +123,20 @@ export default function EventCard({
                     )}
 
                     {/* Description */}
-                    <div className="text-sm text-slate-600 line-clamp-2 mb-2">
+                    <div className={`text-sm text-slate-600 line-clamp-2 mb-2 ${getHighlightClasses('description')}`}>
                         {event.description}
+                        {isFieldChanged('description') && (
+                            <FaEdit className="inline ml-2 text-yellow-600 text-xs" title="This field was changed" />
+                        )}
                     </div>
+
+                    {/* Changed Fields Indicator */}
+                    {changedFieldsCount > 0 && (
+                        <div className="text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-2 py-1 mb-2 inline-flex items-center gap-1">
+                            <FaEdit />
+                            <span>{changedFieldsCount} field{changedFieldsCount !== 1 ? 's' : ''} updated by owner</span>
+                        </div>
+                    )}
 
                     {/* Feedback/Reason (for changes requested or rejected) */}
                     {showFeedback && event.disapproval_reason && (
