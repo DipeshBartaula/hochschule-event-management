@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt, FaTag, FaEuroSign, FaRegClock, FaTicketAlt, FaEdit, FaTrash } from 'react-icons/fa';
 import { formatEventDate, formatEventTime } from '../utils/dateUtils';
+import { resolveImageUrl } from '../utils/imageUtils';
 
 const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
     // Determine price display
@@ -27,7 +28,7 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
             <div className={`relative ${organizerMode ? 'h-56' : 'h-64'} overflow-hidden bg-gray-100`}>
                 {event.event_banner || event.eventThumbnail ? (
                     <img
-                        src={event.event_banner || event.eventThumbnail}
+                        src={resolveImageUrl(event.event_banner) || resolveImageUrl(event.eventThumbnail)}
                         alt={event.title || event.eventName}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
@@ -50,8 +51,8 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
 
                     {organizerMode ? (
                         <div className={`px-4 py-2 rounded-2xl shadow-sm text-xs font-bold text-white backdrop-blur-md ${event.status === 'Pending' && event.disapprovalReason
-                                ? 'bg-orange-500/80'
-                                : (statusColors[event.status] || 'bg-gray-400/80')
+                            ? 'bg-orange-500/80'
+                            : (statusColors[event.status] || 'bg-gray-400/80')
                             }`}>
                             {event.status === 'Pending' && event.disapprovalReason ? 'Changes Requested' : event.status}
                         </div>

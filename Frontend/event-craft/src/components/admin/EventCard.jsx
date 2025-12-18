@@ -2,6 +2,7 @@ import React from "react";
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments } from "react-icons/fa";
 import { formatEventDate, formatEventTime } from "../../utils/dateUtils";
 import { getAvatarColorByRole } from "../../utils/userUtils";
+import { resolveImageUrl } from "../../utils/imageUtils";
 
 /**
  * Reusable Event Card Component for Admin Pages
@@ -33,9 +34,10 @@ export default function EventCard({
             <div className="ml-1 p-4 flex items-center gap-4">
                 <img
                     src={
-                        event.event_banner
-                            ? `${IMAGE_BASE_URL}${event.event_banner}`
-                            : "/placeholder-event.jpg"
+                        event.eventThumbnail ||
+                        (event.event_banner
+                            ? (event.event_banner.startsWith('http') ? event.event_banner : `${IMAGE_BASE_URL}${event.event_banner}`)
+                            : "/placeholder-event.jpg")
                     }
                     alt={event.title}
                     className="w-32 h-24 object-cover rounded-lg flex-shrink-0"

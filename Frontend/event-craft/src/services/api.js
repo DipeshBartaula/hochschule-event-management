@@ -1,6 +1,7 @@
 import { filter } from 'framer-motion/client';
 import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
+import { resolveImageUrl } from "../utils/imageUtils";
 
 const apiService = {
     async getBannerEvents() {
@@ -50,9 +51,7 @@ const apiService = {
                     e.latitude != null && e.longitude != null
                         ? [e.latitude, e.longitude]
                         : null,
-                eventThumbnail: e.event_banner
-                    ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                    : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                eventThumbnail: resolveImageUrl(e.event_banner) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
                 organizerName: e?.User?.full_name || 'Event Owner',
                 status: e.status || 'Pending',
                 owner_id: e.owner_id,
@@ -88,9 +87,7 @@ const apiService = {
             locationDetails: e.location_details || e.locationDetails || null,
             eventLocation: e.location || e.eventLocation || '',
             coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
-            eventThumbnail: e.event_banner
-                ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
+            eventThumbnail: resolveImageUrl(e.event_banner) || resolveImageUrl(e.eventThumbnail) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0,

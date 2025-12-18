@@ -37,7 +37,9 @@ const mapEvent = (e) => ({
   category: e.Category?.name || 'Uncategorized',
   locationDetails: e.location_details || null,
   eventThumbnail: e.event_banner
-    ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
+    ? (e.event_banner.startsWith('http')
+      ? e.event_banner
+      : `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`)
     : '/placeholder-event.jpg',
 });
 
