@@ -288,7 +288,14 @@ export default function AdminEventDetails() {
                     <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-emerald-500" /> Location
                     </h3>
-                    <span className="text-sm text-gray-500 truncate max-w-full">{event.location}</span>
+                    <div className="flex flex-col">
+                      <span className="text-sm text-gray-500 truncate max-w-full">{event.location}</span>
+                      {event.locationDetails && (
+                        <span className="text-xs font-semibold text-emerald-600 mt-1 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 self-end sm:self-auto w-fit">
+                          {event.locationDetails}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="h-48 sm:h-64 w-full relative z-0">
                     <MapEmbed

@@ -35,6 +35,7 @@ const mapEvent = (e) => ({
   eventDate: e.event_date,
   eventTime: e.event_start_time,
   category: e.Category?.name || 'Uncategorized',
+  locationDetails: e.location_details || null,
   eventThumbnail: e.event_banner
     ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
     : '/placeholder-event.jpg',

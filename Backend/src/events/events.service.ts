@@ -175,7 +175,9 @@ export class EventsService {
         category_id: categoryId,
         latitude: dto.latitude ?? 0,
         longitude: dto.longitude ?? 0,
+
         location: dto.eventLocation,
+        location_details: dto.locationDetails ?? null,
         event_type: dto.eventType ?? 'In-person',
         event_date: eventDate,
         event_start_time: eventStartTime,
@@ -288,6 +290,8 @@ export class EventsService {
       (data as any).special_arrangements = dto.specialArrangements;
     if (dto.eventLocation !== undefined)
       (data as any).location = dto.eventLocation;
+    if (dto.locationDetails !== undefined)
+      (data as any).location_details = dto.locationDetails;
     if (dto.maxParticipants !== undefined)
       (data as any).max_participants = dto.maxParticipants;
     if (dto.price !== undefined) (data as any).price = dto.price;

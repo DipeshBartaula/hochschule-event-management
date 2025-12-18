@@ -85,6 +85,7 @@ const apiService = {
             specialArrangements: e.special_arrangements || e.specialArrangements || 'No Special Arrangements',
             maxParticipants: e.max_participants ?? e.maxParticipants ?? null,
             location: e.location || '',
+            locationDetails: e.location_details || e.locationDetails || null,
             eventLocation: e.location || e.eventLocation || '',
             coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
             eventThumbnail: e.event_banner
@@ -197,6 +198,7 @@ const apiService = {
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
+        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         data.append('latitude', form.latitude || '');
@@ -237,6 +239,7 @@ const apiService = {
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
+        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         data.append('latitude', form.latitude || '');

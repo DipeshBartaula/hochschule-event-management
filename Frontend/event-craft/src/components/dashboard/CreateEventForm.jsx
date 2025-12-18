@@ -23,7 +23,9 @@ import { fetchCategories } from '../../lib/api';
 import Swal from 'sweetalert2';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
+
 import TextArea from '../ui/TextArea';
+import LocationAutocomplete from '../ui/LocationAutocomplete';
 
 const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const defaultData = {
@@ -38,6 +40,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         eventLocation: '',
         maxParticipants: '',
         price: '',
+        locationDetails: '',
         latitude: '',
         longitude: '',
         eventType: '',
@@ -220,6 +223,15 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         }
     };
 
+    const handleLocationSelect = (locationData) => {
+        setFormData(prev => ({
+            ...prev,
+            eventLocation: locationData.display_name,
+            latitude: parseFloat(locationData.lat),
+            longitude: parseFloat(locationData.lon)
+        }));
+    };
+
     const triggerFileInput = () => {
         fileInputRef.current.click();
     };
@@ -326,14 +338,22 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                             />
                         </div>
 
-                        <Input
+                        <LocationAutocomplete
                             label="Location"
-                            type="text"
                             name="eventLocation"
                             value={formData.eventLocation}
                             onChange={handleChange}
-                            placeholder="e.g. City Convention Center, Hall B"
+                            onSelect={handleLocationSelect}
                             required
+                        />
+
+                        <Input
+                            label="Specific Location Details (Optional)"
+                            type="text"
+                            name="locationDetails"
+                            value={formData.locationDetails}
+                            onChange={handleChange}
+                            placeholder="e.g. Hall 25, Room 3C"
                             icon={FaMapMarkerAlt}
                         />
 

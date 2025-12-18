@@ -370,6 +370,14 @@ const EventDetails = () => {
                       <div>
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Location</p>
                         <p className="font-bold text-gray-900">{event.location}</p>
+                        {event.locationDetails && (
+                          <div className="flex items-center gap-1.5 mt-1.5 p-2 bg-emerald-50 rounded-lg border border-emerald-100/50">
+                            <div className="w-1 h-8 rounded-full bg-emerald-300/50 shrink-0"></div>
+                            <p className="text-sm font-medium text-emerald-800 leading-snug">
+                              {event.locationDetails}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
