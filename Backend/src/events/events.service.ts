@@ -355,6 +355,14 @@ export class EventsService {
     }
 
     if (
+      dto.locationDetails !== undefined &&
+      dto.locationDetails !== event.location_details
+    ) {
+      (data as any).location_details = dto.locationDetails;
+      markDiff('locationDetails', event.location_details, dto.locationDetails);
+    }
+
+    if (
       dto.maxParticipants !== undefined &&
       dto.maxParticipants !== event.max_participants
     ) {
@@ -396,8 +404,8 @@ export class EventsService {
       const existingOwnerChange: any = (event as any).owner_change_fields;
       const existingActivityChanges =
         existingOwnerChange &&
-        !Array.isArray(existingOwnerChange) &&
-        Array.isArray(existingOwnerChange.activityChanges)
+          !Array.isArray(existingOwnerChange) &&
+          Array.isArray(existingOwnerChange.activityChanges)
           ? existingOwnerChange.activityChanges
           : undefined;
       (data as any).owner_change_fields = {

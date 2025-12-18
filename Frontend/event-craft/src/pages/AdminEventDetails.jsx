@@ -356,11 +356,11 @@ export default function AdminEventDetails() {
                           <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
                         )}
                       </p>
-                      {event.location_details && (
+                      {event.locationDetails && (
                         <div className="flex items-center gap-1.5 p-2 bg-emerald-50 rounded-lg border border-emerald-100/50">
                           <div className="w-1 h-8 rounded-full bg-emerald-300/50 shrink-0"></div>
                           <p className="text-sm font-medium text-emerald-800 leading-snug">
-                            {event.location_details}
+                            {event.locationDetails}
                           </p>
                         </div>
                       )}
