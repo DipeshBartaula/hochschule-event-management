@@ -177,7 +177,7 @@ const CategorySection = ({
                         <div
                             ref={scrollContainerRef}
                             onScroll={checkScroll}
-                            className="flex gap-6 overflow-x-auto px-12"
+                            className="flex gap-6 overflow-x-auto px-12 p-10"
                             style={{
                                 scrollbarWidth: 'none',
                                 msOverflowStyle: 'none',
@@ -198,8 +198,8 @@ const CategorySection = ({
                                 >
                                     <div
                                         className={`rounded-full flex items-center justify-center text-2xl transition-all ${activeFilter === cat.name
-                                                ? 'bg-emerald-600 text-white shadow-lg'
-                                                : 'bg-white border-2 border-gray-200 text-gray-600 group-hover:border-emerald-500 group-hover:text-emerald-600'
+                                            ? 'bg-emerald-600 text-white shadow-lg'
+                                            : 'bg-white border-2 border-gray-200 text-gray-600 group-hover:border-emerald-500 group-hover:text-emerald-600'
                                             }`}
                                         style={{
                                             width: '80px',

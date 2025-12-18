@@ -56,7 +56,9 @@ export default function SignupPage() {
     } else if (form.confirmPassword !== form.password) {
       errs.confirmPassword = "Passwords do not match.";
     }
-    if (form.phone_number && form.phone_number.length > 25) {
+    if (!form.phone_number || !form.phone_number.trim()) {
+      errs.phone_number = "Contact number is required.";
+    } else if (form.phone_number.length > 25) {
       errs.phone_number = "Contact number looks too long.";
     }
 
@@ -259,7 +261,7 @@ export default function SignupPage() {
                 </div>
                 <div>
                   <Input
-                    label={<span>Contact Number <span className="text-gray-400 font-normal">(Optional)</span></span>}
+                    label="Contact Number"
                     name="phone_number"
                     type="text"
                     value={form.phone_number}
@@ -267,6 +269,7 @@ export default function SignupPage() {
                     placeholder="+49 123 456789"
                     icon={Phone}
                     error={errors.phone_number}
+                    required
                   />
                 </div>
                 {/* Organizer Extra Fields */}
