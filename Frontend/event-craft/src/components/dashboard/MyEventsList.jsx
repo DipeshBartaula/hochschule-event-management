@@ -1,0 +1,208 @@
+import React, { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { useEvents } from "../../context/EventContext";
+import TicketModal from "./TicketModal";
+import Spinner from "./Spinner";
+import Swal from "sweetalert2";
+import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
+
+const MyEventsList = ({ userId, onOpenEventChat }) => {
+  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
+  const [filter, setFilter] = useState("All");
+  const [localSearchTerm, setLocalSearchTerm] = useState("");
+  const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
+  const navigate = useNavigate();
+
+  const filteredBySearch = (list) => {
+    if (!localSearchTerm) return list || [];
+    return (list || []).filter(e =>
+      e.eventName.toLowerCase().includes(localSearchTerm.toLowerCase()) ||
+      (e.location && e.location.toLowerCase().includes(localSearchTerm.toLowerCase()))
+    );
+  };
+
+  const joinedWithDetails = (joinedEvents || []).map((j) => {
+    const full = events.find((e) => e.eventId === j.eventId);
+    return {
+      ...j,
+      location: full?.location,
+      eventDate: full?.eventDate,
+      organizerName: full?.organizerName
+    };
+  });
+
+
+  const displayedEvents = useMemo(() => {
+    let list = joinedWithDetails;
+    if (filter && filter !== "All" && filter !== "all") {
+      list = list.filter(e => (e.status || "").toLowerCase() === filter.toLowerCase());
+    }
+    return filteredBySearch(list);
+  }, [joinedWithDetails, filter, localSearchTerm]);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "Registered":
+        return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+      case "Attended":
+        return "bg-blue-100 text-blue-800 border border-blue-200";
+      default:
+        return "bg-gray-100 text-gray-800 border border-gray-200";
+    }
+  };
+
+  const handleOpenChat = (event) => {
+    const chatGroupId = event.chat_group_id || event.chatGroupId;
+
+    if (chatGroupId) {
+      if (onOpenEventChat) {
+        onOpenEventChat({
+          chatGroupId: chatGroupId,
+          eventName: event.eventName,
+          eventId: event.eventId
+        });
+      }
+    } else {
+      console.error('No chat group ID found for this event');
+      Swal.fire({
+        title: 'Open Chat Failed',
+        text: `Chat group not available for this event`,
+        icon: 'error',
+        confirmButtonColor: '#000000'
+      })
+    }
+  };
+
+  return (
+    <>
+      <div className="bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-8 min-h-[500px]">
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+          <h2 className="text-3xl font-bold text-gray-900">My Events</h2>
+
+          <div className="flex items-center gap-4">
+            {/* Search Input */}
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                placeholder="Search events..."
+                value={localSearchTerm}
+                onChange={(e) => setLocalSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all w-full sm:w-64"
+              />
+            </div>
+
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <FaFilter />
+              </div>
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-2.5 pl-10 pr-10 rounded-xl leading-tight focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer font-medium hover:bg-white hover:shadow-sm"
+              >
+                <option value="All">All Status</option>
+                <option value="Registered">Registered</option>
+                <option value="Attended">Attended</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {isLoadingJoinedEvents ? (
+            <div className="flex justify-center items-center py-20 text-emerald-600">
+              <Spinner size="lg" state="your events" />
+            </div>
+          ) : displayedEvents.length === 0 ? (
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
+              <p className="text-lg text-gray-500 font-medium">No {filter.toLowerCase() !== 'all' ? filter.toLowerCase() : ''} events found</p>
+              <p className="text-sm text-gray-400 mt-1">Join some events to see them here!</p>
+            </div>
+          ) : (
+            displayedEvents.map((event) => (
+              <div
+                key={event.id || event.eventId}
+                className="group bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 cursor-pointer border border-transparent hover:border-emerald-100"
+                onClick={() => navigate(`/event/${event.eventId}`)}
+              >
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+
+                  {/* Event Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-3">
+                      <span
+                        className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${getStatusColor(
+                          event.status || "Confirmed"
+                        )}`}
+                      >
+                        {event.status || "Confirmed"}
+                      </span>
+                      <h3 className="font-bold text-xl text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
+                        {event.eventName}
+                      </h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-6 text-sm text-gray-500">
+                      <div className="flex items-center gap-2">
+                        <FaUser className="text-gray-400 shrink-0" />
+                        <span className="truncate">{event.organizerName || "Mr. Organizer"}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FaMapMarkerAlt className="text-gray-400 shrink-0" />
+                        <span className="truncate">{event.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FaCalendarAlt className="text-gray-400 shrink-0" />
+                        <span>{event.eventDate}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto mt-2 lg:mt-0">
+                    {event.status === "Registered" && (
+                      <button
+                        className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-emerald-50 text-emerald-700 font-bold rounded-xl hover:bg-emerald-100 hover:shadow-sm transition-all text-sm"
+                        onClick={e => {
+                          e.stopPropagation();
+                          setSelectedTicketEvent(event);
+                        }}
+                      >
+                        <FaTicketAlt /> Ticket
+                      </button>
+                    )}
+                    <button
+                      className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-gray-50 text-gray-600 font-bold rounded-xl hover:bg-gray-100 hover:text-gray-900 transition-all text-sm"
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleOpenChat(event);
+                      }}
+                    >
+                      <FaComments /> Group Chat
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+      {
+        selectedTicketEvent && (
+          <TicketModal qrString={selectedTicketEvent?.qr_code} eventDetails={selectedTicketEvent} onClose={() => setSelectedTicketEvent(null)} />
+        )
+      }
+    </>
+  );
+};
+export default MyEventsList;

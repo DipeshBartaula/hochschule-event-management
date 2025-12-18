@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme {
+  --color-primary-500: oklch(59.6% 0.145 163.225);
+  --color-primary-600: oklch(44% 0.118 165.612);
+  --color-primary-50:  oklch(97% 0.02 165.612);
+  --color-background: #ffffff;
+  --color-text: #0b0b0b;
+}
