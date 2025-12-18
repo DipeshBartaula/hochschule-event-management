@@ -7,7 +7,7 @@ import {
     FaCamera, FaWineGlass, FaShoppingBag, FaUsers, FaChild,
     FaTree, FaPaw, FaFlask, FaDollarSign, FaLightbulb
 } from 'react-icons/fa';
-import { fetchCategories } from '../lib/api';
+import apiService from '../services/api';
 import Spinner from './dashboard/Spinner';
 
 const iconMapping = {
@@ -99,7 +99,7 @@ const CategorySection = ({
         const getCategories = async () => {
             setIsLoadingCategories(true);
             try {
-                const data = (await fetchCategories()).categories;
+                const data = await apiService.getHomeCategories();
                 if (Array.isArray(data) && data.length > 0) {
                     setDefaultCategories(
                         data

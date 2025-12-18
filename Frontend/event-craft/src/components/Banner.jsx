@@ -1,13 +1,31 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import BannerImage from '../assets/hero-bg.png'
+import apiService from '../services/api';
+
 export default function Banner({ onDiscoverEvents }) {
+  const [bannerData, setBannerData] = useState(null);
+
+  useEffect(() => {
+    const fetchBanner = async () => {
+      try {
+        const events = await apiService.getBannerEvents();
+        if (events && events.length > 0) {
+          setBannerData(events[0]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch banner", err);
+      }
+    };
+    fetchBanner();
+  }, []);
 
   const handleDiscoverEvents = () => {
     if (onDiscoverEvents) onDiscoverEvents();
   };
-  const title = "EventCraft";
-  const description = "Your Hochschule Fulda campus, your events, your community.";
-  const image = BannerImage;
+
+  const title = bannerData?.eventName || "EventCraft";
+  const description = bannerData?.eventDescription || "Your Hochschule Fulda campus, your events, your community.";
+  const image = bannerData?.eventThumbnail || BannerImage;
   return (
     <section className="w-full px-4 py-8 md:py-12">
       <div className="mx-auto max-w-6xl rounded-[40px] md:rounded-[48px] border border-emerald-100 bg-emerald-900 text-white shadow-xl overflow-hidden relative">

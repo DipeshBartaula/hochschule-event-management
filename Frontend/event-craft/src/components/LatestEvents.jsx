@@ -70,7 +70,7 @@ const LatestEvents = () => {
     React.useEffect(() => {
         const fetchUpcomingEvents = async () => {
             try {
-                const data = await apiService.getEvents();
+                const data = await apiService.getUpcomingEvents();
                 const eventsArray = Array.isArray(data) ? data : [data];
                 setUpcomingEvents(eventsArray);
             } catch (error) {

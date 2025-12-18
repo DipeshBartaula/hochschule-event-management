@@ -18,6 +18,27 @@ const apiService = {
         }
     },
 
+    async getUpcomingEvents() {
+        try {
+            const response = await api.get('/home/upcoming-events');
+            return this.normalizeEvents(response.data);
+        } catch (error) {
+            console.error('Error fetching upcoming events:', error);
+            // Fallback to regular events if specific endpoint fails
+            return this.getEvents();
+        }
+    },
+
+    async getHomeCategories() {
+        try {
+            const response = await api.get('/home/categories');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching home categories:', error);
+            return [];
+        }
+    },
+
     async getEvents() {
         try {
             const response = await api.get('/events');
