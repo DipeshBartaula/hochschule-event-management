@@ -15,11 +15,15 @@ import {
     FaMagic,
     FaTimes,
     FaCheck,
-    FaEuroSign
+    FaEuroSign,
+    FaPlus
 } from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
 import { fetchCategories } from '../../lib/api';
 import Swal from 'sweetalert2';
+import Input from '../ui/Input';
+import Select from '../ui/Select';
+import TextArea from '../ui/TextArea';
 
 const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const defaultData = {
@@ -216,32 +220,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         fileInputRef.current.click();
     };
 
-    // Reusable Input Component
-    const InputField = ({ label, icon, ...props }) => (
-        <div className="group">
-            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2 group-focus-within:text-emerald-600 transition-colors">
-                {icon} {label} {props.required && <span className="text-red-400">*</span>}
-            </label>
-            <div className="relative">
-                <input
-                    {...props}
-                    className={`w-full px-5 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all font-medium text-gray-800 placeholder-gray-400 shadow-inner ${props.className}`}
-                />
-            </div>
-        </div>
-    );
 
-    const TextAreaField = ({ label, icon, ...props }) => (
-        <div className="group">
-            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2 group-focus-within:text-emerald-600 transition-colors">
-                {icon} {label} {props.required && <span className="text-red-400">*</span>}
-            </label>
-            <textarea
-                {...props}
-                className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all font-medium text-gray-800 placeholder-gray-400 shadow-inner resize-none block"
-            />
-        </div>
-    );
 
     return (
         <div className="max-w-5xl mx-auto">
@@ -259,17 +238,17 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                     {/* Left Column - Form Fields */}
                     <div className="lg:col-span-2 space-y-8">
 
-                        <InputField
+                        <Input
                             label="Event Title"
                             name="eventTitle"
                             value={formData.eventTitle}
                             onChange={handleChange}
                             placeholder="e.g. Annual Tech Conference 2024"
                             required
-                            icon={<FaHeading />}
+                            icon={FaHeading}
                         />
 
-                        <TextAreaField
+                        <TextArea
                             label="Event Description"
                             name="eventDescription"
                             value={formData.eventDescription}
@@ -277,64 +256,58 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                             rows="6"
                             placeholder="Tell people what's special about your event..."
                             required
-                            icon={<FaAlignLeft />}
+                            icon={FaAlignLeft}
                         />
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="group">
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2 group-focus-within:text-emerald-600 transition-colors">
-                                    <FaTags /> Category
-                                </label>
-                                <div className="relative">
-                                    <select
-                                        name="eventCategory"
-                                        value={formData.eventCategory}
-                                        onChange={handleChange}
-                                        className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all font-medium text-gray-800 appearance-none cursor-pointer shadow-inner"
-                                    >
-                                        {categories.map(option => (
-                                            <option key={option.category_id} value={option.category_id}>
-                                                {option.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <FaArrowRight className="absolute right-5 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none transition-transform group-focus-within:rotate-[-90deg] group-focus-within:text-emerald-500" size={12} />
-                                </div>
-                            </div>
+                            <Select
+                                label="Category"
+                                name="eventCategory"
+                                value={formData.eventCategory}
+                                onChange={handleChange}
+                                icon={FaTags}
+                                required
+                            >
+                                {categories.map(option => (
+                                    <option key={option.category_id} value={option.category_id}>
+                                        {option.name}
+                                    </option>
+                                ))}
+                            </Select>
 
-                            <InputField
+                            <Input
                                 label="Event Date"
                                 type="date"
                                 name="eventDate"
                                 value={formData.eventDate}
                                 onChange={handleChange}
                                 required
-                                icon={<FaCalendarAlt />}
+                                icon={FaCalendarAlt}
                             />
                         </div>
 
                         <div className="grid grid-cols-2 gap-6">
-                            <InputField
+                            <Input
                                 label="Start Time"
                                 type="time"
                                 name="eventStartTime"
                                 value={formData.eventStartTime}
                                 onChange={handleChange}
                                 required
-                                icon={<FaClock />}
+                                icon={FaClock}
                             />
-                            <InputField
+                            <Input
                                 label="End Time"
                                 type="time"
                                 name="eventEndTime"
                                 value={formData.eventEndTime}
                                 onChange={handleChange}
                                 required
-                                icon={<FaClock />}
+                                icon={FaClock}
                             />
                         </div>
 
-                        <InputField
+                        <Input
                             label="Location"
                             type="text"
                             name="eventLocation"
@@ -342,27 +315,28 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                             onChange={handleChange}
                             placeholder="e.g. City Convention Center, Hall B"
                             required
-                            icon={<FaMapMarkerAlt />}
+                            icon={FaMapMarkerAlt}
                         />
 
                         <div className="grid grid-cols-2 gap-6">
-                            <InputField
+                            <Input
                                 label="Max Participants"
                                 type="number"
                                 name="maxParticipants"
                                 value={formData.maxParticipants}
                                 onChange={handleChange}
                                 placeholder="e.g. 100"
-                                icon={<FaUsers />}
+                                icon={FaUsers}
+                                required
                             />
-                            <InputField
+                            <Input
                                 label="Price (€)"
                                 type="number"
                                 name="price"
                                 value={formData.price}
                                 onChange={handleChange}
                                 placeholder="0.00"
-                                icon={<FaEuroSign />}
+                                icon={FaEuroSign}
                             />
                         </div>
                     </div>
@@ -371,7 +345,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                     <div className="space-y-8">
                         <div>
                             <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <FaImage /> Event Banner
+                                <FaImage /> Event Banner <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="file"

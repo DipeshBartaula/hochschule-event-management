@@ -13,6 +13,8 @@ import { searchAndFilterEvents } from '../lib/api';
 import EventCard from '../components/EventCard';
 import Spinner from '../components/dashboard/Spinner';
 import { fetchCategories } from '../lib/api';
+import Input from '../components/ui/Input';
+import Select from '../components/ui/Select';
 
 const AdvancedSearch = () => {
     const { user } = useAuth();
@@ -209,42 +211,36 @@ const AdvancedSearch = () => {
                                     <div className="space-y-6">
                                         {/* Keywords */}
                                         <div className="relative group">
-                                            <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
-                                            <input
-                                                type="text"
+                                            <Input
                                                 value={searchQuery}
                                                 onChange={(e) => setSearchQuery(e.target.value)}
                                                 placeholder="Keywords..."
-                                                className="w-full pl-11 pr-4 py-3 bg-gray-50 rounded-2xl text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:bg-white transition-all shadow-sm"
+                                                icon={FaSearch}
                                             />
                                         </div>
 
                                         {/* Location */}
                                         <div className="relative group">
-                                            <FaMapMarkerAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
-                                            <input
-                                                type="text"
+                                            <Input
                                                 value={selectedLocation}
                                                 onChange={(e) => setSelectedLocation(e.target.value)}
                                                 placeholder="City or Venue"
-                                                className="w-full pl-11 pr-4 py-3 bg-gray-50 rounded-2xl text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:bg-white transition-all shadow-sm"
+                                                icon={FaMapMarkerAlt}
                                             />
                                         </div>
 
                                         {/* Category */}
                                         <div className="relative group">
-                                            <FaLayerGroup className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors z-10" />
-                                            <select
+                                            <Select
                                                 value={selectedCategory}
                                                 onChange={(e) => setSelectedCategory(e.target.value)}
-                                                className="w-full pl-11 pr-10 py-3 bg-gray-50 rounded-2xl text-gray-700 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:bg-white transition-all shadow-sm cursor-pointer"
+                                                icon={FaLayerGroup}
                                             >
                                                 <option value="">All Categories</option>
                                                 {categories.map((cat) => (
                                                     <option key={cat.category_id} value={cat.name}>{cat.name}</option>
                                                 ))}
-                                            </select>
-                                            <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={12} />
+                                            </Select>
                                         </div>
 
                                         {/* Date range */}
@@ -252,19 +248,17 @@ const AdvancedSearch = () => {
                                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Date</label>
                                             <div className="flex gap-2">
                                                 <div className="relative w-1/2">
-                                                    <input
+                                                    <Input
                                                         type="date"
                                                         value={advancedFilters.dateRange.start}
                                                         onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, start: e.target.value } }))}
-                                                        className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm min-w-0"
                                                     />
                                                 </div>
                                                 <div className="relative w-1/2">
-                                                    <input
+                                                    <Input
                                                         type="date"
                                                         value={advancedFilters.dateRange.end}
                                                         onChange={(e) => setAdvancedFilters(prev => ({ ...prev, dateRange: { ...prev.dateRange, end: e.target.value } }))}
-                                                        className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm min-w-0"
                                                     />
                                                 </div>
                                             </div>
@@ -275,25 +269,23 @@ const AdvancedSearch = () => {
                                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Price & Type</label>
                                             <div className="flex gap-2">
                                                 <div className="relative flex-1 group">
-                                                    <FaDollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         value={advancedFilters.priceRange.max}
                                                         onChange={(e) => setAdvancedFilters(prev => ({ ...prev, priceRange: { ...prev.priceRange, max: e.target.value } }))}
                                                         placeholder="Max Price"
-                                                        className="w-full pl-8 pr-3 py-2 bg-gray-50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm"
+                                                        icon={FaDollarSign}
                                                     />
                                                 </div>
                                                 <div className="relative flex-1">
-                                                    <select
+                                                    <Select
                                                         value={advancedFilters.eventType}
                                                         onChange={(e) => setAdvancedFilters(prev => ({ ...prev, eventType: e.target.value }))}
-                                                        className="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 shadow-sm appearance-none cursor-pointer"
                                                     >
                                                         <option value="All">Any Type</option>
                                                         <option value="In-Person">In-Person</option>
                                                         <option value="Online">Online</option>
-                                                    </select>
+                                                    </Select>
                                                 </div>
                                             </div>
                                         </div>

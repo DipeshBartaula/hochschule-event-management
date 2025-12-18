@@ -5,6 +5,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../context/AuthProvider";
 import roleToPath from "../lib/roleRedirect";
 import Navbar from "../components/Navbar";
+import Input from "../components/ui/Input";
+import { Mail, Lock } from "lucide-react";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -89,33 +91,30 @@ export default function LoginPage() {
         <h1 className="text-2xl font-semibold mb-4">Sign in</h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block">
-            <span className="text-sm">Email</span>
-            <input
+          <div>
+            <Input
+              label="Email"
               name="email"
               type="email"
               value={form.email}
               onChange={handleChange}
-              className={`mt-1 block w-full rounded-md border px-3 py-2 ${emailError ? "border-red-500" : ""
-                }`}
               placeholder="you@hs-fulda.de"
+              icon={Mail}
+              error={emailError}
             />
-            {emailError && (
-              <p className="text-red-600 text-sm mt-1">{emailError}</p>
-            )}
-          </label>
+          </div>
 
-          <label className="block">
-            <span className="text-sm">Password</span>
-            <input
+          <div>
+            <Input
+              label="Password"
               name="password"
               type="password"
               value={form.password}
               onChange={handleChange}
-              className="mt-1 block w-full rounded-md border px-3 py-2"
               placeholder="Your password"
+              icon={Lock}
             />
-          </label>
+          </div>
 
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2">

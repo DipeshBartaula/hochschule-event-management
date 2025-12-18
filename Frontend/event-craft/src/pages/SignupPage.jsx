@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import { registerUser } from "../lib/api";
+import Input from "../components/ui/Input";
 
 const passwordMeetsCriteria = (pw) => {
   const re = /^(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
@@ -161,8 +162,8 @@ export default function SignupPage() {
                   <div
                     onClick={() => setRole("Participant")}
                     className={`cursor-pointer border rounded-xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${role === "Participant"
-                        ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500"
-                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                      ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500"
+                      : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                       }`}
                   >
                     <User className={`w-6 h-6 ${role === "Participant" ? "text-emerald-600" : "text-gray-400"}`} />
@@ -172,8 +173,8 @@ export default function SignupPage() {
                   <div
                     onClick={() => setRole("EventOwner")}
                     className={`cursor-pointer border rounded-xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${role === "EventOwner"
-                        ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500"
-                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                      ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500"
+                      : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                       }`}
                   >
                     <Building2 className={`w-6 h-6 ${role === "EventOwner" ? "text-emerald-600" : "text-gray-400"}`} />
@@ -185,143 +186,103 @@ export default function SignupPage() {
               <div className="space-y-5">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      name="full_name"
-                      type="text"
-                      value={form.full_name}
-                      onChange={handleChange}
-                      className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.full_name ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                      placeholder="John Doe"
-                    />
-                  </div>
-                  {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name}</p>}
+                  <Input
+                    label="Full Name"
+                    name="full_name"
+                    value={form.full_name}
+                    onChange={handleChange}
+                    placeholder="John Doe"
+                    icon={User}
+                    error={errors.full_name}
+                  />
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      name="email"
-                      type="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.email ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                      placeholder="student@hs-fulda.de"
-                    />
-                  </div>
-                  {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                  <Input
+                    label="Email Address"
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="student@hs-fulda.de"
+                    icon={Mail}
+                    error={errors.email}
+                  />
                 </div>
 
                 {/* Password */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      name="password"
-                      type="password"
-                      value={form.password}
-                      onChange={handleChange}
-                      className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.password ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                      placeholder="••••••••"
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-gray-500 flex items-start gap-1">
-                    <ShieldCheck className="w-3 h-3 mt-0.5" />
-                    {errors.password ? (
-                      <span className="text-red-600">{errors.password}</span>
-                    ) : (
-                      "Min 8 chars, 1 uppercase, 1 number, 1 special char."
-                    )}
-                  </p>
+                  <Input
+                    label="Password"
+                    name="password"
+                    type="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    icon={Lock}
+                    error={errors.password}
+                  />
+                  {!errors.password && (
+                    <p className="mt-1 text-xs text-gray-500 flex items-start gap-1">
+                      <ShieldCheck className="w-3 h-3 mt-0.5" />
+                      Min 8 chars, 1 uppercase, 1 number, 1 special char.
+                    </p>
+                  )}
                 </div>
 
                 {/* Confirm Password */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={form.confirmPassword}
-                      onChange={handleChange}
-                      // Changed pr-3 to pr-10 to prevent text from going under the eye icon
-                      className={`block w-full pl-10 pr-10 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.confirmPassword ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                      placeholder="••••••••"
-                    />
-                    {/* Eye Icon Button */}
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute cursor-pointer inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff className="h-5 w-5" />
-                      ) : (
-                        <Eye className="h-5 w-5" />
-                      )}
-                    </button>
-                  </div>
-                  {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword}</p>}
+                  <Input
+                    label="Confirm Password"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    icon={Lock}
+                    error={errors.confirmPassword}
+                    rightElement={
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="text-gray-400 hover:text-gray-600 focus:outline-none flex items-center"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff size={20} />
+                        ) : (
+                          <Eye size={20} />
+                        )}
+                      </button>
+                    }
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Contact Number <span className="text-gray-400 font-normal">(Optional)</span>
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Phone className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      name="phone_number"
-                      type="text"
-                      value={form.phone_number}
-                      onChange={handleChange}
-                      className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.phone_number ? "border-red-500 ring-red-200" : "border-gray-300"
-                        }`}
-                      placeholder="+49 123 456789"
-                    />
-                  </div>
-                  {errors.phone_number && <p className="mt-1 text-xs text-red-600">{errors.phone_number}</p>}
+                  <Input
+                    label={<span>Contact Number <span className="text-gray-400 font-normal">(Optional)</span></span>}
+                    name="phone_number"
+                    type="text"
+                    value={form.phone_number}
+                    onChange={handleChange}
+                    placeholder="+49 123 456789"
+                    icon={Phone}
+                    error={errors.phone_number}
+                  />
                 </div>
                 {/* Organizer Extra Fields */}
                 {role === "EventOwner" && (
                   <div className="pt-4 border-t border-gray-100 space-y-5 animate-in slide-in-from-top-2 fade-in">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Organization Name</label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <Building2 className="h-5 w-5 text-gray-400" />
-                        </div>
-                        <input
-                          name="organizationName"
-                          type="text"
-                          value={form.organizationName}
-                          onChange={handleChange}
-                          className={`block w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-all ${errors.organizationName ? "border-red-500 ring-red-200" : "border-gray-300"
-                            }`}
-                          placeholder="e.g. Computer Science Club"
-                        />
-                      </div>
-                      {errors.organizationName && <p className="mt-1 text-xs text-red-600">{errors.organizationName}</p>}
+                      <Input
+                        label="Organization Name"
+                        name="organizationName"
+                        type="text"
+                        value={form.organizationName}
+                        onChange={handleChange}
+                        placeholder="e.g. Computer Science Club"
+                        icon={Building2}
+                        error={errors.organizationName}
+                      />
                     </div>
 
 

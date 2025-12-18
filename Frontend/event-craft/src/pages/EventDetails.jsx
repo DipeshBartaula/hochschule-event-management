@@ -397,7 +397,7 @@ const EventDetails = () => {
                     >
                       <FaSignInAlt size={20} /> Login to Join Event
                     </button>
-                  ) : user && !isOwner && (
+                  ) : user && !isOwner && user.role !== 'EventOwner' && (
                     <button
                       onClick={() => {
                         if (isJoined) return;
