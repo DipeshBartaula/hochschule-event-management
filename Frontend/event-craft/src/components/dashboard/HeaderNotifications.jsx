@@ -58,7 +58,7 @@ const HeaderNotificationsContent = ({
             </button>
 
             {show && (
-                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100 origin-top-right">
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-[70] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
                     <div className="px-4 py-3 border-b border-gray-50 flex justify-between items-center">
                         <h3 className="font-bold text-sm text-gray-900">Notifications</h3>
                         {count > 0 && <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-600">{count} New</span>}

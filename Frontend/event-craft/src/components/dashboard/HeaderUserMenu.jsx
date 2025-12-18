@@ -62,7 +62,7 @@ const HeaderUserMenu = ({ user }) => {
                 </button>
 
                 {isOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100 origin-top-right">
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-[70] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
                         <Link
                             to="/login"
                             className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 text-sm font-medium text-gray-700 transition-colors"
@@ -101,7 +101,7 @@ const HeaderUserMenu = ({ user }) => {
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100 origin-top-right">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-[70] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
                     <div className="px-5 py-4 border-b border-gray-50 mb-1">
                         <p className="font-bold text-gray-900 truncate">{user.full_name || 'User'}</p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>

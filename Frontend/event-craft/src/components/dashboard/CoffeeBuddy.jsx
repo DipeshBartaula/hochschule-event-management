@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaCoffee, FaComments, FaUserPlus, FaTimes, FaCalendarAlt, FaMapMarkerAlt, FaTicketAlt } from 'react-icons/fa';
 
 const CoffeeBuddy = () => {
+    const navigate = useNavigate();
 
     const buddies = [
         {
@@ -90,7 +92,10 @@ const CoffeeBuddy = () => {
                                             <p className="text-sm text-gray-500 font-medium">{buddy.bio}</p>
                                         </div>
                                     </div>
-                                    <button className="px-5 py-2.5 bg-gray-50 text-gray-700 font-bold rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition-all flex items-center gap-2 text-sm shadow-sm hover:shadow-md">
+                                    <button
+                                        onClick={() => navigate('/user-dashboard?tab=inbox')}
+                                        className="px-5 py-2.5 bg-gray-50 text-gray-700 font-bold rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition-all flex items-center gap-2 text-sm shadow-sm hover:shadow-md"
+                                    >
                                         <FaComments /> <span className="hidden sm:inline">Chat</span>
                                     </button>
                                 </div>
