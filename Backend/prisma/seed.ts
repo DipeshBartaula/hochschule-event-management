@@ -757,6 +757,211 @@ async function main() {
   });
   console.log('Created event summaries.');
 
+  // 11. Bulk Create Additional Events for tailored categories
+  const extraEvents = [
+    // Food
+    {
+      title: 'Street Food Festival',
+      description: 'Experience the best street food from around the world.',
+      category_name: 'Food',
+      location: 'Fulda Market Square',
+      type: 'Festival',
+      price: 0,
+      banner: 'hero-bg.png' // Utilizing the available asset for now
+    },
+    {
+      title: 'Vegan Cooking Masterclass',
+      description: 'Learn to cook delicious vegan meals with Chef Anna.',
+      category_name: 'Food',
+      location: 'Fulda Culinary School',
+      type: 'Workshop',
+      price: 45,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Wine Tasting Evening',
+      description: 'Sample fine wines from the Rhine region.',
+      category_name: 'Food',
+      location: 'Vintage Cellars',
+      type: 'Social',
+      price: 30,
+      banner: 'hero-bg.png'
+    },
+    // Education
+    {
+      title: 'Study Abroad Fair',
+      description: 'Explore opportunities to study at partner universities.',
+      category_name: 'Education',
+      location: 'University Hall',
+      type: 'Fair',
+      price: 0,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Scientific Writing Seminar',
+      description: 'Improve your academic writing skills.',
+      category_name: 'Education',
+      location: 'Library Conference Room',
+      type: 'Seminar',
+      price: 0,
+      banner: 'hero-bg.png'
+    },
+    // Hobbies
+    {
+      title: 'DIY Potassium Soap Workshop',
+      description: 'Make your own eco-friendly soap.',
+      category_name: 'Hobbies',
+      location: 'Community Center',
+      type: 'Workshop',
+      price: 15,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Photography Walk',
+      description: 'Capture the beauty of Fulda with local photographers.',
+      category_name: 'Hobbies',
+      location: 'Castle Gardens',
+      type: 'Meetup',
+      price: 0,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Board Game Night',
+      description: 'Classic and modern board games for everyone.',
+      category_name: 'Hobbies',
+      location: 'Student Cafe',
+      type: 'Social',
+      price: 5,
+      banner: 'hero-bg.png'
+    },
+    // Community
+    {
+      title: 'Charity Fun Run',
+      description: '5k run to raise funds for local shelter.',
+      category_name: 'Community',
+      location: 'City Park',
+      type: 'Charity',
+      price: 10,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Neighborhood Cleanup',
+      description: 'Join us to keep our streets clean and green.',
+      category_name: 'Community',
+      location: 'North District',
+      type: 'Volunteering',
+      price: 0,
+      banner: 'hero-bg.png'
+    },
+    // Nature
+    {
+      title: 'Rhön Hiking Trip',
+      description: 'Guided hike through the beautiful Rhön mountains.',
+      category_name: 'Nature',
+      location: 'Wasserkuppe',
+      type: 'Trip',
+      price: 20,
+      banner: 'hero-bg.png'
+    },
+    {
+      title: 'Botanical Garden Tour',
+      description: 'Discover rare plant species.',
+      category_name: 'Nature',
+      location: 'Fulda Botanical Gardens',
+      type: 'Tour',
+      price: 5,
+      banner: 'hero-bg.png'
+    },
+    // Music
+    {
+      title: 'Jazz Night',
+      description: 'Smooth jazz evening at the Blue Note club.',
+      category_name: 'Music',
+      location: 'Blue Note Club',
+      type: 'Concert',
+      price: 15,
+      banner: 'hero-bg.png'
+    },
+    // Sports
+    {
+      title: 'Yoga in the Park',
+      description: 'Morning yoga session for all levels.',
+      category_name: 'Sports',
+      location: 'City Park Green',
+      type: 'Class',
+      price: 0,
+      banner: 'hero-bg.png'
+    },
+    // Technology
+    {
+      title: 'Hackathon 2025',
+      description: '24-hour coding challenge.',
+      category_name: 'Technology',
+      location: 'Innovation Hub',
+      type: 'Competition',
+      price: 0,
+      banner: 'hero-bg.png'
+    }
+  ];
+
+  for (const evt of extraEvents) {
+    const category = categories.find(c => c.name === evt.category_name);
+    if (!category) continue;
+
+    const newEvent = await prisma.event.create({
+      data: {
+        owner_id: owner.user_id,
+        title: evt.title,
+        description: evt.description,
+        category_id: category.category_id,
+        latitude: 50.55 + (Math.random() * 0.1 - 0.05),
+        longitude: 9.68 + (Math.random() * 0.1 - 0.05),
+        location: evt.location,
+        event_type: evt.type,
+        event_date: new Date(new Date().setMonth(new Date().getMonth() + Math.floor(Math.random() * 6))),
+        event_start_time: new Date('1970-01-01T10:00:00Z'),
+        event_end_time: new Date('1970-01-01T12:00:00Z'),
+        event_banner: evt.banner,
+        pets_allowed: Math.random() > 0.5,
+        max_participants: 50,
+        price: evt.price,
+        status: 'Approved',
+        EventActivity: {
+          create: [{
+            title: 'Main Event',
+            start_time: new Date('1970-01-01T10:00:00Z'),
+            end_time: new Date('1970-01-01T12:00:00Z'),
+            description: 'The main activity.',
+            speaker: 'Host'
+          }]
+        }
+      }
+    });
+
+    // Create Chat Group
+    await prisma.chatGroup.create({
+      data: {
+        event_id: newEvent.event_id,
+        type: 'Event',
+        ChatGroupMember: {
+          create: [{ user_id: owner.user_id }],
+        }
+      }
+    });
+
+    // Create Summary
+    await prisma.eventSummary.create({
+      data: {
+        event_id: newEvent.event_id,
+        total_registered: 0,
+        attendees: 0,
+        no_shows: 0,
+        average_rating: 0
+      }
+    });
+  }
+  console.log(`Created ${extraEvents.length} additional events across categories.`);
+
   console.log('Seeding finished successfully.');
   console.log(
     `Default password for seeded users (${admin.email}, ${owner.email}, ${participant.email}): ${DEFAULT_PASSWORD}`,
