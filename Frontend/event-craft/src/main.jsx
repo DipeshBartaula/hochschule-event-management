@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")).render(
                 py-1.5 sm:py-2 shadow-md">
       Fulda University of Applied Sciences Software Engineering Project, Fall 2025/26 — For Demonstration Only
     </div>
-    <div className="pt-8 h-screen overflow-hidden">
+    <div className="pt-8 h-screen">
       <BrowserRouter>
         <AuthProvider>
           <AttendanceProvider>

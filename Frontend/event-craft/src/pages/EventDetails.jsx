@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import apiService from "../services/api";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import Sidebar from "../components/dashboard/Sidebar";
+import Navbar from "../components/Navbar";
 import {
   FaComments,
   FaStar,
@@ -11,8 +12,11 @@ import {
   FaHome,
   FaList,
   FaSearch,
+  FaMapMarkerAlt,
   FaSignInAlt,
   FaUserPlus,
+  FaEdit,
+  FaTrash,
 } from "react-icons/fa";
 import EventMap from "../components/EventMap";
 import { useAuth } from "../context/AuthProvider";
@@ -26,7 +30,7 @@ import Swal from "sweetalert2";
 const EventDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { events, joinedEvents } = useEvents();
+  const { events, joinedEvents, deleteEvent } = useEvents();
   const event = events.find((e) => e.eventId === parseInt(id));
   const { user } = useAuth();
 
@@ -46,7 +50,6 @@ const EventDetails = () => {
   const sidebarItems = getSidebarItems(user);
 
   const handleSidebarNavigation = (viewId) => {
-
     const item = sidebarItems.find((i) => i.id === viewId);
     if (item?.path) {
       navigate(item.path);
@@ -92,17 +95,8 @@ const EventDetails = () => {
       return;
     }
 
-    // block chatting with yourself
-    if (user.role === "EventOwner") {
-      Swal.fire({
-        icon: "info",
-        title: "You cannot chat with yourself",
-        text: "Please open the chat from Chats/Messages.",
-        confirmButtonColor: "#008000", // green
-        confirmButtonText: "OK",
-        background: "#ffffff",
-        color: "#000000",
-      });
+    if (isOwner) {
+      navigate('/organizer-dashboard', { state: { activeView: 'inbox', targetEventId: event.eventId } });
       return;
     }
 
@@ -137,45 +131,89 @@ const EventDetails = () => {
         eventId: eventId,
       });
 
-            console.log('Chat group created successfully:', chatGroup);
+      console.log('Chat group created successfully:', chatGroup);
 
 
-            navigate('/user-dashboard', {
-                state: {
-                    activeView: 'private-chat',
-                    targetChatId: chatGroup.chat_group_id,
-                    chatData: {
-                        chatGroupId: chatGroup.chat_group_id,
-                        chatType: 'private',
-                        recipientName: event.organizerName || 'Event Owner',
-                        eventName: event.eventName,
-                    }
-                },
-                replace: true
-            });
+      navigate('/user-dashboard', {
+        state: {
+          activeView: 'private-chat',
+          targetChatId: chatGroup.chat_group_id,
+          chatData: {
+            chatGroupId: chatGroup.chat_group_id,
+            chatType: 'private',
+            recipientName: event.organizerName || 'Event Owner',
+            eventName: event.eventName,
+          }
+        },
+        replace: true
+      });
+    } catch (error) {
+      console.error('Failed to start chat:', error);
+      Swal.fire({
+        title: 'Chat Error',
+        text: error.message || 'Failed to start chat. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#000000'
+      });
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const handleEditEvent = () => {
+    navigate('/organizer-dashboard', {
+      state: {
+        activeView: 'create-event',
+        editingEvent: event
+      }
+    });
+  };
+
+  const handleDeleteEvent = () => {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#000000',
+      confirmButtonText: 'Yes, delete it!'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteEvent(event.eventId);
+          Swal.fire({
+            title: 'Deleted!',
+            text: 'Your event has been deleted.',
+            icon: 'success',
+            confirmButtonColor: '#000000'
+          }).then(() => {
+            navigate('/organizer-dashboard');
+          });
         } catch (error) {
-            console.error('Failed to start chat:', error);
-            Swal.fire({
-                title: 'Chat Error',
-                text: error.message || 'Failed to start chat. Please try again.',
-                icon: 'error',
-                confirmButtonColor: '#000000'
-            });
-        } finally {
-            setChatLoading(false);
+          console.error("Delete failed", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to delete event. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#000000'
+          });
         }
-    };
+      }
+    });
+  };
 
   if (!event) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="text-center p-8 bg-white rounded-3xl shadow-xl">
+          <FaBan className="mx-auto text-4xl text-gray-300 mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
             Event not found
           </h2>
           <button
             onClick={() => navigate("/")}
-            className="text-green-600 cursor-pointer hover:text-green-700 underline"
+            className="text-emerald-600 font-bold hover:text-emerald-700 transition-colors"
           >
             Go back to home
           </button>
@@ -186,174 +224,267 @@ const EventDetails = () => {
 
   return (
     <div className="flex h-screen overflow-hidden bg-white font-sans text-gray-900">
-      <Sidebar
-        activeView={activeView}
-        setActiveView={handleSidebarNavigation}
-        menuItems={sidebarItems}
-      />
+      {user && (
+        <Sidebar
+          activeView={activeView}
+          setActiveView={handleSidebarNavigation}
+          menuItems={sidebarItems}
+        />
+      )}
 
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashboardHeader user={user} />
+      <main className="flex-1 flex flex-col h-screen overflow-hidden bg-gray-50/50">
+        {user ? (
+          <DashboardHeader user={user} />
+        ) : (
+          <Navbar showBrand={true} />
+        )}
 
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
-          <div className="max-w-6xl mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
-            <div className="flex flex-col md:flex-row gap-8 mb-8">
-              <div className="md:w-1/2">
-                <div className="rounded-[2rem] overflow-hidden h-80 w-full shadow-sm">
+        <div className="flex-1 overflow-y-auto w-full p-4 md:p-8">
+          <div className="max-w-6xl mx-auto space-y-8">
+
+            {/* Main Content Card */}
+            <div className="bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className="flex flex-col md:flex-row">
+                {/* Image Section */}
+                <div className="md:w-1/2 h-[400px] md:h-auto relative group">
+                  <div className="absolute inset-0 bg-gray-200 animate-pulse" />
                   <img
                     src={event.eventThumbnail}
                     alt={event.eventName}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover relative z-10 transition-transform duration-700 group-hover:scale-105"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-20 md:hidden" />
                 </div>
-              </div>
 
-              <div className="md:w-1/2 relative pt-2">
-                {user && !isOwner && (
-                  <div className="absolute top-0 right-0">
-                    <button
-                      onClick={handleChatWithOwner}
-                      disabled={chatLoading}
-                      className={`transition-all cursor-pointer duration-200 ${
-                        chatLoading
-                          ? "opacity-50 cursor-not-allowed"
-                          : "hover:opacity-70 cursor-pointer"
-                      }`}
-                      aria-label="Chat with event owner"
-                      title="Chat with event owner"
-                    >
-                      {chatLoading ? (
-                        <div className="animate-spin h-7 w-7 border-2 border-black border-t-transparent rounded-full"></div>
-                      ) : (
-                        <FaComments size={28} className="text-black" />
+                {/* Details Section */}
+                <div className="md:w-1/2 p-8 md:p-12 relative">
+                  {/* Action Buttons */}
+                  {user && (
+                    <div className="absolute top-8 right-8 z-30 flex gap-2">
+                      {/* Edit/Delete for Owner */}
+                      {isOwner && (
+                        <>
+                          <button
+                            onClick={handleEditEvent}
+                            className="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 transition-all active:scale-95"
+                            title="Edit Event"
+                          >
+                            <FaEdit size={20} />
+                          </button>
+                          <button
+                            onClick={handleDeleteEvent}
+                            className="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95"
+                            title="Delete Event"
+                          >
+                            <FaTrash size={20} />
+                          </button>
+                        </>
                       )}
-                    </button>
-                  </div>
-                )}
 
-                <h2 className="text-4xl font-light text-gray-900 mb-2">
-                  {event.eventName}
-                </h2>
-                <div className="mb-4">
-                  <span className="text-lg text-gray-600">Organizer: </span>
-                  <span className="text-lg text-gray-900 underline cursor-pointer hover:text-gray-700">
-                    {event.organizerName ?? "Event Owner"}
-                  </span>
-                </div>
-
-                <div className="flex gap-1 mb-6 text-black">
-                  {[...Array(4)].map((_, i) => (
-                    <FaStar key={i} size={18} />
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm text-gray-700 mb-8">
-                  <div>
-                    <div className="mb-3">
-                      <p className="font-medium text-gray-900 mb-1">Date:</p>
-                      <p>{event.eventDate}</p>
+                      {/* Chat Button */}
+                      <button
+                        onClick={handleChatWithOwner}
+                        disabled={chatLoading}
+                        className={`w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-lg text-emerald-600 hover:bg-emerald-50 transition-all active:scale-95 ${chatLoading ? "opacity-50 cursor-not-allowed" : ""
+                          }`}
+                        title={isOwner ? "Go to Inbox" : "Chat with organizer"}
+                      >
+                        {chatLoading ? (
+                          <div className="animate-spin h-5 w-5 border-2 border-emerald-600 border-t-transparent rounded-full" />
+                        ) : (
+                          <FaComments size={20} />
+                        )}
+                      </button>
                     </div>
-                    <div className="mb-3">
-                      <p className="font-medium text-gray-900 mb-1">Time:</p>
-                      <p>
-                        {event.eventStartTime} – {event.eventEndTime}
-                      </p>
-                    </div>
-                    <div className="flex flex-col mb-3">
-                      <div className="flex gap-2 items-start">
-                        <FaInfoCircle className="mt-1 text-gray-400" />
-                        <p className="font-medium text-gray-900 mb-1">
-                          Max Participants
-                        </p>
-                        <span>{event.maxParticipants}</span>
+                  )}
+
+                  <div className="mb-6">
+                    {/* Disapproval Reason Alert */}
+                    {(isOwner || user?.role === 'Admin') && event.disapprovalReason && (
+                      <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
+                        <div className="bg-red-100 text-red-600 rounded-full p-2 shrink-0 mt-0.5">
+                          <FaInfoCircle size={16} />
+                        </div>
+                        <div>
+                          <h4 className="text-red-800 font-bold text-sm uppercase tracking-wide mb-1">
+                            Changes Requested / Disapproved
+                          </h4>
+                          <p className="text-red-700 text-sm leading-relaxed">
+                            {event.disapprovalReason}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full">
+                        {event.category || 'Event'}
+                      </span>
+                      <div className="flex gap-1 text-amber-400">
+                        {[...Array(5)].map((_, i) => (
+                          <FaStar key={i} size={14} className={i < 4 ? "text-amber-400" : "text-gray-200"} />
+                        ))}
                       </div>
                     </div>
-                    <div className="mb-3">
-                      <p className="font-medium text-gray-900 mb-1">
-                        Location:
-                      </p>
-                      <p>{event.location}</p>
+
+                    <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 leading-tight">
+                      {event.eventName}
+                    </h1>
+
+                    <div className="flex items-center gap-2 text-gray-500 font-medium">
+                      <span>Organized by</span>
+                      <span className="text-gray-900 font-bold underline decoration-emerald-200 decoration-2 underline-offset-4 cursor-pointer hover:decoration-emerald-400 transition-all">
+                        {event.organizerName ?? "Event Owner"}
+                      </span>
                     </div>
                   </div>
-                  <div className="my-2 flex flex-wrap gap-2 items-start">
-                    <p className="font-medium text-gray-900 mb-1">
-                      Special Arrangements
-                    </p>
-                    {specialArrangements.map((item) => (
-                      <span
-                        key={item}
-                        className="inline-block px-3 py-1 bg-gray-100 text-xs font-semibold rounded-full text-gray-600 hover:bg-gray-200 hover:text-blue-500 transition-colors"
-                      >
-                        {item}
-                      </span>
-                    ))}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                    {/* Date */}
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md transition-all">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-emerald-500 shadow-sm shrink-0">
+                        <FaList />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Date</p>
+                        <p className="font-bold text-gray-900">{event.eventDate}</p>
+                      </div>
+                    </div>
+
+                    {/* Time */}
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md transition-all">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-emerald-500 shadow-sm shrink-0">
+                        <FaSignInAlt />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Time</p>
+                        <p className="font-bold text-gray-900">{event.eventStartTime} – {event.eventEndTime}</p>
+                      </div>
+                    </div>
+
+                    {/* Location */}
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md transition-all sm:col-span-2">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-emerald-500 shadow-sm shrink-0">
+                        <FaHome />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Location</p>
+                        <p className="font-bold text-gray-900">{event.location}</p>
+                        {event.locationDetails && (
+                          <div className="flex items-center gap-1.5 mt-1.5 p-2 bg-emerald-50 rounded-lg border border-emerald-100/50">
+                            <div className="w-1 h-8 rounded-full bg-emerald-300/50 shrink-0"></div>
+                            <p className="text-sm font-medium text-emerald-800 leading-snug">
+                              {event.locationDetails}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
+
+                  {specialArrangements.length > 0 && (
+                    <div className="mb-8">
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Amenities</p>
+                      <div className="flex flex-wrap gap-2">
+                        {specialArrangements.map((item) => (
+                          <span
+                            key={item}
+                            className="inline-flex items-center px-4 py-2 rounded-xl bg-gray-100 text-sm font-semibold text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {!user ? (
+                    <button
+                      onClick={() => navigate('/login')}
+                      className="w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                    >
+                      <FaSignInAlt size={20} /> Login to Join Event
+                    </button>
+                  ) : user && !isOwner && user.role !== 'EventOwner' && (
+                    <button
+                      onClick={() => {
+                        if (isJoined) return;
+                        if (user.role === "EventOwner") {
+                          Swal.fire({
+                            icon: "info",
+                            title: "Organizer Account",
+                            text: "Please switch to a participant account to join events.",
+                            confirmButtonColor: "#059669",
+                          });
+                          return;
+                        }
+                        setShowJoinModal(true);
+                      }}
+                      disabled={isJoined}
+                      className={`w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${isJoined
+                        ? "bg-gray-100 text-gray-400 shadow-none cursor-not-allowed"
+                        : "bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                        }`}
+                    >
+                      {isJoined ? (
+                        <>
+                          <FaBan size={18} /> Already Joined
+                        </>
+                      ) : (
+                        <>
+                          <FaUserPlus size={20} /> Join Event
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
-
-                {user && !isOwner && <button
-                  onClick={() => {
-                    if (isJoined) return;
-
-                    if (!user) {
-                      setShowLoginPrompt(true);
-                      return;
-                    }
-                    if (user.role === "EventOwner") {
-                      Swal.fire({
-                        icon: "info",
-                        title: "You are the organizer",
-                        text: "Event owners cannot join their own event as participants.",
-                        confirmButtonColor: "#008000",
-                        confirmButtonText: "OK",
-                        background: "#ffffff",
-                        color: "#000000",
-                      });
-                      return;
-                    }
-                    setShowJoinModal(true);
-                  }}
-                  disabled={isJoined}
-                  className={`w-full md:w-auto px-10 py-3 cursor-pointer border border-black font-medium rounded-sm transition-colors text-sm ${
-                    isJoined
-                      ? "bg-gray-100 text-gray-500 cursor-not-allowed border-gray-300"
-                      : "text-black bg-white hover:bg-gray-50"
-                  }`}
-                >
-                  {isJoined ? "Already Joined" : "Join Event"}
-                </button>}
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-8">
-              <div className="md:w-1/2 border border-gray-200 p-6 rounded-lg">
-                <h3 className="text-lg font-normal mb-4 text-gray-800">
-                  Description:
-                </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">
+            {/* Description & Map Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Description Card */}
+              <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] h-full">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+                    <FaInfoCircle size={24} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900">About Event</h3>
+                </div>
+                <div className="prose prose-lg text-gray-600 leading-relaxed">
                   {event.eventDescription}
-                </p>
+                </div>
               </div>
 
-              <div className="md:w-1/2">
-                <div className="w-full h-full min-h-[250px] bg-gray-100 rounded-lg overflow-hidden relative z-0">
+              {/* Map Card */}
+              <div className="bg-white rounded-[2rem] p-2 shadow-[0_10px_30px_rgba(0,0,0,0.05)] h-[400px] lg:h-auto overflow-hidden">
+                <div className="w-full h-full rounded-[1.5rem] overflow-hidden relative">
                   <EventMap
                     lat={event.coordinates ? event.coordinates[0] : 50.552}
                     lng={event.coordinates ? event.coordinates[1] : 9.675}
                     locationName={event.location}
                   />
+                  {/* Map Overlay Button */}
+                  <a
+                    href={`https://maps.google.com/?q=${event.location}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute bottom-4 right-4 bg-white/90 backdrop-blur shadow-lg px-4 py-2 rounded-xl text-sm font-bold text-gray-800 hover:bg-emerald-500 hover:text-white transition-all flex items-center gap-2"
+                  >
+                    <FaMapMarkerAlt /> Open in Maps
+                  </a>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </main>
 
-      {}
       {showJoinModal && (
         <JoinEventForm onClose={() => setShowJoinModal(false)} event={event} />
       )}
 
-      {}
       {showLoginPrompt && (
         <LoginPromptModal onClose={() => setShowLoginPrompt(false)} />
       )}

@@ -38,9 +38,14 @@ const OrganizerDashboard = () => {
 
     const [activeChatData, setActiveChatData] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [editingEvent, setEditingEvent] = useState(null);
+    const [editingEvent, setEditingEvent] = useState(location.state?.editingEvent || null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const pageSize = 6;
 
     const organizerMenuItems = getSidebarItems(user);
 
@@ -60,10 +65,15 @@ const OrganizerDashboard = () => {
                 const response = await apiService.ownerEvents({
                     search: searchTerm,
                     status: statusFilter || undefined,
-                    pageSize: 50
+                    page: currentPage,
+                    pageSize: pageSize
                 });
 
                 const items = apiService.normalizeEvents(response.data || []);
+
+                if (response.meta) {
+                    setTotalPages(response.meta.totalPages);
+                }
 
                 setEvents(items);
             } catch (err) {
@@ -74,6 +84,11 @@ const OrganizerDashboard = () => {
         };
 
         loadEvents();
+    }, [statusFilter, searchTerm, currentPage]);
+
+    // Reset page when filters change
+    useEffect(() => {
+        setCurrentPage(1);
     }, [statusFilter, searchTerm]);
 
     const eventData = (e) => ({
@@ -200,6 +215,11 @@ const OrganizerDashboard = () => {
                         }}
                         onEditClick={handleEditEvent}
                         onDeleteClick={handleDeleteEvent}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
                     />
                 );
 
@@ -222,10 +242,10 @@ const OrganizerDashboard = () => {
                 return <AnalyticsView />;
 
             case 'inbox':
-                return <ChatContainer user={user}/>;
+                return <ChatContainer user={user} targetEventId={location.state?.targetEventId} />;
 
             case 'chat':
-                return <ChatContainer user={user}/>;
+                return <ChatContainer user={user} targetEventId={location.state?.targetEventId} />;
 
             default:
                 return (
@@ -248,8 +268,6 @@ const OrganizerDashboard = () => {
             <main className="flex-1 flex flex-col h-full overflow-hidden">
                 <DashboardHeader
                     user={user}
-                    searchTerm={searchTerm}
-                    onSearchChange={setSearchTerm}
                     onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
                 />
                 <div className="flex-1 overflow-y-auto p-8">

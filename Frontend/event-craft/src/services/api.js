@@ -1,6 +1,7 @@
 import { filter } from 'framer-motion/client';
 import { MOCK_EVENTS } from '../data/mockEvents';
 import api from '../lib/api';
+import { resolveImageUrl } from "../utils/imageUtils";
 
 const apiService = {
     async getBannerEvents() {
@@ -50,9 +51,7 @@ const apiService = {
                     e.latitude != null && e.longitude != null
                         ? [e.latitude, e.longitude]
                         : null,
-                eventThumbnail: e.event_banner
-                    ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                    : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                eventThumbnail: resolveImageUrl(e.event_banner) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
                 organizerName: e?.User?.full_name || 'Event Owner',
                 status: e.status || 'Pending',
                 owner_id: e.owner_id,
@@ -85,15 +84,15 @@ const apiService = {
             specialArrangements: e.special_arrangements || e.specialArrangements || 'No Special Arrangements',
             maxParticipants: e.max_participants ?? e.maxParticipants ?? null,
             location: e.location || '',
+            locationDetails: e.location_details || e.locationDetails || null,
             eventLocation: e.location || e.eventLocation || '',
             coordinates: (e.latitude != null && e.longitude != null) ? [e.latitude, e.longitude] : null,
-            eventThumbnail: e.event_banner
-                ? (e.event_banner.startsWith('http') ? e.event_banner : `${FILE_BASE}/${e.event_banner}`)
-                : (e.eventThumbnail && !e.eventThumbnail.startsWith('http') ? `${FILE_BASE}/${e.eventThumbnail}` : (e.eventThumbnail || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')),
+            eventThumbnail: resolveImageUrl(e.event_banner) || resolveImageUrl(e.eventThumbnail) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
             priceValue: Number(e.price) || 0,
             owner_id: e.owner_id,
+            disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
         }));
     },
 
@@ -196,6 +195,7 @@ const apiService = {
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
+        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         data.append('latitude', form.latitude || '');
@@ -236,6 +236,7 @@ const apiService = {
         data.append('petsAllowed', form.petsAllowed === 'Yes');
         data.append('specialArrangements', form.specialArrangements);
         data.append('eventLocation', form.eventLocation);
+        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         data.append('latitude', form.latitude || '');
@@ -265,7 +266,14 @@ const apiService = {
         params.append('page', page);
         params.append('pageSize', pageSize);
         if (search) params.append('search', search);
-        if (status) params.append('status', status);
+        if (status) {
+            if (status === 'ChangesRequested') {
+                params.append('status', 'Pending');
+                params.append('hasDisapprovalReason', 'true');
+            } else {
+                params.append('status', status);
+            }
+        }
         if (eventId) params.append('eventId', eventId);
         if (categoryId) params.append('categoryId', categoryId);
 

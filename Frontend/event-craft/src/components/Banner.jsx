@@ -1,51 +1,43 @@
-import React, { useState, useEffect } from 'react'
-import BannerImage from '../assets/banner.jpg'
-import apiService from '../services/api'
+import React from 'react'
+import BannerImage from '../assets/hero-bg.png'
 export default function Banner({ onDiscoverEvents }) {
-  const [bannerEvent, setBannerEvent] = useState(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const fetchBannerData = async () => {
-      try {
-        const data = await apiService.getBannerEvents();
-        if (data && data.length > 0) {
-          setBannerEvent(data[0]);
-        }
-      } catch (error) {
-        console.log("Using default banner (Backend might be offline or no events):", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchBannerData();
-  }, []);
+
   const handleDiscoverEvents = () => {
     if (onDiscoverEvents) onDiscoverEvents();
   };
-  const title = bannerEvent?.eventName || "EventCraft";
-  const description = bannerEvent?.eventDescription || "Your Hochschule Fulda campus, your events, your community.";
-  const image = bannerEvent?.eventThumbnail || BannerImage;
+  const title = "EventCraft";
+  const description = "Your Hochschule Fulda campus, your events, your community.";
+  const image = BannerImage;
   return (
     <section className="w-full px-4 py-8 md:py-12">
-      <div className="mx-auto max-w-6xl rounded-[40px] md:rounded-[48px] border border-emerald-100 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 text-white shadow-sm overflow-hidden relative">
-        <div className="absolute inset-0 z-0 opacity-20">
-          <img src={image} alt={title} className="w-full h-full object-cover" />
-        </div>
-        <div className="relative z-10 px-6 py-10 md:px-16 md:py-16 flex flex-col items-start gap-4 md:gap-6">
-          <h1 className="text-3xl md:text-5xl font-extrabold leading-tight">
+      <div className="mx-auto max-w-6xl rounded-[40px] md:rounded-[48px] border border-emerald-100 bg-emerald-900 text-white shadow-xl overflow-hidden relative">
+        {/* Parallax Background */}
+        <div
+          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `url(${image})`,
+            backgroundAttachment: 'fixed',
+            backgroundPosition: 'center',
+            backgroundSize: 'cover'
+          }}
+        />
+
+        {/* Overlay for readability - Soothing gradient */}
+        <div className="absolute inset-0 z-0 bg-gradient-to-r from-emerald-900/90 via-emerald-900/60 to-transparent" />
+
+        <div className="relative z-10 px-6 py-16 md:px-16 md:py-24 flex flex-col items-start gap-4 md:gap-6">
+          <h1 className="text-3xl md:text-5xl font-extrabold leading-tight text-white drop-shadow-sm">
             {title}
           </h1>
-          <p className="max-w-2xl text-sm md:text-lg font-medium text-emerald-50">
+          <p className="max-w-2xl text-sm md:text-lg font-medium text-emerald-50/90 leading-relaxed">
             {description}
           </p>
-          <p className="max-w-3xl text-sm md:text-base text-emerald-50/90">
-            Discover, plan, and share everything happening around Hochschule Fulda in one place – from
-            lectures and workshops to cultural nights, student clubs, and sports events. EventCraft
-            makes it easy for students, staff, and alumni to stay connected, find their next experience,
-            and help create a more vibrant, welcoming campus life.
+          <p className="max-w-xl text-sm md:text-base text-emerald-100/80 leading-relaxed">
+            Discover, plan, and share everything happening around Hochschule Fulda. EventCraft
+            makes it easy to stay connected and find your next meaningful experience.
           </p>
           <button
-            className="mt-2 inline-flex cursor-pointer items-center rounded-full bg-white px-6 py-2 text-sm md:text-base font-semibold text-emerald-600 shadow-md hover:bg-emerald-50 transition"
+            className="mt-4 inline-flex cursor-pointer items-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-8 py-3 text-sm md:text-base font-semibold text-white shadow-lg hover:bg-white hover:text-emerald-900 transition-all duration-300 transform hover:-translate-y-1"
             onClick={handleDiscoverEvents}
           >
             Discover Events

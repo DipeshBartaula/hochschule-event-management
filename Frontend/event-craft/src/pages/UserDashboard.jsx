@@ -33,7 +33,6 @@ const UserDashboard = () => {
     setSearchParams({ tab: activeView });
   }, [activeView, setSearchParams]);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -77,17 +76,17 @@ const UserDashboard = () => {
 
   useEffect(() => {
     console.log('Location state changed:', location.state);
-    
+
     if (location.state?.activeView) {
       setActiveView(location.state.activeView);
       console.log('Setting activeView to:', location.state.activeView);
     }
-    
+
     if (location.state?.targetChatId) {
       setTargetChatId(location.state.targetChatId);
       console.log('Setting targetChatId to:', location.state.targetChatId);
     }
-    
+
     if (location.state?.chatData) {
       setActiveChatData(location.state.chatData);
       console.log('Setting chatData to:', location.state.chatData);
@@ -121,7 +120,6 @@ const UserDashboard = () => {
           <MyEventsList
             userId={user?.user_id}
             onOpenEventChat={handleOpenEventChat}
-            searchTerm={searchTerm}
           />
         );
 
@@ -129,20 +127,19 @@ const UserDashboard = () => {
         return selectedEvent ? (
           <ChatContainer user={user}
             targetChatId={targetChatId}
-            onBack={handleBackFromChat}/>
+            onBack={handleBackFromChat} />
         ) : (
           <MyEventsList
             userId={user?.user_id}
             onOpenEventChat={handleOpenEventChat}
-            searchTerm={searchTerm}
           />
         );
 
       case "inbox":
-        return <ChatContainer user={user}/>;
+        return <ChatContainer user={user} />;
 
       case "private-chat":
-        return <ChatContainer user={user} targetChatId={targetChatId}/>;
+        return <ChatContainer user={user} targetChatId={targetChatId} />;
 
       case "coffee":
         return <CoffeeBuddy />;
@@ -179,8 +176,6 @@ const UserDashboard = () => {
       <main className="flex-1 flex flex-col h-full overflow-hidden">
         <DashboardHeader
           user={user}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
           onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
           notificationCount={notificationCount}
           showNotifications={showNotifications}

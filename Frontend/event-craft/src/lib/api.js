@@ -27,6 +27,8 @@ export async function registerUser(payload) {
   return res;
 }
 
+import { resolveImageUrl } from "../utils/imageUtils";
+
 const mapEvent = (e) => ({
   ...e,
   eventId: e.event_id,
@@ -35,9 +37,8 @@ const mapEvent = (e) => ({
   eventDate: e.event_date,
   eventTime: e.event_start_time,
   category: e.Category?.name || 'Uncategorized',
-  eventThumbnail: e.event_banner
-    ? `${API_BASE}${e.event_banner.startsWith('/') ? e.event_banner.slice(1) : e.event_banner}`
-    : '/placeholder-event.jpg',
+  locationDetails: e.location_details || null,
+  eventThumbnail: resolveImageUrl(e.event_banner) || '/placeholder-event.jpg',
 });
 
 export async function fetchPendingEvents(params = {}) {

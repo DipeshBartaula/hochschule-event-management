@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import chatService from "../features/chat/api/chatService";
 import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import { useAuth } from "../context/AuthProvider";
@@ -99,6 +100,28 @@ export default function AdminUsersList() {
   const handleRoleFilter = (role) => {
     setRoleFilter(role);
     setCurrentPage(1);
+  };
+
+  const handleChatWithUser = async (targetUserId) => {
+    try {
+      console.log("Opening chat with user:", targetUserId);
+
+      // Create or get the private chat
+      const chatGroup = await chatService.startPrivateChat({
+        senderId: user.user_id,
+        receiverId: targetUserId
+      });
+
+      console.log("Chat group created/retrieved:", chatGroup);
+
+      // Navigate to messages page with the chat group ID
+      navigate("/admin/messages", {
+        state: { targetChatId: chatGroup.chat_group_id }
+      });
+    } catch (error) {
+      console.error("Error opening chat:", error);
+      toast.error(error.message || "Failed to open chat");
+    }
   };
 
   return (
@@ -301,6 +324,15 @@ export default function AdminUsersList() {
                                   ) : (
                                     <FaUserCheck />
                                   )}
+                                </button>
+                              )}
+                              {userItem.user_id !== user.user_id && (
+                                <button
+                                  onClick={() => handleChatWithUser(userItem.user_id)}
+                                  className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors border border-emerald-200"
+                                  title="Chat with user"
+                                >
+                                  <FaComments />
                                 </button>
                               )}
                               <button

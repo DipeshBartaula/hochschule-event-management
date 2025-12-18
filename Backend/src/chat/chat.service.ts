@@ -4,7 +4,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 
 @Injectable()
 export class ChatService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async saveMessage(chat_group_id: number, sender_id: number, content: string) {
     try {
@@ -235,6 +235,7 @@ export class ChatService {
             type: group.type,
             last_message: group.ChatMessage[0] || '',
             unread_count: unreadCount,
+            event_id: group.event_id,
           };
         }),
       );

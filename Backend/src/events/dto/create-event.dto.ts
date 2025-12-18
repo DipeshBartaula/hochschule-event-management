@@ -55,7 +55,7 @@ export class CreateEventDto {
   @Type(() => Boolean)
   petsAllowed!: boolean;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     example: 'Wheelchair accessible, Sign language interpreter available',
     description: 'Special arrangements for the event'
   })
@@ -64,14 +64,23 @@ export class CreateEventDto {
   @MaxLength(500)
   specialArrangements?: string;
 
-  @ApiProperty({ 
-    example: 'Berlin, Germany', 
+  @ApiProperty({
+    example: 'Berlin, Germany',
     description: 'Location address or name'
   })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   eventLocation!: string;
+
+  @ApiPropertyOptional({
+    example: 'Hall 25, Booth 10',
+    description: 'Specific location details like building, floor, room, etc.'
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  locationDetails?: string;
 
   @ApiPropertyOptional({ example: 100 })
   @IsOptional()

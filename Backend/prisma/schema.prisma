@@ -63,6 +63,7 @@ model Event {
   latitude            Float           @db.Double
   longitude           Float           @db.Double
   location            String          @db.VarChar(255)
+  location_details    String?         @db.VarChar(255)
   event_type          String
   owner_id            Int
   status              Event_status    @default(Pending)

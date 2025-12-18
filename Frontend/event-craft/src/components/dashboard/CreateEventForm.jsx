@@ -1,9 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { FaPlusCircle, FaArrowRight, FaSpinner, FaUpload } from 'react-icons/fa';
+import {
+    FaPlusCircle,
+    FaArrowRight,
+    FaSpinner,
+    FaUpload,
+    FaHeading,
+    FaAlignLeft,
+    FaTags,
+    FaCalendarAlt,
+    FaClock,
+    FaMapMarkerAlt,
+    FaUsers,
+    FaImage,
+    FaMagic,
+    FaTimes,
+    FaCheck,
+    FaEuroSign,
+    FaPlus
+} from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
 import { fetchCategories } from '../../lib/api';
 import Swal from 'sweetalert2';
-import { s } from 'framer-motion/client';
+import Input from '../ui/Input';
+import Select from '../ui/Select';
+
+import TextArea from '../ui/TextArea';
+import LocationAutocomplete from '../ui/LocationAutocomplete';
 
 const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     const defaultData = {
@@ -14,10 +36,11 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         eventDate: '',
         eventStartTime: '',
         eventEndTime: '',
-        specialArrangements: '', // store as string for formData simplicity, or handle separately
+        specialArrangements: '',
         eventLocation: '',
         maxParticipants: '',
         price: '',
+        locationDetails: '',
         latitude: '',
         longitude: '',
         eventType: '',
@@ -44,10 +67,9 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
 
     const fileInputRef = React.useRef(null);
 
-    // Separate state for the multi-select array
     const [selectedArrangements, setSelectedArrangements] = useState([]);
     const [isArrangementOpen, setIsArrangementOpen] = useState(false);
-    const [customArrangement, setCustomArrangement] = useState('');
+    const [inputValue, setInputValue] = useState('');
     const [allArrangementOptions, setAllArrangementOptions] = useState(ARRANGEMENT_OPTIONS);
     const [categories, setCategories] = useState([]);
 
@@ -60,7 +82,6 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
     useEffect(() => {
         if (initialData) {
             setFormData(prev => ({ ...prev, ...initialData }));
-            // Parse comma-separated string back to array
             if (initialData.specialArrangements && initialData.specialArrangements !== 'None') {
                 setSelectedArrangements(initialData.specialArrangements.split(', '));
             } else {
@@ -117,7 +138,6 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
             );
             setBannerPreview(imageUrl);
 
-            // Turn URL into File so backend sees a real file
             const res = await fetch(imageUrl);
             const blob = await res.blob();
             const file = new File([blob], "ai-banner.png", { type: blob.type || "image/png" });
@@ -125,7 +145,7 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
             setFormData(prev => ({
                 ...prev,
                 bannerFile: file,
-                eventThumbnail: imageUrl,   // keep preview
+                eventThumbnail: imageUrl,
             }));
         } catch (error) {
             Swal.fire({
@@ -149,38 +169,37 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         });
     };
 
-    const handleAddCustomArrangement = () => {
-        const trimmed = customArrangement.trim();
+    const handleAddCustomArrangement = (customValue = inputValue) => {
+        const trimmed = customValue.trim();
         if (trimmed && !allArrangementOptions.includes(trimmed)) {
-            // Add to the options list
             setAllArrangementOptions(prev => [...prev, trimmed]);
-            // Also select it
             setSelectedArrangements(prev => [...prev, trimmed]);
-            setCustomArrangement('');
+            setInputValue('');
         } else if (trimmed && allArrangementOptions.includes(trimmed)) {
-            // If it already exists, just select it
             if (!selectedArrangements.includes(trimmed)) {
                 setSelectedArrangements(prev => [...prev, trimmed]);
             }
-            setCustomArrangement('');
+            setInputValue('');
         }
     };
 
-    const handleCustomInputKeyDown = (e) => {
+    const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             handleAddCustomArrangement();
         }
     };
 
+    const filteredOptions = allArrangementOptions.filter(option =>
+        option.toLowerCase().includes(inputValue.toLowerCase())
+    );
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Join the array into a string
         const arrangementString = selectedArrangements.length > 0
             ? selectedArrangements.join(', ')
             : 'None';
 
-        // Exclude petsAllowed from submission if it was in formData
         const { petsAllowed, ...rest } = formData;
 
         onSubmit({
@@ -204,143 +223,168 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         }
     };
 
+    const handleLocationSelect = (locationData) => {
+        setFormData(prev => ({
+            ...prev,
+            eventLocation: locationData.display_name,
+            latitude: parseFloat(locationData.lat),
+            longitude: parseFloat(locationData.lon)
+        }));
+    };
+
     const triggerFileInput = () => {
         fileInputRef.current.click();
     };
 
-    return (
-        <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6">{initialData ? 'Edit Event' : 'Create New Event'}</h2>
-            <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {/* Left Column - Form Fields */}
-                    <div className="md:col-span-2 space-y-6">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
-                                Event Title <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                name="eventTitle"
-                                value={formData.eventTitle}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-                                placeholder="e.g. Annual Tech Conference"
-                                required
-                            />
-                        </div>
 
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
-                                Event Description <span className="text-red-500">*</span>
-                            </label>
-                            <textarea
-                                name="eventDescription"
-                                value={formData.eventDescription}
-                                onChange={handleChange}
-                                rows="6"
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all resize-none"
-                                placeholder="Describe your event..."
-                                required
-                            ></textarea>
-                        </div>
+
+    const dropdownRef = React.useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsArrangementOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    return (
+        <div className="max-w-5xl mx-auto">
+            <div className="flex items-center justify-between mb-8">
+                <div>
+                    <h2 className="text-3xl font-black text-gray-900 tracking-tight">
+                        {initialData ? 'Edit Event' : 'Create New Event'}
+                    </h2>
+                    <p className="text-gray-500 mt-1">Fill in the details to publish your event to the world.</p>
+                </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] border border-gray-100">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    {/* Left Column - Form Fields */}
+                    <div className="lg:col-span-2 space-y-8">
+
+                        <Input
+                            label="Event Title"
+                            name="eventTitle"
+                            value={formData.eventTitle}
+                            onChange={handleChange}
+                            placeholder="e.g. Annual Tech Conference 2024"
+                            required
+                            icon={FaHeading}
+                        />
+
+                        <TextArea
+                            label="Event Description"
+                            name="eventDescription"
+                            value={formData.eventDescription}
+                            onChange={handleChange}
+                            rows="6"
+                            placeholder="Tell people what's special about your event..."
+                            required
+                            icon={FaAlignLeft}
+                        />
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
-                                <div className="relative">
-                                    <select
-                                        name="eventCategory"
-                                        value={formData.eventCategory}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none appearance-none bg-white"
-                                    >
-                                        {categories.map(option => (
-                                            <option key={option.category_id} value={option.category_id}>
-                                                {option.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <FaArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" size={12} />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">
-                                    Event Date <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="date"
-                                    name="eventDate"
-                                    value={formData.eventDate}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
+                            <Select
+                                label="Category"
+                                name="eventCategory"
+                                value={formData.eventCategory}
+                                onChange={handleChange}
+                                icon={FaTags}
+                                required
+                            >
+                                {categories.map(option => (
+                                    <option key={option.category_id} value={option.category_id}>
+                                        {option.name}
+                                    </option>
+                                ))}
+                            </Select>
+
+                            <Input
+                                label="Event Date"
+                                type="date"
+                                name="eventDate"
+                                value={formData.eventDate}
+                                onChange={handleChange}
+                                required
+                                icon={FaCalendarAlt}
+                            />
                         </div>
 
                         <div className="grid grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">
-                                    Start Time <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="time"
-                                    name="eventStartTime"
-                                    value={formData.eventStartTime}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">
-                                    End Time <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="time"
-                                    name="eventEndTime"
-                                    value={formData.eventEndTime}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
-                                Location <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                name="eventLocation"
-                                value={formData.eventLocation}
+                            <Input
+                                label="Start Time"
+                                type="time"
+                                name="eventStartTime"
+                                value={formData.eventStartTime}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all"
-                                placeholder="e.g. City Convention Center"
                                 required
+                                icon={FaClock}
+                            />
+                            <Input
+                                label="End Time"
+                                type="time"
+                                name="eventEndTime"
+                                value={formData.eventEndTime}
+                                onChange={handleChange}
+                                required
+                                icon={FaClock}
                             />
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Max Participants</label>
-                            <input
+                        <LocationAutocomplete
+                            label="Location"
+                            name="eventLocation"
+                            value={formData.eventLocation}
+                            onChange={handleChange}
+                            onSelect={handleLocationSelect}
+                            required
+                        />
+
+                        <Input
+                            label="Specific Location Details (Optional)"
+                            type="text"
+                            name="locationDetails"
+                            value={formData.locationDetails}
+                            onChange={handleChange}
+                            placeholder="e.g. Hall 25, Room 3C"
+                            icon={FaMapMarkerAlt}
+                        />
+
+                        <div className="grid grid-cols-2 gap-6">
+                            <Input
+                                label="Max Participants"
                                 type="number"
                                 name="maxParticipants"
                                 value={formData.maxParticipants}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none"
                                 placeholder="e.g. 100"
+                                icon={FaUsers}
+                                required
+                            />
+                            <Input
+                                label="Price (€)"
+                                type="number"
+                                name="price"
+                                value={formData.price}
+                                onChange={handleChange}
+                                placeholder="0.00"
+                                icon={FaEuroSign}
                             />
                         </div>
                     </div>
 
                     {/* Right Column - Banner & Submit */}
-                    <div className="space-y-6">
+                    <div className="space-y-8">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
-                                Event Banner
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FaImage /> Event Banner <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="file"
@@ -348,141 +392,168 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                 onChange={handleFileChange}
                                 className="hidden"
                                 accept="image/*"
-                                id="banner-upload"
                             />
-                            <div className="border-2 border-dashed border-gray-300 rounded-2xl h-48 flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors bg-gray-50 overflow-hidden relative">
-                                {formData.eventThumbnail || bannerPreview ? (
-                                    <div className="w-full h-full relative group">
-                                        <img
-                                            src={formData.eventThumbnail || bannerPreview}
-                                            alt="Event banner"
-                                            className="w-full h-full object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <span className="text-white font-medium">Click to change</span>
+
+                            <div className="relative group cursor-pointer" onClick={triggerFileInput}>
+                                <div className={`aspect-[4/3] rounded-3xl overflow-hidden border-2 border-dashed transition-all duration-300 ${formData.eventThumbnail || bannerPreview
+                                    ? 'border-transparent shadow-lg'
+                                    : 'border-gray-200 bg-gray-50 hover:bg-gray-100 hover:border-emerald-300'
+                                    }`}>
+                                    {formData.eventThumbnail || bannerPreview ? (
+                                        <>
+                                            <img
+                                                src={formData.eventThumbnail || bannerPreview}
+                                                alt="Event banner"
+                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                            />
+                                            <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-sm">
+                                                <div className="p-3 bg-white/20 rounded-full mb-2 backdrop-blur-md">
+                                                    <FaUpload className="text-white text-xl" />
+                                                </div>
+                                                <span className="text-white font-bold text-sm tracking-wide">Change Image</span>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 px-6 text-center">
+                                            <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center mb-4 text-emerald-500 group-hover:scale-110 transition-transform">
+                                                <FaImage size={24} />
+                                            </div>
+                                            <span className="font-bold text-gray-600 mb-1 block">Upload Banner</span>
+                                            <span className="text-xs">Supports JPG, PNG, WEBP</span>
                                         </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <FaPlusCircle size={32} className="mb-2" />
-                                        <span className="text-sm font-medium">Add event banner</span>
-                                    </>
-                                )}
+                                    )}
+                                </div>
                             </div>
-                            <div className="flex flex-col gap-3 mt-3">
+
+                            <div className="flex gap-3 mt-4">
                                 <button
                                     type="button"
                                     onClick={triggerFileInput}
-                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                                    className="flex-1 cursor-pointer py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition-all flex items-center justify-center gap-2"
                                 >
-                                    <FaUpload size={16} />
-                                    <span>Upload Image</span>
+                                    <FaUpload /> Upload
                                 </button>
-
                                 <button
                                     type="button"
                                     onClick={handleGenerateAI}
                                     disabled={isGenerating}
-                                    className="flex-1 cursor-pointer py-2.5 rounded-xl border border-black text-black font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="flex-1 cursor-pointer py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
-                                    {isGenerating ? (
-                                        <>
-                                            <FaSpinner className="animate-spin" />
-                                            <span>Generating...</span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span>✨</span> Generate with AI
-                                        </>
-                                    )}
+                                    {isGenerating ? <FaSpinner className="animate-spin" /> : <FaMagic />}
+                                    <span>Generate AI</span>
                                 </button>
                             </div>
                         </div>
 
-                        {/* Special Arrangements Multi-Select */}
+                        {/* Special Arrangements - Sleek Select */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Special Arrangements</label>
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsArrangementOpen(!isArrangementOpen)}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-left bg-white focus:border-black focus:ring-1 focus:ring-black outline-none flex justify-between items-center"
-                                >
-                                    <span className={selectedArrangements.length === 0 ? 'text-gray-400' : 'text-gray-900'}>
-                                        {selectedArrangements.length === 0
-                                            ? 'Select arrangements...'
-                                            : `${selectedArrangements.length} selected`}
-                                    </span>
-                                    <FaArrowRight className={`text-gray-400 transition-transform ${isArrangementOpen ? '-rotate-90' : 'rotate-90'}`} size={12} />
-                                </button>
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FaCheck /> Amenities & Access
+                            </label>
 
-                                {isArrangementOpen && (
-                                    <div className="absolute w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-hidden p-2">
-                                        <div className="max-h-48 overflow-y-auto">
-                                            {allArrangementOptions.map((option) => (
-                                                <label key={option} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selectedArrangements.includes(option)}
-                                                        onChange={() => toggleArrangement(option)}
-                                                        className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black"
-                                                    />
-                                                    <span className="text-xs text-gray-700">{option}</span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                        <div className="border-t border-gray-200 mt-2 pt-2">
-                                            <div className="flex gap-1">
-                                                <input
-                                                    type="text"
-                                                    value={customArrangement}
-                                                    onChange={(e) => setCustomArrangement(e.target.value)}
-                                                    onKeyDown={handleCustomInputKeyDown}
-                                                    placeholder="Add custom arrangement..."
-                                                    className="flex-1 px-2 py-2 text-xs border border-gray-300 rounded-lg focus:border-black focus:ring-1 focus:ring-black outline-none"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={handleAddCustomArrangement}
-                                                    className="px-4 py-2 bg-black text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-                                                >
-                                                    Add
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 mb-4">
                                 {selectedArrangements.map(item => (
                                     <span
                                         key={item}
                                         onClick={() => toggleArrangement(item)}
-                                        className="inline-block px-3 py-1 bg-gray-100 text-xs font-semibold rounded-full text-gray-600 cursor-pointer hover:bg-gray-200 hover:text-red-500 transition-colors"
-                                        title="Click to remove"
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg cursor-pointer hover:bg-red-100 hover:text-red-700 transition-colors group"
                                     >
-                                        {item} ×
+                                        {item}
+                                        <FaTimes size={10} className="opacity-50 group-hover:opacity-100" />
                                     </span>
                                 ))}
                             </div>
+
+                            <div className="relative" ref={dropdownRef}>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        value={inputValue}
+                                        onChange={(e) => {
+                                            setInputValue(e.target.value);
+                                            setIsArrangementOpen(true);
+                                        }}
+                                        onFocus={() => setIsArrangementOpen(true)}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder="Search or add amenities..."
+                                        className="w-full px-5 py-4 bg-gray-50 hover:bg-white rounded-2xl text-left font-medium text-gray-900 shadow-inner hover:shadow-lg hover:shadow-gray-200/50 transition-all outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsArrangementOpen(!isArrangementOpen)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-gray-400 hover:text-emerald-500 transition-colors cursor-pointer"
+                                    >
+                                        <FaPlusCircle className={`transform transition-transform duration-300 ${isArrangementOpen ? 'rotate-45' : ''}`} />
+                                    </button>
+                                </div>
+
+                                {isArrangementOpen && (
+                                    <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-3 z-[60] animate-in fade-in slide-in-from-top-2">
+                                        <div className="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
+                                            {/* Matches */}
+                                            {filteredOptions.length > 0 ? (
+                                                filteredOptions.map((option) => (
+                                                    <label key={option} className="flex items-center gap-3 p-3 hover:bg-emerald-50 rounded-xl cursor-pointer transition-colors group">
+                                                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${selectedArrangements.includes(option) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 group-hover:border-emerald-400'
+                                                            }`}>
+                                                            {selectedArrangements.includes(option) && <FaCheck size={10} className="text-white" />}
+                                                        </div>
+                                                        <span className={`text-sm font-medium ${selectedArrangements.includes(option) ? 'text-emerald-900' : 'text-gray-600'}`}>
+                                                            {option}
+                                                        </span>
+                                                        <input
+                                                            type="checkbox"
+                                                            className="hidden"
+                                                            checked={selectedArrangements.includes(option)}
+                                                            onChange={() => toggleArrangement(option)}
+                                                        />
+                                                    </label>
+                                                ))
+                                            ) : (
+                                                <div className="p-4 text-center text-gray-500 text-sm">
+                                                    No standard matches found.
+                                                </div>
+                                            )}
+
+                                            {/* Create New Option */}
+                                            {inputValue && !allArrangementOptions.some(opt => opt.toLowerCase() === inputValue.toLowerCase()) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleAddCustomArrangement()}
+                                                    className="w-full flex items-center gap-3 p-3 bg-emerald-50/50 hover:bg-emerald-100/50 rounded-xl cursor-pointer transition-colors text-emerald-700 mt-2"
+                                                >
+                                                    <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center">
+                                                        <FaPlus size={10} className="text-emerald-600" />
+                                                    </div>
+                                                    <div className="text-left">
+                                                        <span className="text-xs font-bold uppercase tracking-wider opacity-60 block">Create new</span>
+                                                        <span className="font-bold">{inputValue}</span>
+                                                    </div>
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
-                        <div className="flex gap-4 mt-8 pt-6 border-t border-gray-100">
+                        <div className="pt-6 border-t border-gray-100 space-y-3">
+                            <button
+                                type="submit"
+                                className="w-full cursor-pointer py-4 bg-black text-white rounded-2xl font-bold text-lg hover:bg-emerald-600 hover:shadow-lg hover:shadow-emerald-200 hover:-translate-y-0.5 transition-all active:scale-[0.98]"
+                            >
+                                {initialData ? 'Update Event' : 'Create Event'}
+                            </button>
+
                             {onCancel && (
                                 <button
                                     type="button"
                                     onClick={onCancel}
-                                    className="w-1/3 cursor-pointer py-4 bg-gray-100 text-gray-700 rounded-xl font-bold hover:bg-gray-200 transition-transform hover:scale-[1.02]"
+                                    className="w-full cursor-pointer py-3 text-gray-500 font-bold hover:text-gray-800 transition-colors"
                                 >
                                     Cancel
                                 </button>
                             )}
-                            <button
-                                type="submit"
-                                className="flex-1 text-sm cursor-pointer py-4 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform hover:scale-[1.02] shadow-lg"
-                            >
-                                {initialData ? 'Update Event' : 'Submit for Approval'}
-                            </button>
                         </div>
                     </div>
                 </div>
