@@ -43,3 +43,20 @@ $ docker-compose down
     ```sh
       $ docker-compose down
     ```
+
+## Troubleshooting
+
+### Cache Issues During Development
+
+If you experience routing issues or see stale code when testing (especially with Chrome DevTools remote debugging):
+
+**Clear Vite cache:**
+```bash
+rm -rf Frontend/event-craft/node_modules/.vite
+```
+
+**For Chrome DevTools debugging:**
+- Enable "Disable cache" in the Network tab
+- Do hard refresh: `Ctrl+Shift+R` (Windows/Linux) or `Cmd+Shift+R` (Mac)
+
+**Note:** Chrome DevTools remote debugging instances have more aggressive caching than regular browser windows.
