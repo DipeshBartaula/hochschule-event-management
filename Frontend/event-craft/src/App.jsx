@@ -24,6 +24,7 @@ import DashboardAdmin from './pages/DashboardAdmin';
 import AdminConfiguration from './pages/AdminConfiguration';
 import AdminMessages from './pages/AdminMessages';
 import AdvancedSearch from './pages/AdvancedSearch';
+import UserProfile from './pages/UserProfile';
 function App() {
   return (
     <EventProvider>
@@ -51,6 +52,13 @@ function App() {
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<SignupPage />} />
+        <Route path="/profile" element={
+          <RequireAuth>
+            <RequireRole allowed={["Participant", "EventOwner", "Admin"]}>
+              <UserProfile />
+            </RequireRole>
+          </RequireAuth>
+        } />
         <Route path="/user-dashboard/chat" element={
           <RequireAuth>
             <RequireRole allowed={["Participant", "EventOwner"]}>

@@ -241,6 +241,25 @@ export async function fetchUserProfile(userId) {
   }
 }
 
+// for current logged-in user
+export async function fetchMyProfile() {
+  const currentToken = localStorage.getItem("accessToken");
+  if (currentToken) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+  }
+
+  console.log("Fetching my profile");
+
+  try {
+    const res = await api.get('/users/profile');
+    console.log("My profile response:", res);
+    return res.data;
+  } catch (error) {
+    console.error("My profile error:", error.response?.status, error.response?.data);
+    throw error;
+  }
+}
+
 // Test function to debug API connectivity
 export async function testAdminAPI() {
   const currentToken = localStorage.getItem("accessToken");
