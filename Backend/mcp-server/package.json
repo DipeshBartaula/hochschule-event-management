@@ -1,0 +1,30 @@
+{
+    "name": "eventcraft-mcp-server",
+    "version": "1.0.0",
+    "description": "MCP server for EventCraft API - enables natural language interaction with the backend",
+    "type": "module",
+    "main": "dist/index.js",
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc --watch",
+        "start": "node dist/index.js",
+        "inspector": "npx @modelcontextprotocol/inspector node dist/index.js"
+    },
+    "keywords": [
+        "mcp",
+        "eventcraft",
+        "openapi",
+        "api"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.0.4",
+        "axios": "^1.7.9",
+        "zod": "^3.24.1"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.2",
+        "typescript": "^5.7.2"
+    }
+}
