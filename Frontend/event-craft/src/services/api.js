@@ -90,7 +90,14 @@ const apiService = {
             eventThumbnail: resolveImageUrl(e.event_banner) || resolveImageUrl(e.eventThumbnail) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
-            priceValue: Number(e.price) || 0,
+            // Handle price: Prisma Decimal may be serialized as string or number
+            // If price is 0, show "0", if null/undefined, show empty string for form input
+            price: (e.price !== undefined && e.price !== null && e.price !== '')
+                ? String(e.price)
+                : '', // Preserve price as string for form editing (empty string if null/undefined, "0" if 0)
+            priceValue: (e.price !== undefined && e.price !== null && e.price !== '')
+                ? Number(e.price)
+                : 0, // Numeric value for display/calculations
             owner_id: e.owner_id,
             disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
         }));

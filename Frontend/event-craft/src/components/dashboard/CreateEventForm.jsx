@@ -121,9 +121,28 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
 
     useEffect(() => {
         if (initialData) {
-            setFormData(prev => ({ ...prev, ...initialData }));
-            if (initialData.specialArrangements && initialData.specialArrangements !== 'None') {
-                setSelectedArrangements(initialData.specialArrangements.split(', '));
+            // Normalize initialData to ensure price field is properly set
+            const normalizedInitialData = {
+                ...initialData,
+                // Handle price: prioritize price field, fallback to priceValue, preserve 0 as "0", null/undefined as empty string
+                price: (initialData.price !== undefined && initialData.price !== null && initialData.price !== '')
+                    ? String(initialData.price)
+                    : (initialData.priceValue !== undefined && initialData.priceValue !== null)
+                        ? String(initialData.priceValue) // Convert priceValue to string, including 0 -> "0"
+                        : '', // Empty string only if both are null/undefined
+                // Handle category: ensure it's a number
+                eventCategory: initialData.eventCategory || initialData.eventCategoryId || 1,
+                // Handle eventDate: ensure it's in YYYY-MM-DD format
+                eventDate: initialData.eventDate ? String(initialData.eventDate).split('T')[0] : '',
+                // Handle times: preserve as-is if they're already in HH:mm format
+                eventStartTime: initialData.eventStartTime || '',
+                eventEndTime: initialData.eventEndTime || '',
+            };
+            
+            setFormData(prev => ({ ...prev, ...normalizedInitialData }));
+            
+            if (initialData.specialArrangements && initialData.specialArrangements !== 'None' && initialData.specialArrangements !== 'No Special Arrangements') {
+                setSelectedArrangements(initialData.specialArrangements.split(', ').map(s => s.trim()).filter(s => s));
             } else {
                 setSelectedArrangements([]);
             }
