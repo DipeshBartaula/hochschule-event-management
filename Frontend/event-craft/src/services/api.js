@@ -363,6 +363,50 @@ const apiService = {
             };
         }
     },
+
+    // Create event activity
+    async createEventActivity(eventId, activityData) {
+        try {
+            const response = await api.post(`/events/${eventId}/activities`, activityData);
+            return response.data;
+        } catch (error) {
+            console.error('Error creating event activity:', error);
+            throw error;
+        }
+    },
+
+    // Get event activities
+    async getEventActivities(eventId) {
+        try {
+            const response = await api.get(`/events/${eventId}/activities`);
+            return response.data || [];
+        } catch (error) {
+            console.error('Error fetching event activities:', error);
+            return [];
+        }
+    },
+
+    // Update event activity
+    async updateEventActivity(eventId, activityId, activityData) {
+        try {
+            const response = await api.patch(`/events/${eventId}/activities/${activityId}`, activityData);
+            return response.data;
+        } catch (error) {
+            console.error('Error updating event activity:', error);
+            throw error;
+        }
+    },
+
+    // Delete event activity
+    async deleteEventActivity(eventId, activityId) {
+        try {
+            await api.delete(`/events/${eventId}/activities/${activityId}`);
+            return true;
+        } catch (error) {
+            console.error('Error deleting event activity:', error);
+            throw error;
+        }
+    },
 };
 
 export default apiService;

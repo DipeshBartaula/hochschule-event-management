@@ -122,13 +122,90 @@ const OrganizerDashboard = () => {
 
     const handleSubmitEvent = async (formData) => {
         try {
+            let eventId;
             if (editingEvent) {
                 const updated = await apiService.updateEvent(editingEvent.eventId, formData);
                 updateEvent(eventData(updated));
+                eventId = editingEvent.eventId;
+
+                // When editing, manage activities if provided
+                if (formData.activities !== undefined) {
+                    try {
+                        // Get existing activities to delete them
+                        const existingActivities = await apiService.getEventActivities(eventId);
+                        
+                        // Delete all existing activities first
+                        for (const existingActivity of existingActivities) {
+                            try {
+                                await apiService.deleteEventActivity(eventId, existingActivity.activity_id);
+                            } catch (deleteError) {
+                                console.error('Error deleting activity:', deleteError);
+                            }
+                        }
+
+                        // Create new activities from form (if any)
+                        if (formData.activities && formData.activities.length > 0) {
+                            // Filter out activities with missing required fields
+                            const validActivities = formData.activities.filter(activity => 
+                                activity.title && activity.title.trim() !== '' &&
+                                activity.startTime && activity.endTime
+                            );
+
+                            for (const activity of validActivities) {
+                                await apiService.createEventActivity(eventId, {
+                                    title: activity.title,
+                                    startTime: activity.startTime,
+                                    endTime: activity.endTime,
+                                    description: activity.description || undefined,
+                                    speaker: activity.speaker || undefined
+                                });
+                            }
+                        }
+                    } catch (activityError) {
+                        console.error('Error managing activities:', activityError);
+                        // Don't fail the entire update if activities fail, just warn
+                        console.warn('Activities update failed, but event was updated');
+                    }
+                }
             } else {
                 const created = await apiService.createEvent(formData);
                 addEvent(eventData(created));
+                eventId = created.event_id || created.eventId;
+
+                // Create activities if any were provided (for new events)
+                if (formData.activities && formData.activities.length > 0 && eventId) {
+                    try {
+                        // Filter out activities with missing required fields
+                        const validActivities = formData.activities.filter(activity => 
+                            activity.title && activity.title.trim() !== '' &&
+                            activity.startTime && activity.endTime
+                        );
+
+                        // Create each activity
+                        for (const activity of validActivities) {
+                            await apiService.createEventActivity(eventId, {
+                                title: activity.title,
+                                startTime: activity.startTime,
+                                endTime: activity.endTime,
+                                description: activity.description || undefined,
+                                speaker: activity.speaker || undefined
+                            });
+                        }
+                    } catch (activityError) {
+                        console.error('Error creating activities:', activityError);
+                        Swal.fire({
+                            title: 'Event Created',
+                            text: 'Event was created but some activities failed to save. You can add them later.',
+                            icon: 'warning',
+                            confirmButtonColor: '#000000'
+                        });
+                        setActiveView('my-events');
+                        setEditingEvent(null);
+                        return;
+                    }
+                }
             }
+
             setActiveView('my-events');
             setEditingEvent(null);
             Swal.fire({
