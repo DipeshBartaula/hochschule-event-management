@@ -41,14 +41,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     }
 
     // For non-public routes, use the parent JWT guard
-    // This will throw UnauthorizedException if token is missing or invalid
+    // This will authenticate the user and set req.user if token is valid
     return super.canActivate(context);
   }
 
   handleRequest(err: any, user: any, info: any) {
-    // If there's an error or no user, throw UnauthorizedException
-    if (err || !user) {
-      throw err || new UnauthorizedException('Invalid or missing authentication token');
+    // If there's an error during authentication, throw it
+    if (err) {
+      throw err;
+    }
+    // If no user after authentication attempt, token was invalid/missing
+    if (!user) {
+      throw new UnauthorizedException('Invalid or missing authentication token');
     }
     return user;
   }

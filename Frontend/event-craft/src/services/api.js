@@ -131,13 +131,24 @@ const apiService = {
 
     async joinEvent(eventId, userId) {
         try {
+            // Ensure we have the latest token (in case user just logged in)
+            const currentToken = localStorage.getItem("accessToken");
+            if (currentToken) {
+                api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+            } else {
+                // Remove auth header if no token
+                delete api.defaults.headers.common["Authorization"];
+            }
+            
+            // Note: user_id is no longer needed in the request body
+            // The backend will get it from the authenticated token
             const response = await api.post('/events/join', {
-                event_id: parseInt(eventId),
-                user_id: parseInt(userId)
+                event_id: parseInt(eventId)
             });
             return response.data;
         } catch (error) {
             console.error('Error joining event:', error);
+            console.error('Error details:', error.response?.data || error.message);
             throw error;
         }
     },

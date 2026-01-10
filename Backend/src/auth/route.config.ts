@@ -41,6 +41,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/users/chats', method: 'get' },
   { path: '/users/chats/:eventId/messages', method: 'get' },
   { path: '/users/profile', method: 'get' },
+  { path: '/events/join', method: 'post' }, // Requires authentication (any authenticated user)
 
   // Event Owner routes
   { path: '/events/owner', method: 'get', roles: [User_role.EventOwner] },

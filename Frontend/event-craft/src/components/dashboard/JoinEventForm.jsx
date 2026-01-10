@@ -76,13 +76,12 @@ const JoinEventForm = (props) => {
         setLoading(true);
 
         const eId = parseInt(eventDetails.eventId);
-        const uId = parseInt(user.user_id);
 
-        if (isNaN(eId) || isNaN(uId)) {
+        if (isNaN(eId) || !eventDetails.eventId) {
             setLoading(false);
             Swal.fire({
                 title: 'Invalid Data',
-                text: `Event ID (${eventDetails.eventId}) or User ID (${user.user_id}) is missing.`,
+                text: `Event ID is missing or invalid.`,
                 icon: 'error',
                 confirmButtonColor: '#000000'
             });
@@ -90,7 +89,8 @@ const JoinEventForm = (props) => {
         }
 
         try {
-            const response = await apiService.joinEvent(eId, uId);
+            // Note: userId is no longer needed - backend gets it from authenticated token
+            const response = await apiService.joinEvent(eId, user.user_id);
             if (response && !response.error) { setQRString(response.qrToken) }
 
             if (joinEvent) {
