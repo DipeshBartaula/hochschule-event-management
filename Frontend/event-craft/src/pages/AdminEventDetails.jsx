@@ -141,8 +141,10 @@ export default function AdminEventDetails() {
       : "";
   };
 
-  // Get total count of changed fields
-  const changedFieldsCount = event?.owner_change_fields?.fields?.length || 0;
+  // Get total count of changed fields (including activity changes)
+  const regularChangedFieldsCount = event?.owner_change_fields?.fields?.length || 0;
+  const activityChangesCount = event?.owner_change_fields?.activityChanges?.length || 0;
+  const changedFieldsCount = regularChangedFieldsCount + activityChangesCount;
 
   // Debug logging
   useEffect(() => {
@@ -377,7 +379,11 @@ export default function AdminEventDetails() {
                 </div>
 
                 {/* Event Activities Schedule */}
-                <EventActivities eventId={event?.event_id || event?.eventId || id} />
+                <EventActivities 
+                  eventId={event?.event_id || event?.eventId || id}
+                  activityChanges={event?.owner_change_fields?.activityChanges || null}
+                  showHighlights={event?.status?.toLowerCase() === 'pending' && event?.owner_change_fields?.activityChanges?.length > 0}
+                />
               </div>
 
               {/* Right Column: Metadata Sidebar (1/3 width) */}

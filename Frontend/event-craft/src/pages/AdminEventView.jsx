@@ -204,7 +204,11 @@ export default function AdminEventView() {
                 </div>
 
                 {/* Event Activities Schedule */}
-                <EventActivities eventId={event?.event_id || event?.eventId || id} />
+                <EventActivities 
+                  eventId={event?.event_id || event?.eventId || id}
+                  activityChanges={event?.owner_change_fields?.activityChanges || null}
+                  showHighlights={event?.status?.toLowerCase() === 'pending' && event?.owner_change_fields?.activityChanges?.length > 0}
+                />
               </div>
 
               {/* Right Column: Metadata Sidebar (1/3 width) */}

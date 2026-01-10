@@ -1274,24 +1274,48 @@ export class EventsService {
     }
 
     const data: Prisma.EventActivityUpdateInput = {};
+    
+    // Track which fields are actually being updated (provided in DTO)
+    const fieldsBeingUpdated: Set<string> = new Set();
 
-    if (dto.title !== undefined) data.title = dto.title;
+    if (dto.title !== undefined) {
+      data.title = dto.title;
+      fieldsBeingUpdated.add('title');
+    }
     if (dto.startTime !== undefined) {
       (data as any).start_time = newStartTime;
+      fieldsBeingUpdated.add('startTime');
     }
     if (dto.endTime !== undefined) {
       (data as any).end_time = newEndTime;
+      fieldsBeingUpdated.add('endTime');
     }
-    if (dto.description !== undefined) data.description = dto.description;
-    if (dto.speaker !== undefined) data.speaker = dto.speaker;
+    if (dto.description !== undefined) {
+      data.description = dto.description;
+      fieldsBeingUpdated.add('description');
+    }
+    if (dto.speaker !== undefined) {
+      data.speaker = dto.speaker;
+      fieldsBeingUpdated.add('speaker');
+    }
 
-    const before = {
-      title: activity.title,
-      startTime: activity.start_time.toISOString().substring(11, 19),
-      endTime: activity.end_time.toISOString().substring(11, 19),
-      description: activity.description,
-      speaker: activity.speaker,
-    };
+    // Build before object only for fields that are being updated
+    const before: any = {};
+    if (fieldsBeingUpdated.has('title')) {
+      before.title = activity.title;
+    }
+    if (fieldsBeingUpdated.has('startTime')) {
+      before.startTime = activity.start_time.toISOString().substring(11, 19);
+    }
+    if (fieldsBeingUpdated.has('endTime')) {
+      before.endTime = activity.end_time.toISOString().substring(11, 19);
+    }
+    if (fieldsBeingUpdated.has('description')) {
+      before.description = activity.description;
+    }
+    if (fieldsBeingUpdated.has('speaker')) {
+      before.speaker = activity.speaker;
+    }
 
     const updated = await this.prisma.eventActivity.update({
       where: { activity_id: activityId },
@@ -1302,20 +1326,39 @@ export class EventsService {
       activity.Event.status === Event_status.Disapproved ||
       activity.Event.disapproval_reason !== null ||
       (activity.Event as any).owner_change_fields !== null;
-    if (shouldTrack) {
-      const after = {
-        title: updated.title,
-        startTime: updated.start_time.toISOString().substring(11, 19),
-        endTime: updated.end_time.toISOString().substring(11, 19),
-        description: updated.description,
-        speaker: updated.speaker,
-      };
+    if (shouldTrack && fieldsBeingUpdated.size > 0) {
+      // Build after object only for fields that were being updated
+      const after: any = {};
+      if (fieldsBeingUpdated.has('title')) {
+        after.title = updated.title;
+      }
+      if (fieldsBeingUpdated.has('startTime')) {
+        after.startTime = updated.start_time.toISOString().substring(11, 19);
+      }
+      if (fieldsBeingUpdated.has('endTime')) {
+        after.endTime = updated.end_time.toISOString().substring(11, 19);
+      }
+      if (fieldsBeingUpdated.has('description')) {
+        after.description = updated.description;
+      }
+      if (fieldsBeingUpdated.has('speaker')) {
+        after.speaker = updated.speaker;
+      }
+      
+      // Only compare fields that were actually provided in the DTO
       const diffs: any = {};
-      for (const k of Object.keys(before)) {
-        if ((before as any)[k] !== (after as any)[k]) {
-          diffs[k] = { previous: (before as any)[k], current: (after as any)[k] };
+      for (const fieldName of fieldsBeingUpdated) {
+        const beforeValue = before[fieldName];
+        const afterValue = after[fieldName];
+        // Normalize null/undefined for comparison
+        const beforeNormalized = beforeValue === null || beforeValue === undefined ? null : String(beforeValue);
+        const afterNormalized = afterValue === null || afterValue === undefined ? null : String(afterValue);
+        
+        if (beforeNormalized !== afterNormalized) {
+          diffs[fieldName] = { previous: beforeValue, current: afterValue };
         }
       }
+      
       // Don't record a notification if nothing actually changed
       if (Object.keys(diffs).length === 0) {
         return updated;
