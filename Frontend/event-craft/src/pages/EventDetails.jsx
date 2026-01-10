@@ -527,8 +527,10 @@ const EventDetails = () => {
               </div>
             </div>
 
-            {/* Event Activities Schedule */}
-            <EventActivities eventId={event?.eventId || parseInt(id)} />
+            {/* Event Activities Schedule - Visible to all users including guests */}
+            {id && !isNaN(parseInt(id)) && (
+              <EventActivities eventId={parseInt(id)} />
+            )}
 
           </div>
         </div>

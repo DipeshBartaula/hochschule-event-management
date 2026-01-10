@@ -1,42 +1,57 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { FaList, FaClock, FaMicrophone } from 'react-icons/fa';
 import apiService from '../services/api';
 
 const EventActivities = ({ eventId, activities: providedActivities = null }) => {
   const [activities, setActivities] = useState(providedActivities || []);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    // If activities are provided, use them
-    if (providedActivities !== null) {
-      setActivities(providedActivities);
-      return;
-    }
-
-    // Otherwise, load from API if eventId is provided
-    if (eventId) {
-      loadActivities(eventId);
-    }
-  }, [eventId, providedActivities]);
-
-  const loadActivities = async (eventId) => {
+  const loadActivities = useCallback(async (eventIdToLoad) => {
     try {
       setLoading(true);
+      setError(null);
       // Ensure eventId is a number for the API call
-      const eventIdNum = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+      const eventIdNum = typeof eventIdToLoad === 'string' ? parseInt(eventIdToLoad, 10) : eventIdToLoad;
       if (!eventIdNum || isNaN(eventIdNum)) {
+        console.warn('Invalid eventId:', eventIdToLoad);
         setActivities([]);
+        setLoading(false);
         return;
       }
+      console.log('Loading activities for eventId:', eventIdNum);
       const activitiesData = await apiService.getEventActivities(eventIdNum);
+      console.log('Activities loaded:', activitiesData);
       setActivities(activitiesData || []);
     } catch (error) {
       console.error('Failed to load event activities:', error);
+      setError(error.message || 'Failed to load activities');
       setActivities([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // If activities are provided, use them
+    if (providedActivities !== null && Array.isArray(providedActivities)) {
+      console.log('EventActivities: Using provided activities:', providedActivities);
+      setActivities(providedActivities);
+      setLoading(false);
+      return;
+    }
+
+    // Otherwise, load from API if eventId is provided and valid
+    const eventIdNum = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+    if (eventId && eventIdNum && !isNaN(eventIdNum)) {
+      console.log('EventActivities: Loading from API for eventId:', eventIdNum);
+      loadActivities(eventIdNum);
+    } else {
+      console.warn('EventActivities: Invalid or missing eventId:', eventId);
+      setActivities([]);
+      setLoading(false);
+    }
+  }, [eventId, providedActivities, loadActivities]);
 
   // Format time from Date object or ISO string
   const formatTime = (timeValue) => {
@@ -50,13 +65,23 @@ const EventActivities = ({ eventId, activities: providedActivities = null }) => 
       <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
+          <span className="ml-3 text-gray-600">Loading schedule...</span>
         </div>
       </div>
     );
   }
 
-  if (!activities || activities.length === 0) {
-    return null; // Don't render anything if no activities
+  if (error) {
+    console.error('EventActivities error:', error);
+    // Don't render error UI - just return null to not break the page
+    return null;
+  }
+
+  // Show message if no activities (only after loading is complete)
+  if (!loading && (!activities || activities.length === 0)) {
+    // Return null - activities section won't show if there are no activities
+    // This is expected behavior if the event has no activities scheduled
+    return null;
   }
 
   return (

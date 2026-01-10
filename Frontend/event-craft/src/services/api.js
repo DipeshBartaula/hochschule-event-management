@@ -379,9 +379,23 @@ const apiService = {
     async getEventActivities(eventId) {
         try {
             const response = await api.get(`/events/${eventId}/activities`);
-            return response.data || [];
+            console.log('Activities API response:', response);
+            // Handle different response structures
+            if (Array.isArray(response.data)) {
+                return response.data;
+            }
+            if (response.data?.data && Array.isArray(response.data.data)) {
+                return response.data.data;
+            }
+            if (response.data?.activities && Array.isArray(response.data.activities)) {
+                return response.data.activities;
+            }
+            console.warn('Unexpected activities response structure:', response.data);
+            return [];
         } catch (error) {
             console.error('Error fetching event activities:', error);
+            console.error('Error details:', error.response?.data || error.message);
+            // Return empty array on error to prevent breaking the UI
             return [];
         }
     },
