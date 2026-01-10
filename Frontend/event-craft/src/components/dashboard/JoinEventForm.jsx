@@ -93,8 +93,9 @@ const JoinEventForm = (props) => {
             const response = await apiService.joinEvent(eId, user.user_id);
             if (response && !response.error) { setQRString(response.qrToken) }
 
+            // Refresh the joined events list before showing success modal
             if (joinEvent) {
-                joinEvent(eventDetails);
+                await joinEvent(eventDetails);
             }
 
             setShowSuccessModal(true);

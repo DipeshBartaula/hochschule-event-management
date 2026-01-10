@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useMemo, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
@@ -7,11 +7,21 @@ import Swal from "sweetalert2";
 import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
 
 const MyEventsList = ({ userId, onOpenEventChat }) => {
-  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
+  const { events, joinedEvents, isLoadingJoinedEvents, fetchJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Refresh joined events when component mounts or when navigating to this page
+  useEffect(() => {
+    const currentTab = searchParams.get('tab');
+    // Refresh when we're on the my-events tab (component is visible)
+    if (currentTab === 'my-events' && fetchJoinedEvents) {
+      fetchJoinedEvents();
+    }
+  }, [searchParams, fetchJoinedEvents]);
 
   const filteredBySearch = (list) => {
     if (!localSearchTerm) return list || [];

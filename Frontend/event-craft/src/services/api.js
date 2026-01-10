@@ -139,7 +139,7 @@ const apiService = {
                 // Remove auth header if no token
                 delete api.defaults.headers.common["Authorization"];
             }
-            
+
             // Note: user_id is no longer needed in the request body
             // The backend will get it from the authenticated token
             const response = await api.post('/events/join', {

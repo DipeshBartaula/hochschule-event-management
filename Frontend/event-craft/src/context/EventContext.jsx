@@ -28,32 +28,36 @@ export const EventProvider = ({ children }) => {
         fetchEvents();
     }, [user]);
 
-    useEffect(() => {
+    // Extract fetchJoinedEvents so it can be called from both useEffect and joinEvent
+    const fetchJoinedEvents = React.useCallback(async () => {
         if (!user) {
             setJoinedEvents([]);
             return;
         }
-        const fetchJoinedEvents = async () => {
-            setIsLoadingJoinedEvents(true);
-            try {
-                const joined = await apiService.myEvents();
-                if (joined && Array.isArray(joined)) {
-                    setJoinedEvents(joined);
-                }
-            } catch (error) {
-                console.error("Failed to fetch joined events:", error);
-            } finally {
-                setIsLoadingJoinedEvents(false);
+        setIsLoadingJoinedEvents(true);
+        try {
+            const joined = await apiService.myEvents();
+            if (joined && Array.isArray(joined)) {
+                setJoinedEvents(joined);
+            } else {
+                setJoinedEvents([]);
             }
-        };
-        fetchJoinedEvents();
+        } catch (error) {
+            console.error("Failed to fetch joined events:", error);
+            setJoinedEvents([]);
+        } finally {
+            setIsLoadingJoinedEvents(false);
+        }
     }, [user]);
 
+    useEffect(() => {
+        fetchJoinedEvents();
+    }, [fetchJoinedEvents]);
 
-    const joinEvent = async () => {
+    const joinEvent = React.useCallback(async (eventDetails) => {
         // Refresh the list from the backend to get the correct status
         await fetchJoinedEvents();
-    };
+    }, [fetchJoinedEvents]);
 
     const addEvent = (newEvent) => {
         setEvents(prevEvents => [
@@ -80,6 +84,7 @@ export const EventProvider = ({ children }) => {
             setEvents,
             joinedEvents,
             joinEvent,
+            fetchJoinedEvents, // Export so components can manually refresh
             isLoadingEvents,
             isLoadingJoinedEvents,
             addEvent,
