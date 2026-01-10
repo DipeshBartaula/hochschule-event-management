@@ -7,6 +7,13 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Debug: Log activityChanges structure when it changes (remove after debugging)
+  useEffect(() => {
+    if (showHighlights && activityChanges && Array.isArray(activityChanges)) {
+      console.log('[EventActivities] activityChanges structure:', JSON.stringify(activityChanges, null, 2));
+    }
+  }, [activityChanges, showHighlights]);
+
   const loadActivities = useCallback(async (eventIdToLoad) => {
     try {
       setLoading(true);
@@ -64,6 +71,58 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
     return `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}`;
   };
 
+  // Helper function to normalize field values for comparison
+  const normalizeFieldValue = (value, fieldName) => {
+    if (value === null || value === undefined) return '';
+    const str = String(value);
+    // For time fields, normalize to HH:mm format
+    if (fieldName === 'startTime' || fieldName === 'endTime') {
+      // Handle both "HH:mm" and "HH:mm:ss" formats
+      return str.substring(0, 5);
+    }
+    // For other fields, trim whitespace
+    return str.trim();
+  };
+
+  // Helper function to find corresponding delete entry for a create entry
+  // When activities are edited via delete+create pattern, we need to match them
+  const findMatchingDeleteEntry = (createEntry) => {
+    if (!createEntry || createEntry.type !== 'create' || !createEntry.current) {
+      return null;
+    }
+    
+    const current = createEntry.current;
+    // Find delete entries that might correspond to this create entry
+    const deleteEntries = activityChanges.filter(c => c.type === 'delete' && c.previous);
+    
+    for (const deleteEntry of deleteEntries) {
+      const previous = deleteEntry.previous;
+      
+      // Compare all fields except title (which might have changed)
+      // For a match, all other fields should be the same
+      const fieldsToCheck = ['startTime', 'endTime', 'description', 'speaker'];
+      let allMatch = true;
+      
+      for (const field of fieldsToCheck) {
+        const prevNormalized = normalizeFieldValue(previous[field], field);
+        const currNormalized = normalizeFieldValue(current[field], field);
+        
+        if (prevNormalized !== currNormalized) {
+          allMatch = false;
+          break;
+        }
+      }
+      
+      // If all fields except title match, this is the corresponding delete entry
+      // (title might have changed, which is why we don't compare it here)
+      if (allMatch) {
+        return deleteEntry;
+      }
+    }
+    
+    return null;
+  };
+
   // Helper function to check if an activity field was changed
   const isActivityFieldChanged = (activityId, fieldName) => {
     if (!showHighlights || !activityChanges || !Array.isArray(activityChanges)) {
@@ -80,32 +139,73 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
     };
     const backendFieldName = fieldMap[fieldName] || fieldName;
     
-    // Find all changes for this activity - prioritize 'update' over 'create'
-    // If an activity was updated after being created, we only care about the update (specific field changes)
-    const updateChange = activityChanges.find(
-      (change) => change.activityId === activityId && change.type === 'update'
+    // Find all changes for this specific activity - handle both number and string activityIds
+    const allActivityChanges = activityChanges.filter(
+      (change) => {
+        const changeActivityId = change.activityId || change.activity_id;
+        // Use == for type coercion (handles both "123" and 123)
+        return changeActivityId == activityId || String(changeActivityId) === String(activityId);
+      }
     );
     
-    // For updates, ONLY check if this specific field is in the diffs object
-    // This ensures only fields that were actually changed are highlighted
-    if (updateChange && updateChange.diffs) {
-      return updateChange.diffs.hasOwnProperty(backendFieldName);
-    }
-    
-    // If no update change, check for create change (only for newly created activities)
-    const createChange = activityChanges.find(
-      (change) => change.activityId === activityId && change.type === 'create'
+    // Priority 1: Check for "update" entries (preferred method - individual field updates)
+    const updateChanges = allActivityChanges.filter(
+      (change) => change.type === 'update'
     );
     
-    if (createChange && createChange.current) {
-      // For newly created activities, check if the field exists and has a value in current data
-      // Only highlight fields that were actually provided when creating
-      const fieldValue = createChange.current[backendFieldName];
-      return fieldValue !== null && 
-             fieldValue !== undefined && 
-             fieldValue !== '';
+    if (updateChanges.length > 0) {
+      const updateChange = updateChanges[updateChanges.length - 1];
+      if (updateChange && updateChange.diffs && typeof updateChange.diffs === 'object') {
+        // For updates, ONLY check if this specific field name exists as a key in the diffs object
+        const fieldExists = updateChange.diffs.hasOwnProperty(backendFieldName);
+        return fieldExists;
+      }
+      return false;
     }
     
+    // Priority 2: Check for "create" entries that might represent edited activities (delete+create pattern)
+    const createChanges = allActivityChanges.filter(
+      (change) => change.type === 'create'
+    );
+    
+    if (createChanges.length > 0) {
+      const createChange = createChanges[createChanges.length - 1];
+      if (createChange && createChange.current && typeof createChange.current === 'object') {
+        // Try to find a matching delete entry
+        const matchingDeleteEntry = findMatchingDeleteEntry(createChange);
+        
+        if (matchingDeleteEntry && matchingDeleteEntry.previous) {
+          // Compare previous (from delete) with current (from create) to find what changed
+          const previousValue = matchingDeleteEntry.previous[backendFieldName];
+          const currentValue = createChange.current[backendFieldName];
+          
+          // Use the normalization function for comparison
+          const prevNormalized = normalizeFieldValue(previousValue, backendFieldName);
+          const currNormalized = normalizeFieldValue(currentValue, backendFieldName);
+          
+          // Debug logging for delete+create pattern
+          if (fieldName === 'title' || fieldName === 'description' || fieldName === 'speaker') {
+            console.log(`[EventActivities] delete+create pattern - Activity ${activityId}, field "${fieldName}" (${backendFieldName}):`, {
+              previousValue,
+              currentValue,
+              prevNormalized,
+              currNormalized,
+              changed: prevNormalized !== currNormalized,
+              matchingDeleteEntryActivityId: matchingDeleteEntry.activityId
+            });
+          }
+          
+          // Only highlight if the field actually changed
+          return prevNormalized !== currNormalized;
+        }
+        
+        // If no matching delete entry found, this is a truly new activity
+        // For new activities created from scratch, don't highlight anything (they're all new)
+        return false;
+      }
+    }
+    
+    // Default: don't highlight anything
     return false;
   };
 
@@ -114,9 +214,34 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
     if (!showHighlights || !activityChanges || !Array.isArray(activityChanges)) {
       return false;
     }
-    return activityChanges.some(
-      (change) => change.activityId === activityId && (change.type === 'update' || change.type === 'create')
+    
+    // Check for direct matches (update or create entries for this activity ID)
+    const hasDirectChange = activityChanges.some(
+      (change) => {
+        const changeActivityId = change.activityId || change.activity_id;
+        // Use == for type coercion to handle both number and string comparisons
+        return (changeActivityId == activityId || String(changeActivityId) === String(activityId)) && 
+               (change.type === 'update' || change.type === 'create');
+      }
     );
+    
+    if (hasDirectChange) return true;
+    
+    // Check for create entries that represent edited activities (delete+create pattern)
+    // If a create entry exists for this activity ID and has a matching delete entry, it's changed
+    const createChange = activityChanges.find(
+      (change) => {
+        const changeActivityId = change.activityId || change.activity_id;
+        return (changeActivityId == activityId || String(changeActivityId) === String(activityId)) && 
+               change.type === 'create';
+      }
+    );
+    
+    if (createChange && findMatchingDeleteEntry(createChange)) {
+      return true; // This create entry represents an edited activity (delete+create pattern)
+    }
+    
+    return false;
   };
 
   // Helper function to get highlight classes for activity fields
@@ -157,11 +282,17 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
       return 0;
     }
     const displayedActivityIds = new Set(
-      activities.map(a => a.activity_id || a.activityId).filter(id => id != null)
+      activities.map(a => {
+        const id = a.activity_id || a.activityId;
+        return id != null ? String(id) : null;
+      }).filter(id => id != null)
     );
     return activityChanges.filter(
-      change => (change.type === 'create' || change.type === 'update') && 
-                displayedActivityIds.has(change.activityId)
+      change => {
+        if (change.type !== 'create' && change.type !== 'update') return false;
+        const changeActivityId = change.activityId || change.activity_id;
+        return changeActivityId != null && displayedActivityIds.has(String(changeActivityId));
+      }
     ).length;
   };
   

@@ -1359,8 +1359,18 @@ export class EventsService {
         }
       }
       
+      // Debug logging - remove after fixing the issue
+      console.log(`[updateEventActivity] Activity ${activityId} update tracking:`, {
+        fieldsBeingUpdated: Array.from(fieldsBeingUpdated),
+        before,
+        after,
+        diffs,
+        diffsKeys: Object.keys(diffs)
+      });
+      
       // Don't record a notification if nothing actually changed
       if (Object.keys(diffs).length === 0) {
+        console.log(`[updateEventActivity] No actual changes detected for activity ${activityId}`);
         return updated;
       }
 
@@ -1376,9 +1386,10 @@ export class EventsService {
       const activityChanges = Array.isArray(payload.activityChanges)
         ? payload.activityChanges
         : [];
-      // Replace any previous "update" entry for this activity to avoid duplicates on retries
+      // Replace any previous "update" OR "create" entry for this activity
+      // Once an activity is updated, we only care about the update (field-level changes), not the create (all fields)
       const deduped = activityChanges.filter(
-        (c: any) => !(c?.type === 'update' && c?.activityId === updated.activity_id),
+        (c: any) => !(c?.activityId === updated.activity_id && (c?.type === 'update' || c?.type === 'create')),
       );
       const entry = {
         type: 'update',
@@ -1386,6 +1397,15 @@ export class EventsService {
         diffs,
       };
       payload.activityChanges = [...deduped, entry];
+      
+      // Debug logging - remove after fixing the issue
+      console.log(`[updateEventActivity] Storing activity changes for activity ${updated.activity_id}:`, {
+        entry,
+        allActivityChanges: payload.activityChanges,
+        dedupedCount: deduped.length,
+        totalActivityChanges: payload.activityChanges.length
+      });
+      
       const shouldResubmit =
         activity.Event.status === Event_status.Disapproved ||
         activity.Event.disapproval_reason !== null;
@@ -1398,6 +1418,8 @@ export class EventsService {
             : {}),
         } as any,
       });
+      
+      console.log(`[updateEventActivity] Successfully saved activity changes for activity ${updated.activity_id}`);
     }
 
     return updated;
