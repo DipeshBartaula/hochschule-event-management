@@ -17,6 +17,8 @@ import {
   FaUserPlus,
   FaEdit,
   FaTrash,
+  FaClock,
+  FaMicrophone,
 } from "react-icons/fa";
 import EventMap from "../components/EventMap";
 import { useAuth } from "../context/AuthProvider";
@@ -37,6 +39,7 @@ const EventDetails = () => {
   // Local state for event data
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activities, setActivities] = useState([]);
 
   // Check if user has already joined
   const isJoined = joinedEvents?.some((j) => j.eventId === parseInt(id));
@@ -61,6 +64,8 @@ const EventDetails = () => {
 
         if (contextEvent) {
           setEvent(contextEvent);
+          // Load activities for event
+          loadActivities(parseInt(id));
           setLoading(false);
           return;
         }
@@ -70,12 +75,16 @@ const EventDetails = () => {
 
         if (eventData) {
           setEvent(eventData);
+          // Load activities for event
+          loadActivities(parseInt(id));
         } else {
           setEvent(null);
+          setActivities([]);
         }
       } catch (error) {
         console.error('Failed to load event:', error);
         setEvent(null);
+        setActivities([]);
       } finally {
         setLoading(false);
       }
@@ -83,6 +92,16 @@ const EventDetails = () => {
 
     loadEvent();
   }, [id, events]);
+
+  const loadActivities = async (eventId) => {
+    try {
+      const activitiesData = await apiService.getEventActivities(eventId);
+      setActivities(activitiesData || []);
+    } catch (error) {
+      console.error('Failed to load event activities:', error);
+      setActivities([]);
+    }
+  };
 
 
   const sidebarItems = getSidebarItems(user);
@@ -525,6 +544,71 @@ const EventDetails = () => {
                 </div>
               </div>
             </div>
+
+            {/* Event Activities Schedule */}
+            {activities.length > 0 && (
+              <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-3 bg-purple-50 text-purple-600 rounded-2xl">
+                    <FaList size={24} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900">Event Schedule</h3>
+                </div>
+                <div className="space-y-4">
+                  {activities.map((activity, index) => {
+                    // Format times
+                    let startTime = '';
+                    let endTime = '';
+                    
+                    if (activity.start_time) {
+                      const startDate = new Date(activity.start_time);
+                      startTime = `${String(startDate.getUTCHours()).padStart(2, '0')}:${String(startDate.getUTCMinutes()).padStart(2, '0')}`;
+                    }
+                    
+                    if (activity.end_time) {
+                      const endDate = new Date(activity.end_time);
+                      endTime = `${String(endDate.getUTCHours()).padStart(2, '0')}:${String(endDate.getUTCMinutes()).padStart(2, '0')}`;
+                    }
+
+                    return (
+                      <div
+                        key={activity.activity_id || index}
+                        className="border-l-4 border-emerald-500 pl-6 py-4 bg-gray-50 rounded-r-2xl hover:bg-gray-100 transition-all group"
+                      >
+                        <div className="flex items-start justify-between gap-4 mb-2">
+                          <div className="flex-1">
+                            <h4 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-emerald-600 transition-colors">
+                              {activity.title}
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                              {startTime && endTime && (
+                                <div className="flex items-center gap-2">
+                                  <FaClock className="text-emerald-500" size={14} />
+                                  <span className="font-medium">
+                                    {startTime} – {endTime}
+                                  </span>
+                                </div>
+                              )}
+                              {activity.speaker && (
+                                <div className="flex items-center gap-2">
+                                  <FaMicrophone className="text-purple-500" size={14} />
+                                  <span className="font-medium">{activity.speaker}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        {activity.description && (
+                          <p className="text-gray-600 leading-relaxed mt-3 pl-6 border-l-2 border-gray-200">
+                            {activity.description}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
           </div>
         </div>
