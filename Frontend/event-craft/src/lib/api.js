@@ -1,5 +1,6 @@
 import axios from "axios";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://gdsd-project-group-3.onrender.com/';
+// const API_BASE = 'https://gdsd-project-group-3.onrender.com/';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -326,6 +327,20 @@ export async function deleteCategory(id) {
   const res = await api.delete(`/categories/${encodeURIComponent(id)}`);
   return res.data.data || res.data;
 }
+
+// Reviews API
+
+
+export const getEventReviews = async (eventId) => {
+  const res = await api.get(`/reviews/event/${eventId}`);
+  return res.data;
+};
+
+  export const addReview = async (payload) => {
+
+    const res = await api.post("/reviews", payload);
+    return res.data;
+  };
 
 // Combined search and filter endpoint
 export async function searchAndFilterEvents(params = {}) {
