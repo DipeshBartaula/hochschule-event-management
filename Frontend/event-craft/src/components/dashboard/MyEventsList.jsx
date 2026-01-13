@@ -5,13 +5,15 @@ import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
 import Swal from "sweetalert2";
 import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
-
+import ReviewModal from "../ReviewModal";
+import { FaStar } from "react-icons/fa";
 const MyEventsList = ({ userId, onOpenEventChat }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
+  const [reviewEvent, setReviewEvent] = useState(null);
 
   const filteredBySearch = (list) => {
     if (!localSearchTerm) return list || [];
@@ -181,6 +183,18 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                         <FaTicketAlt /> Ticket
                       </button>
                     )}
+                    {event.status === "Attended" && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReviewEvent(event);
+                          }}
+                          className="flex items-center gap-2 px-5 py-2.5 bg-yellow-50 text-yellow-700 text-sm font-bold rounded-xl border border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300 hover:text-yellow-800 transition-all active:scale-95"
+                        >
+                          <FaStar className="text-yellow-500" />
+                          Rate & Review
+                        </button>
+                      )}
                     <button
                       className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-gray-50 text-gray-600 font-bold rounded-xl hover:bg-gray-100 hover:text-gray-900 transition-all text-sm"
                       onClick={e => {
@@ -195,6 +209,14 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
               </div>
             ))
           )}
+          {reviewEvent && (
+        <ReviewModal
+          eventId={reviewEvent.eventId}
+          user={{ user_id: userId }}
+          onClose={() => setReviewEvent(null)}
+          onSaved={() => Swal.fire("Success", "Review added", "success")}
+        />
+      )}
         </div>
       </div>
       {
