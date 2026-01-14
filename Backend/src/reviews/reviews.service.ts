@@ -1,7 +1,7 @@
 import { Injectable, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
-import { Participation_status } from '@prisma/client';
+import { Participation_status, Event_status } from '@prisma/client';
 
 @Injectable()
 export class ReviewsService {
@@ -17,7 +17,12 @@ export class ReviewsService {
       throw new NotFoundException('Event not found');
     }
 
-    // Check if reviews are disabled for this event
+    // Check if event status is "Ended" (only ended events can have reviews)
+    if (event.status !== Event_status.Ended && (event.status as string) !== 'Ended') {
+      throw new BadRequestException('Reviews can only be submitted for ended events');
+    }
+
+    // Check if reviews are disabled for this event (1 week after event ended)
     if (event.reviews_disabled_at) {
       throw new BadRequestException('Reviews are no longer accepted for this event');
     }

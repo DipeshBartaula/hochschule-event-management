@@ -249,7 +249,7 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                         <FaTicketAlt /> Ticket
                       </button>
                     )}
-                    {event.status === "Attended" && (
+                    {event.status === "Attended" && event.eventStatus === "Ended" && (
                       event.reviewsDisabledAt ? (
                         <button
                           disabled

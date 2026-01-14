@@ -686,6 +686,116 @@ async function main() {
     } as any,
   });
 
+  // Create more ended events with reviews for testing
+  const twoWeeksAgo = new Date(now);
+  twoWeeksAgo.setDate(now.getDate() - 14);
+  const threeWeeksAgo = new Date(now);
+  threeWeeksAgo.setDate(now.getDate() - 21);
+  const fourWeeksAgo = new Date(now);
+  fourWeeksAgo.setDate(now.getDate() - 28);
+
+  // Ended event 1: Music Festival (ended 2 weeks ago, reviews still open)
+  const endedMusicFestival = await prisma.event.create({
+    data: {
+      owner_id: owner2.user_id,
+      title: 'Summer Music Festival 2024',
+      description: 'Outdoor music festival that ended recently.',
+      category_id: categories[1].category_id, // Music
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda City Park, Fulda, Germany',
+      event_type: 'Festival',
+      event_date: twoWeeksAgo,
+      event_start_time: new Date('1970-01-01T16:00:00Z'),
+      event_end_time: new Date('1970-01-01T22:00:00Z'),
+      event_banner: 'event-banner/music-festival.jpg',
+      pets_allowed: false,
+      max_participants: 500,
+      price: 75.00,
+      status: 'Ended' as Event_status,
+      reviews_disabled_at: null, // Reviews still open (less than 1 week since end)
+      EventActivity: {
+        create: [
+          {
+            title: 'Opening Act',
+            start_time: new Date('1970-01-01T16:00:00Z'),
+            end_time: new Date('1970-01-01T17:30:00Z'),
+            description: 'Local bands performance.',
+            speaker: 'Local Artists',
+          },
+        ],
+      },
+    } as any,
+  });
+
+  // Ended event 2: Art Workshop (ended 3 weeks ago, reviews disabled)
+  const endedArtWorkshop = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Digital Art Workshop',
+      description: 'Workshop on digital art techniques that has ended.',
+      category_id: categories[3].category_id, // Art
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, Art Building, Fulda, Germany',
+      event_type: 'Workshop',
+      event_date: threeWeeksAgo,
+      event_start_time: new Date('1970-01-01T10:00:00Z'),
+      event_end_time: new Date('1970-01-01T16:00:00Z'),
+      event_banner: 'event-banner/art-exhibition.jpg',
+      pets_allowed: false,
+      max_participants: 30,
+      price: 25.00,
+      status: 'Ended' as Event_status,
+      reviews_disabled_at: new Date(threeWeeksAgo.getTime() + 7 * 24 * 60 * 60 * 1000), // Disabled 1 week after
+      EventActivity: {
+        create: [
+          {
+            title: 'Digital Painting Session',
+            start_time: new Date('1970-01-01T10:00:00Z'),
+            end_time: new Date('1970-01-01T13:00:00Z'),
+            description: 'Learn digital painting techniques.',
+            speaker: 'Digital Artist',
+          },
+        ],
+      },
+    } as any,
+  });
+
+  // Ended event 3: Business Conference (ended 4 weeks ago, reviews disabled)
+  const endedBusinessConference = await prisma.event.create({
+    data: {
+      owner_id: owner2.user_id,
+      title: 'Business Innovation Conference 2024',
+      description: 'Conference on business innovation and entrepreneurship.',
+      category_id: categories[2].category_id, // Business
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, Business Hall, Fulda, Germany',
+      event_type: 'Conference',
+      event_date: fourWeeksAgo,
+      event_start_time: new Date('1970-01-01T09:00:00Z'),
+      event_end_time: new Date('1970-01-01T18:00:00Z'),
+      event_banner: 'event-banner/startup-pitch-night.jpg',
+      pets_allowed: false,
+      max_participants: 200,
+      price: 100.00,
+      status: 'Ended' as Event_status,
+      reviews_disabled_at: new Date(fourWeeksAgo.getTime() + 7 * 24 * 60 * 60 * 1000), // Disabled 1 week after
+      EventActivity: {
+        create: [
+          {
+            title: 'Keynote: Future of Business',
+            start_time: new Date('1970-01-01T09:00:00Z'),
+            end_time: new Date('1970-01-01T10:30:00Z'),
+            description: 'Opening keynote on business innovation.',
+            speaker: 'Business Leader',
+          },
+        ],
+      },
+    } as any,
+  });
+
   console.log('Created additional events:');
   console.log(`- Changes Requested: ${musicConcert.title} (Pending with feedback)`);
   console.log(`- Pure Pending: ${codingBootcamp.title} (Pending, awaiting review)`);
@@ -694,6 +804,9 @@ async function main() {
   console.log(`- Ongoing: ${ongoingEvent.title} (Currently happening)`);
   console.log(`- Ended (Reviews Disabled): ${endedEvent.title} (Ended, reviews closed)`);
   console.log(`- Ended (Reviews Open): ${recentEndedEvent.title} (Ended, reviews still open)`);
+  console.log(`- Ended (Reviews Open): ${endedMusicFestival.title} (Ended 2 weeks ago, reviews open)`);
+  console.log(`- Ended (Reviews Disabled): ${endedArtWorkshop.title} (Ended 3 weeks ago, reviews closed)`);
+  console.log(`- Ended (Reviews Disabled): ${endedBusinessConference.title} (Ended 4 weeks ago, reviews closed)`);
 
   // 5. Create Event Chat Groups (one for each event, with owner as member)
   const chatGroup1 = await prisma.chatGroup.create({
@@ -782,6 +895,36 @@ async function main() {
       type: 'Event',
       ChatGroupMember: {
         create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup10 = await prisma.chatGroup.create({
+    data: {
+      event_id: endedMusicFestival.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner2.user_id }],
+      },
+    },
+  });
+
+  const chatGroup11 = await prisma.chatGroup.create({
+    data: {
+      event_id: endedArtWorkshop.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup12 = await prisma.chatGroup.create({
+    data: {
+      event_id: endedBusinessConference.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner2.user_id }],
       },
     },
   });
@@ -1256,6 +1399,130 @@ async function main() {
     },
   });
 
+  // Add participations for new ended events with "Attended" status
+  // Ended Music Festival participations
+  await prisma.participation.create({
+    data: {
+      user_id: participant.user_id,
+      event_id: endedMusicFestival.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-31',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup10.chat_group_id,
+      user_id: participant.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant2.user_id,
+      event_id: endedMusicFestival.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-32',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup10.chat_group_id,
+      user_id: participant2.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: endedMusicFestival.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-33',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup10.chat_group_id,
+      user_id: participant3.user_id,
+    },
+  });
+
+  // Ended Art Workshop participations
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: endedArtWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-34',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup11.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: endedArtWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-35',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup11.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  // Ended Business Conference participations
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: endedBusinessConference.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-36',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup12.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant7.user_id,
+      event_id: endedBusinessConference.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-37',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup12.chat_group_id,
+      user_id: participant7.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant8.user_id,
+      event_id: endedBusinessConference.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-38',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup12.chat_group_id,
+      user_id: participant8.user_id,
+    },
+  });
+
   console.log('Registered participants to events and added to chat groups.');
   console.log('Added users with "Attended" status who have NOT reviewed yet (for API testing).');
 
@@ -1440,9 +1707,74 @@ async function main() {
         rating: 4,
         comment: 'Well-structured workshop with practical exercises. The instructors provided great support throughout.',
       },
+      // Recent Ended Event (ended 5 days ago, reviews still open)
+      {
+        event_id: recentEndedEvent.event_id,
+        user_id: participant.user_id,
+        rating: 5,
+        comment: 'Great workshop that just ended! Learned a lot about modern development practices.',
+      },
+      {
+        event_id: recentEndedEvent.event_id,
+        user_id: participant2.user_id,
+        rating: 4,
+        comment: 'Excellent content and well-organized. The hands-on sessions were very helpful.',
+      },
+      // Ended Music Festival (ended 2 weeks ago, reviews still open)
+      {
+        event_id: endedMusicFestival.event_id,
+        user_id: participant.user_id,
+        rating: 5,
+        comment: 'Amazing music festival! The lineup was incredible and the atmosphere was electric. Best summer event!',
+      },
+      {
+        event_id: endedMusicFestival.event_id,
+        user_id: participant2.user_id,
+        rating: 4,
+        comment: 'Great festival with diverse music. The sound quality was excellent and the venue was perfect.',
+      },
+      {
+        event_id: endedMusicFestival.event_id,
+        user_id: participant3.user_id,
+        rating: 5,
+        comment: 'Unforgettable experience! The headliner performance was outstanding. Will definitely attend next year!',
+      },
+      // Ended Art Workshop (ended 3 weeks ago, reviews disabled)
+      {
+        event_id: endedArtWorkshop.event_id,
+        user_id: participant4.user_id,
+        rating: 5,
+        comment: 'Fantastic digital art workshop! Learned advanced techniques that I use in my work now. Highly recommend!',
+      },
+      {
+        event_id: endedArtWorkshop.event_id,
+        user_id: participant5.user_id,
+        rating: 4,
+        comment: 'Great workshop with knowledgeable instructors. The digital painting session was particularly valuable.',
+      },
+      // Ended Business Conference (ended 4 weeks ago, reviews disabled)
+      {
+        event_id: endedBusinessConference.event_id,
+        user_id: participant6.user_id,
+        rating: 5,
+        comment: 'Excellent conference on business innovation! The keynote was inspiring and networking opportunities were great.',
+      },
+      {
+        event_id: endedBusinessConference.event_id,
+        user_id: participant7.user_id,
+        rating: 4,
+        comment: 'Well-organized conference with valuable insights. The sessions on entrepreneurship were particularly useful.',
+      },
+      {
+        event_id: endedBusinessConference.event_id,
+        user_id: participant8.user_id,
+        rating: 5,
+        comment: 'Best business conference I\'ve attended! Made valuable connections and learned about cutting-edge business strategies.',
+      },
     ],
   });
   console.log('Added comprehensive reviews with varied ratings (1-5 stars) across multiple events.');
+  console.log('Added reviews for ended events (some with reviews still open, some with reviews disabled).');
 
   // 9. Create Notifications
   await prisma.notification.createMany({
@@ -1523,6 +1855,46 @@ async function main() {
       attendees: 3, // participant2, participant3, participant7, participant4, participant5
       no_shows: 0,
       average_rating: 4.0, // (5+4+5+2+4)/5 = 4.0
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: recentEndedEvent.event_id,
+      total_registered: 0,
+      attendees: 0,
+      no_shows: 0,
+      average_rating: 4.5, // (5+4)/2 = 4.5
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: endedMusicFestival.event_id,
+      total_registered: 3,
+      attendees: 3, // participant, participant2, participant3
+      no_shows: 0,
+      average_rating: 4.67, // (5+4+5)/3 = 4.67
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: endedArtWorkshop.event_id,
+      total_registered: 2,
+      attendees: 2, // participant4, participant5
+      no_shows: 0,
+      average_rating: 4.5, // (5+4)/2 = 4.5
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: endedBusinessConference.event_id,
+      total_registered: 3,
+      attendees: 3, // participant6, participant7, participant8
+      no_shows: 0,
+      average_rating: 4.67, // (5+4+5)/3 = 4.67
     },
   });
   console.log('Created event summaries with updated statistics.');
