@@ -136,7 +136,7 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
                             </div>
 
                             <div className="flex gap-2">
-                                {event.status !== 'Approved' && event.status !== 'Ended' && (
+                                {event.status !== 'Ended' && (
                                     <button
                                         onClick={(e) => {
                                             e.preventDefault();
