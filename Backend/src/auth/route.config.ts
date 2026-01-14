@@ -34,6 +34,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },
   { path: '/categories', method: 'get', public: true },
+  { path: '/reviews/event/:eventId', method: 'get', public: true },
 
   // User Dashboard routes (Authenticated)
   { path: '/users/my-events', method: 'get' },
@@ -85,6 +86,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   // Authenticated routes (any role)
   { path: '/auth/me', method: 'get' },
   { path: '/users', method: 'get' },
+  { path: '/reviews', method: 'post' },
 
   // Role-specific auth test routes
   { path: '/auth/event-owner', method: 'get', roles: [User_role.EventOwner] },

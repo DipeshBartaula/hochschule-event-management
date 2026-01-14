@@ -1,0 +1,120 @@
+import { Injectable, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateReviewDto } from './dto/create-review.dto';
+
+@Injectable()
+export class ReviewsService {
+  constructor(private prisma: PrismaService) {}
+
+  async addReview(dto: CreateReviewDto) {
+    // Check if event exists
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: dto.eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    // Check if user exists
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: dto.userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Check if user has already reviewed this event
+    const existingReview = await this.prisma.review.findUnique({
+      where: {
+        event_id_user_id: {
+          event_id: dto.eventId,
+          user_id: dto.userId,
+        },
+      },
+    });
+
+    if (existingReview) {
+      throw new ConflictException('User already reviewed this event');
+    }
+
+    // Validate rating
+    if (dto.rating < 1 || dto.rating > 5) {
+      throw new BadRequestException('Rating must be between 1 and 5');
+    }
+
+    // Create review
+    const review = await this.prisma.review.create({
+      data: {
+        event_id: dto.eventId,
+        user_id: dto.userId,
+        rating: dto.rating,
+        comment: dto.comment || null,
+      },
+      include: {
+        User: {
+          select: {
+            full_name: true,
+          },
+        },
+      },
+    });
+
+    return {
+      reviewId: review.review_id,
+      eventId: review.event_id,
+      userId: review.user_id,
+      userName: review.User.full_name,
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.created_at,
+    };
+  }
+
+  async getEventReviews(eventId: number) {
+    // Check if event exists
+    const event = await this.prisma.event.findUnique({
+      where: { event_id: eventId },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    // Get all reviews for the event
+    const reviews = await this.prisma.review.findMany({
+      where: { event_id: eventId },
+      include: {
+        User: {
+          select: {
+            full_name: true,
+          },
+        },
+      },
+      orderBy: {
+        created_at: 'desc',
+      },
+    });
+
+    // Calculate average rating
+    const totalReviews = reviews.length;
+    const averageRating =
+      totalReviews > 0
+        ? reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews
+        : 0;
+
+    return {
+      averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal place
+      totalReviews: totalReviews,
+      reviews: reviews.map((review) => ({
+        reviewId: review.review_id,
+        userId: review.user_id,
+        userName: review.User.full_name,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.created_at,
+      })),
+    };
+  }
+}

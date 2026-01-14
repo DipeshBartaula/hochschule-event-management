@@ -14,6 +14,7 @@ import { RouteRolesGuard } from './auth/route-roles.guard';
 import { FilterModule } from './filter/filter.module';
 import { OrganizerModule } from './organizer/organizer.module';
 import { CategoriesModule } from './categories/categories.module';
+import { ReviewsModule } from './reviews/reviews.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CategoriesModule } from './categories/categories.module';
     FilterModule,
     OrganizerModule,
     CategoriesModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [
