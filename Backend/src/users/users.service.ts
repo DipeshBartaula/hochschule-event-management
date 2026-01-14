@@ -73,7 +73,15 @@ export class UsersService {
         },
       },
       include: {
-        Event: { select: { event_id: true, title: true, ChatGroup: true } },
+        Event: { 
+          select: { 
+            event_id: true, 
+            title: true, 
+            ChatGroup: true,
+            status: true,
+            reviews_disabled_at: true,
+          } 
+        },
       },
       orderBy: {
         Event: { event_date: 'desc' },
@@ -86,6 +94,8 @@ export class UsersService {
       status: p.status,
       chatGroupId: p.Event.ChatGroup?.chat_group_id || null,
       qr_code: p.qr_check_in_token,
+      eventStatus: p.Event.status,
+      reviewsDisabledAt: p.Event.reviews_disabled_at,
     }));
   }
 

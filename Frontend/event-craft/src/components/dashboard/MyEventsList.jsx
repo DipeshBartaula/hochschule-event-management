@@ -37,7 +37,9 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
         ...j,
         location: full?.location,
         eventDate: full?.eventDate,
-        organizerName: full?.organizerName
+        organizerName: full?.organizerName,
+        eventStatus: j.eventStatus || full?.status,
+        reviewsDisabledAt: j.reviewsDisabledAt || full?.reviewsDisabledAt,
       };
     });
   }, [joinedEvents, events]);
@@ -248,12 +250,20 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                       </button>
                     )}
                     {event.status === "Attended" && (
-                      reviewedEvents.has(event.eventId) ? (
+                      event.reviewsDisabledAt ? (
                         <button
                           disabled
                           className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-bold rounded-xl border border-gray-200 cursor-not-allowed opacity-75"
                         >
                           <FaCheckCircle className="text-gray-500" />
+                          Reviews closed
+                        </button>
+                      ) : reviewedEvents.has(event.eventId) ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-2 px-5 py-2.5 bg-blue-50 text-blue-700 text-sm font-bold rounded-xl border border-blue-200 cursor-not-allowed"
+                        >
+                          <FaCheckCircle className="text-blue-500" />
                           You have reviewed this
                         </button>
                       ) : (

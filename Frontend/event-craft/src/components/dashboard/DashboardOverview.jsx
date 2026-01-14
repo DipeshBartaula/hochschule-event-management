@@ -112,6 +112,8 @@ const DashboardOverview = () => {
                                         </p>
                                     </div>
                                     <span className={`text-xs font-bold px-2 py-1 rounded-md ${event.status === 'Approved' ? 'text-green-600 bg-green-50' :
+                                        event.status === 'Ongoing' ? 'text-blue-600 bg-blue-50' :
+                                        event.status === 'Ended' ? 'text-gray-600 bg-gray-50' :
                                         event.status === 'Pending' ? 'text-yellow-600 bg-yellow-50' :
                                             'text-gray-600 bg-gray-50'
                                         }`}>

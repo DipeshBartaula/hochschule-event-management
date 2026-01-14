@@ -15,6 +15,7 @@ import { FilterModule } from './filter/filter.module';
 import { OrganizerModule } from './organizer/organizer.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { ScheduledTasksModule } from './scheduled-tasks/scheduled-tasks.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ReviewsModule } from './reviews/reviews.module';
     OrganizerModule,
     CategoriesModule,
     ReviewsModule,
+    ScheduledTasksModule,
   ],
   controllers: [AppController],
   providers: [

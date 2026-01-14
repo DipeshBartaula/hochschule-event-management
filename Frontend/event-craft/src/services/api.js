@@ -55,6 +55,7 @@ const apiService = {
                 organizerName: e?.User?.full_name || 'Event Owner',
                 status: e.status || 'Pending',
                 owner_id: e.owner_id,
+                reviewsDisabledAt: e.reviews_disabled_at || e.reviewsDisabledAt || null,
             }));
         } catch (error) {
             console.error('Error fetching events:', error);
@@ -93,6 +94,7 @@ const apiService = {
             priceValue: Number(e.price) || 0,
             owner_id: e.owner_id,
             disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
+            reviewsDisabledAt: e.reviews_disabled_at || e.reviewsDisabledAt || null,
         }));
     },
 

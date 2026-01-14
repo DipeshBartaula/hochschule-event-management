@@ -16,6 +16,11 @@ export class ReviewsService {
       throw new NotFoundException('Event not found');
     }
 
+    // Check if reviews are disabled for this event
+    if (event.reviews_disabled_at) {
+      throw new BadRequestException('Reviews are no longer accepted for this event');
+    }
+
     // Check if user exists
     const user = await this.prisma.user.findUnique({
       where: { user_id: dto.userId },

@@ -16,6 +16,7 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
         Approved: 'bg-emerald-500/80',
         Disapproved: 'bg-red-500/80',
         Pending: 'bg-amber-400/80',
+        Ongoing: 'bg-blue-500/80',
         Ended: 'bg-gray-500/80',
         Cancelled: 'bg-slate-700/80',
     };
