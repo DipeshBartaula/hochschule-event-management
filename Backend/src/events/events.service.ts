@@ -775,6 +775,28 @@ export class EventsService {
         throw new NotFoundException('Event not found');
       }
 
+      // Check if event status prevents joining
+      if (event.status === 'Ended' || event.status === 'Ongoing') {
+        throw new BadRequestException(
+          `Cannot join event. Event status is: ${event.status}`,
+        );
+      }
+
+      // Check if event has already ended based on date and time
+      const now = new Date();
+      const eventDate = new Date(event.event_date);
+      const eventEndTime = new Date(event.event_end_time);
+      
+      // Combine event date with end time
+      const eventEndDateTime = new Date(eventDate);
+      eventEndDateTime.setUTCHours(eventEndTime.getUTCHours());
+      eventEndDateTime.setUTCMinutes(eventEndTime.getUTCMinutes());
+      eventEndDateTime.setUTCSeconds(eventEndTime.getUTCMinutes());
+
+      if (now > eventEndDateTime) {
+        throw new BadRequestException('Cannot join event. Event has already ended.');
+      }
+
       const user = await tx.user.findUnique({
         where: { user_id },
       });
