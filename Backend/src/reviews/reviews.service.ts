@@ -1,6 +1,7 @@
 import { Injectable, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { Participation_status } from '@prisma/client';
 
 @Injectable()
 export class ReviewsService {
@@ -42,6 +43,21 @@ export class ReviewsService {
 
     if (existingReview) {
       throw new ConflictException('User already reviewed this event');
+    }
+
+    // Check if user has attended the event (required for review)
+    const participation = await this.prisma.participation.findFirst({
+      where: {
+        user_id: dto.userId,
+        event_id: dto.eventId,
+        status: Participation_status.Attended,
+      },
+    });
+
+    if (!participation) {
+      throw new BadRequestException(
+        'You must have attended this event to submit a review',
+      );
     }
 
     // Validate rating

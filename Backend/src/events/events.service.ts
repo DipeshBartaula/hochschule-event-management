@@ -776,7 +776,8 @@ export class EventsService {
       }
 
       // Check if event status prevents joining
-      if (event.status === 'Ended' || event.status === 'Ongoing') {
+      const statusStr = event.status as string;
+      if (event.status === Event_status.Ended || statusStr === 'Ongoing') {
         throw new BadRequestException(
           `Cannot join event. Event status is: ${event.status}`,
         );
@@ -1008,7 +1009,7 @@ export class EventsService {
       registeredCount: event.EventSummary?.total_registered || 0,
       coordinates: [event.latitude, event.longitude],
       status: event.status,
-      reviewsDisabledAt: event.reviews_disabled_at,
+      reviewsDisabledAt: (event as any).reviews_disabled_at,
       owner_id: event.owner_id,
       activities: event.EventActivity.map((activity) => ({
         activityId: activity.activity_id,
