@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaClock, FaCheckCircle, FaTimesCircle, FaComments, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt, FaEdit } from "react-icons/fa";
+import { FaClock, FaCheckCircle, FaTimesCircle, FaComments, FaExclamationTriangle, FaCog, FaUsers, FaTachometerAlt, FaEdit, FaTrash, FaPlus } from "react-icons/fa";
 
 import {
   Calendar, Clock, MapPin, Users, DollarSign, User,
@@ -115,36 +115,139 @@ export default function AdminEventDetails() {
     'event_start_time': 'eventStartTime',
     'event_end_time': 'eventEndTime',
     'location': 'eventLocation',
+    'locationDetails': 'locationDetails',
     'event_banner': 'eventBanner',
     'category_id': 'eventCategory',
     'price': 'price',
     'max_participants': 'maxParticipants',
+    'special_arrangements': 'specialArrangements',
   };
 
-  // Helper function to check if a field was changed
-  const isFieldChanged = (fieldName) => {
-    if (!event || event.status?.toLowerCase() !== 'pending') return false;
-    // Backend sends owner_change_fields as an object with a fields array
-    const changedFields = event.owner_change_fields?.fields;
-    if (!changedFields || !Array.isArray(changedFields)) {
-      return false;
-    }
+  // Helper function to check if a value is null/undefined/empty
+  const isEmpty = (value) => {
+    return value === null || value === undefined || value === '' || 
+           (typeof value === 'string' && value.trim() === '');
+  };
+
+  // Helper function to get field change type: 'deleted', 'added', 'edited', or null
+  const getFieldChangeType = (fieldName) => {
+    if (!event || event.status?.toLowerCase() !== 'pending') return null;
+    const diffs = event.owner_change_fields?.diffs;
+    if (!diffs || typeof diffs !== 'object') return null;
+    
     // Map the frontend field name to backend field name
     const backendFieldName = fieldNameMap[fieldName] || fieldName;
-    return changedFields.includes(backendFieldName);
+    const diff = diffs[backendFieldName];
+    
+    if (!diff) return null;
+    
+    const { previous, current } = diff;
+    const prevEmpty = isEmpty(previous);
+    const currEmpty = isEmpty(current);
+    
+    if (!prevEmpty && currEmpty) {
+      return 'deleted';
+    } else if (prevEmpty && !currEmpty) {
+      return 'added';
+    } else if (!prevEmpty && !currEmpty && previous !== current) {
+      return 'edited';
+    }
+    
+    return null;
+  };
+
+  // Helper function to check if a field was changed (any type)
+  const isFieldChanged = (fieldName) => {
+    return getFieldChangeType(fieldName) !== null;
   };
 
   // Helper function to get highlight classes for changed fields
   const getHighlightClasses = (fieldName) => {
-    return isFieldChanged(fieldName)
-      ? "bg-yellow-50 border-2 border-yellow-300 rounded-lg px-3 py-2"
-      : "";
+    const changeType = getFieldChangeType(fieldName);
+    if (!changeType) return "";
+    
+    switch (changeType) {
+      case 'deleted':
+        return "bg-red-50 border-2 border-red-300 rounded-lg px-3 py-2";
+      case 'added':
+        return "bg-green-50 border-2 border-green-300 rounded-lg px-3 py-2";
+      case 'edited':
+        return "bg-yellow-50 border-2 border-yellow-300 rounded-lg px-3 py-2";
+      default:
+        return "";
+    }
   };
 
-  // Get total count of changed fields (including activity changes)
-  const regularChangedFieldsCount = event?.owner_change_fields?.fields?.length || 0;
+  // Helper function to get the icon for a changed field
+  const getFieldChangeIcon = (fieldName) => {
+    const changeType = getFieldChangeType(fieldName);
+    if (!changeType) return null;
+    
+    switch (changeType) {
+      case 'deleted':
+        return <FaTrash className="inline ml-2 text-red-600 text-lg" title="This field was deleted" />;
+      case 'added':
+        return <FaPlus className="inline ml-2 text-green-600 text-lg" title="This field was added" />;
+      case 'edited':
+        return <FaEdit className="inline ml-2 text-yellow-600 text-lg" title="This field was changed" />;
+      default:
+        return null;
+    }
+  };
+
+  // Helper function to get the icon for a changed field (small size)
+  const getFieldChangeIconSmall = (fieldName) => {
+    const changeType = getFieldChangeType(fieldName);
+    if (!changeType) return null;
+    
+    switch (changeType) {
+      case 'deleted':
+        return <FaTrash className="inline ml-2 text-red-600 text-sm" title="This field was deleted" />;
+      case 'added':
+        return <FaPlus className="inline ml-2 text-green-600 text-sm" title="This field was added" />;
+      case 'edited':
+        return <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />;
+      default:
+        return null;
+    }
+  };
+
+  // Get counts of different field change types
+  const getFieldChangeCounts = () => {
+    if (!event || event.status?.toLowerCase() !== 'pending') {
+      return { deleted: 0, added: 0, edited: 0, total: 0 };
+    }
+    
+    const diffs = event.owner_change_fields?.diffs;
+    if (!diffs || typeof diffs !== 'object') {
+      return { deleted: 0, added: 0, edited: 0, total: 0 };
+    }
+    
+    let deleted = 0, added = 0, edited = 0;
+    
+    Object.keys(diffs).forEach((backendFieldName) => {
+      const diff = diffs[backendFieldName];
+      if (!diff) return;
+      
+      const { previous, current } = diff;
+      const prevEmpty = isEmpty(previous);
+      const currEmpty = isEmpty(current);
+      
+      if (!prevEmpty && currEmpty) {
+        deleted++;
+      } else if (prevEmpty && !currEmpty) {
+        added++;
+      } else if (!prevEmpty && !currEmpty && previous !== current) {
+        edited++;
+      }
+    });
+    
+    return { deleted, added, edited, total: deleted + added + edited };
+  };
+
+  const fieldChangeCounts = getFieldChangeCounts();
   const activityChangesCount = event?.owner_change_fields?.activityChanges?.length || 0;
-  const changedFieldsCount = regularChangedFieldsCount + activityChangesCount;
+  const changedFieldsCount = fieldChangeCounts.total + activityChangesCount;
 
   // Debug logging
   useEffect(() => {
@@ -229,9 +332,7 @@ export default function AdminEventDetails() {
                   <div className="flex items-center gap-2">
                     <h1 className={`text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight ${getHighlightClasses('title')}`}>
                       {event.title}
-                      {isFieldChanged('title') && (
-                        <FaEdit className="inline ml-2 text-yellow-600 text-lg" title="This field was changed" />
-                      )}
+                      {getFieldChangeIcon('title')}
                     </h1>
                   </div>
                   <span className={`w-fit px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(event.status)}`}>
@@ -240,9 +341,31 @@ export default function AdminEventDetails() {
                 </div>
                 {/* Changed Fields Indicator - Only show for pending events */}
                 {event.status?.toLowerCase() === 'pending' && changedFieldsCount > 0 && (
-                  <div className="mt-3 text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-3 py-2 inline-flex items-center gap-2">
-                    <FaEdit />
-                    <span>{changedFieldsCount} field{changedFieldsCount !== 1 ? 's' : ''} updated by owner</span>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {fieldChangeCounts.deleted > 0 && (
+                      <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 inline-flex items-center gap-2">
+                        <FaTrash />
+                        <span>{fieldChangeCounts.deleted} deleted</span>
+                      </div>
+                    )}
+                    {fieldChangeCounts.added > 0 && (
+                      <div className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2 inline-flex items-center gap-2">
+                        <FaPlus />
+                        <span>{fieldChangeCounts.added} added</span>
+                      </div>
+                    )}
+                    {fieldChangeCounts.edited > 0 && (
+                      <div className="text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-3 py-2 inline-flex items-center gap-2">
+                        <FaEdit />
+                        <span>{fieldChangeCounts.edited} edited</span>
+                      </div>
+                    )}
+                    {activityChangesCount > 0 && (
+                      <div className="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-3 py-2 inline-flex items-center gap-2">
+                        <FaEdit />
+                        <span>{activityChangesCount} activit{activityChangesCount !== 1 ? 'ies' : 'y'} changed</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -339,9 +462,7 @@ export default function AdminEventDetails() {
                   </h3>
                   <div className={`prose prose-emerald prose-sm sm:prose-base text-gray-600 leading-relaxed max-w-none break-words ${getHighlightClasses('description')}`}>
                     {event.description}
-                    {isFieldChanged('description') && (
-                      <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />
-                    )}
+                    {getFieldChangeIconSmall('description')}
                   </div>
                 </div>
 
@@ -355,15 +476,26 @@ export default function AdminEventDetails() {
                     <div className={`${getHighlightClasses('location')}`}>
                       <p className="font-bold text-gray-900 mb-2 flex items-center gap-2">
                         {event.location}
-                        {isFieldChanged('location') && (
-                          <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
-                        )}
+                        {getFieldChangeIconSmall('location')}
                       </p>
-                      {event.locationDetails && (
-                        <div className="flex items-center gap-1.5 p-2 bg-emerald-50 rounded-lg border border-emerald-100/50">
-                          <div className="w-1 h-8 rounded-full bg-emerald-300/50 shrink-0"></div>
-                          <p className="text-sm font-medium text-emerald-800 leading-snug">
-                            {event.locationDetails}
+                      {(event.locationDetails || getFieldChangeType('locationDetails') === 'deleted') && (
+                        <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${
+                          getFieldChangeType('locationDetails') === 'deleted' 
+                            ? 'bg-red-50 border-red-200' 
+                            : 'bg-emerald-50 border-emerald-100/50'
+                        }`}>
+                          <div className={`w-1 h-8 rounded-full shrink-0 ${
+                            getFieldChangeType('locationDetails') === 'deleted' 
+                              ? 'bg-red-300/50' 
+                              : 'bg-emerald-300/50'
+                          }`}></div>
+                          <p className={`text-sm font-medium leading-snug ${
+                            getFieldChangeType('locationDetails') === 'deleted' 
+                              ? 'text-red-800 line-through' 
+                              : 'text-emerald-800'
+                          }`}>
+                            {event.locationDetails || '(deleted)'}
+                            {getFieldChangeIconSmall('locationDetails')}
                           </p>
                         </div>
                       )}
@@ -402,9 +534,7 @@ export default function AdminEventDetails() {
                         <div className="text-sm text-gray-500 font-medium">Date</div>
                         <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {formatEventDate(event.event_date)}
-                          {isFieldChanged('event_date') && (
-                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
-                          )}
+                          {getFieldChangeIconSmall('event_date')}
                         </div>
                       </div>
                     </div>
@@ -417,9 +547,7 @@ export default function AdminEventDetails() {
                         <div className="text-sm text-gray-500 font-medium">Time</div>
                         <div className="text-gray-900 font-semibold flex items-center gap-2">
                           {formatEventTime(event.event_start_time)} - {formatEventTime(event.event_end_time)}
-                          {isFieldChanged('event_start_time') && (
-                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
-                          )}
+                          {getFieldChangeIconSmall('event_start_time')}
                         </div>
                       </div>
                     </div>
@@ -432,9 +560,7 @@ export default function AdminEventDetails() {
                         <div className="text-sm text-gray-500 font-medium">Price</div>
                         <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {event.price ? `$${parseFloat(event.price).toFixed(2)}` : 'Free'}
-                          {isFieldChanged('price') && (
-                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
-                          )}
+                          {getFieldChangeIconSmall('price')}
                         </div>
                       </div>
                     </div>
@@ -447,9 +573,7 @@ export default function AdminEventDetails() {
                         <div className="text-sm text-gray-500 font-medium">Max Participants</div>
                         <div className="text-gray-900 font-semibold truncate flex items-center gap-2">
                           {event.max_participants || 'Unlimited'}
-                          {isFieldChanged('max_participants') && (
-                            <FaEdit className="text-yellow-600 text-sm" title="This field was changed" />
-                          )}
+                          {getFieldChangeIconSmall('max_participants')}
                         </div>
                       </div>
                     </div>
@@ -466,11 +590,18 @@ export default function AdminEventDetails() {
                       <span className="font-medium text-gray-900">{event.event_type}</span>
                     </div>
 
-                    {event.special_arrangements && (
-                      <div className="pt-3 border-t border-gray-100">
-                        <div className="text-sm text-gray-500 font-medium mb-2">Special Arrangements</div>
-                        <div className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
-                          {event.special_arrangements}
+                    {(event.special_arrangements || getFieldChangeType('special_arrangements') === 'deleted') && (
+                      <div className={`pt-3 border-t border-gray-100 ${getHighlightClasses('special_arrangements')}`}>
+                        <div className="text-sm text-gray-500 font-medium mb-2 flex items-center gap-2">
+                          Special Arrangements
+                          {getFieldChangeIconSmall('special_arrangements')}
+                        </div>
+                        <div className={`text-sm p-3 rounded-lg ${
+                          getFieldChangeType('special_arrangements') === 'deleted' 
+                            ? 'text-red-800 bg-red-50 line-through' 
+                            : 'text-gray-900 bg-gray-50'
+                        }`}>
+                          {event.special_arrangements || '(deleted)'}
                         </div>
                       </div>
                     )}

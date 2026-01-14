@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { FaList, FaClock, FaMicrophone, FaEdit } from 'react-icons/fa';
+import { FaList, FaClock, FaMicrophone, FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
 import apiService from '../services/api';
 
 const EventActivities = ({ eventId, activities: providedActivities = null, activityChanges = null, showHighlights = false }) => {
@@ -244,11 +244,130 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
     return false;
   };
 
+  // Helper function to check if a value is null/undefined/empty
+  const isEmpty = (value) => {
+    return value === null || value === undefined || value === '' || 
+           (typeof value === 'string' && value.trim() === '');
+  };
+
+  // Helper function to get field change type for activity fields: 'deleted', 'added', 'edited', or null
+  const getActivityFieldChangeType = (activityId, fieldName) => {
+    if (!showHighlights || !activityChanges || !Array.isArray(activityChanges)) {
+      return null;
+    }
+    
+    // Map frontend field names to backend field names used in changes
+    const fieldMap = {
+      'title': 'title',
+      'startTime': 'startTime',
+      'endTime': 'endTime',
+      'description': 'description',
+      'speaker': 'speaker'
+    };
+    const backendFieldName = fieldMap[fieldName] || fieldName;
+    
+    // Find all changes for this specific activity
+    const allActivityChanges = activityChanges.filter(
+      (change) => {
+        const changeActivityId = change.activityId || change.activity_id;
+        return changeActivityId == activityId || String(changeActivityId) === String(activityId);
+      }
+    );
+    
+    // Priority 1: Check for "update" entries (preferred method - individual field updates)
+    const updateChanges = allActivityChanges.filter(
+      (change) => change.type === 'update'
+    );
+    
+    if (updateChanges.length > 0) {
+      const updateChange = updateChanges[updateChanges.length - 1];
+      if (updateChange && updateChange.diffs && typeof updateChange.diffs === 'object') {
+        const diff = updateChange.diffs[backendFieldName];
+        if (!diff) return null;
+        
+        const { previous, current } = diff;
+        const prevEmpty = isEmpty(previous);
+        const currEmpty = isEmpty(current);
+        
+        if (!prevEmpty && currEmpty) {
+          return 'deleted';
+        } else if (prevEmpty && !currEmpty) {
+          return 'added';
+        } else if (!prevEmpty && !currEmpty && previous !== current) {
+          return 'edited';
+        }
+      }
+      return null;
+    }
+    
+    // Priority 2: Check for "create" entries that might represent edited activities (delete+create pattern)
+    const createChanges = allActivityChanges.filter(
+      (change) => change.type === 'create'
+    );
+    
+    if (createChanges.length > 0) {
+      const createChange = createChanges[createChanges.length - 1];
+      if (createChange && createChange.current && typeof createChange.current === 'object') {
+        const matchingDeleteEntry = findMatchingDeleteEntry(createChange);
+        
+        if (matchingDeleteEntry && matchingDeleteEntry.previous) {
+          const previousValue = matchingDeleteEntry.previous[backendFieldName];
+          const currentValue = createChange.current[backendFieldName];
+          
+          const prevNormalized = normalizeFieldValue(previousValue, backendFieldName);
+          const currNormalized = normalizeFieldValue(currentValue, backendFieldName);
+          
+          if (prevNormalized !== currNormalized) {
+            const prevEmpty = isEmpty(previousValue);
+            const currEmpty = isEmpty(currentValue);
+            
+            if (!prevEmpty && currEmpty) {
+              return 'deleted';
+            } else if (prevEmpty && !currEmpty) {
+              return 'added';
+            } else {
+              return 'edited';
+            }
+          }
+        }
+      }
+    }
+    
+    return null;
+  };
+
   // Helper function to get highlight classes for activity fields
   const getActivityFieldHighlightClasses = (activityId, fieldName) => {
-    return isActivityFieldChanged(activityId, fieldName)
-      ? "bg-yellow-50 border border-yellow-300 rounded px-1.5 py-0.5"
-      : "";
+    const changeType = getActivityFieldChangeType(activityId, fieldName);
+    if (!changeType) return "";
+    
+    switch (changeType) {
+      case 'deleted':
+        return "bg-red-50 border border-red-300 rounded px-1.5 py-0.5";
+      case 'added':
+        return "bg-green-50 border border-green-300 rounded px-1.5 py-0.5";
+      case 'edited':
+        return "bg-yellow-50 border border-yellow-300 rounded px-1.5 py-0.5";
+      default:
+        return "";
+    }
+  };
+
+  // Helper function to get the icon for a changed activity field
+  const getActivityFieldChangeIcon = (activityId, fieldName) => {
+    const changeType = getActivityFieldChangeType(activityId, fieldName);
+    if (!changeType) return null;
+    
+    switch (changeType) {
+      case 'deleted':
+        return <FaTrash className="text-red-600 text-xs" title="This field was deleted" />;
+      case 'added':
+        return <FaPlus className="text-green-600 text-xs" title="This field was added" />;
+      case 'edited':
+        return <FaEdit className="text-yellow-600 text-xs" title="This field was changed" />;
+      default:
+        return null;
+    }
   };
 
   if (loading) {
@@ -334,9 +453,7 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
                     <h4 className={`text-lg font-bold text-gray-900 group-hover:text-emerald-600 transition-colors ${getActivityFieldHighlightClasses(activityId, 'title')}`}>
                       {activity.title}
                     </h4>
-                    {isActivityFieldChanged(activityId, 'title') && (
-                      <FaEdit className="text-yellow-600 text-sm" title="Title was changed" />
-                    )}
+                    {getActivityFieldChangeIcon(activityId, 'title')}
                   </div>
                   <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                     {startTime && endTime && (
@@ -350,34 +467,40 @@ const EventActivities = ({ eventId, activities: providedActivities = null, activ
                           <span className={isActivityFieldChanged(activityId, 'endTime') ? getActivityFieldHighlightClasses(activityId, 'endTime') : ''}>
                             {endTime}
                           </span>
-                          {(isActivityFieldChanged(activityId, 'startTime') || isActivityFieldChanged(activityId, 'endTime')) && (
-                            <FaEdit className="text-yellow-600 text-xs ml-1" title="Time was changed" />
-                          )}
+                          {getActivityFieldChangeIcon(activityId, 'startTime') || getActivityFieldChangeIcon(activityId, 'endTime')}
                         </span>
                       </div>
                     )}
-                    {activity.speaker && (
+                    {(activity.speaker || getActivityFieldChangeType(activityId, 'speaker') === 'deleted') && (
                       <div className="flex items-center gap-2">
                         <FaMicrophone className="text-purple-500" size={14} />
-                        <span className={`font-medium ${isActivityFieldChanged(activityId, 'speaker') ? getActivityFieldHighlightClasses(activityId, 'speaker') : ''}`}>
-                          {activity.speaker}
+                        <span
+                          className={`font-medium ${getActivityFieldHighlightClasses(activityId, 'speaker')} ${
+                            getActivityFieldChangeType(activityId, 'speaker') === 'deleted' ? 'text-red-600' : ''
+                          }`}
+                        >
+                          {activity.speaker || '(deleted)'}
                         </span>
-                        {isActivityFieldChanged(activityId, 'speaker') && (
-                          <FaEdit className="text-yellow-600 text-xs" title="Speaker was changed" />
-                        )}
+                        {getActivityFieldChangeIcon(activityId, 'speaker')}
                       </div>
                     )}
                   </div>
                 </div>
               </div>
-              {activity.description && (
-                <div className="mt-3 pl-6 border-l-2 border-gray-200">
-                  <p className={`text-gray-600 leading-relaxed ${getActivityFieldHighlightClasses(activityId, 'description')}`}>
-                    {activity.description}
-                    {isActivityFieldChanged(activityId, 'description') && (
-                      <FaEdit className="inline ml-2 text-yellow-600 text-xs" title="Description was changed" />
-                    )}
-                  </p>
+              {(activity.description || getActivityFieldChangeType(activityId, 'description') === 'deleted') && (
+                <div className={`mt-3 pl-6 border-l-2 ${getActivityFieldChangeType(activityId, 'description') === 'deleted' ? 'border-red-200' : 'border-gray-200'}`}>
+                  <div className="flex items-start gap-2">
+                    <p
+                      className={`leading-relaxed ${getActivityFieldHighlightClasses(activityId, 'description')} ${
+                        getActivityFieldChangeType(activityId, 'description') === 'deleted'
+                          ? 'text-red-600'
+                          : 'text-gray-600'
+                      }`}
+                    >
+                      {activity.description || '(deleted)'}
+                    </p>
+                    {getActivityFieldChangeIcon(activityId, 'description')}
+                  </div>
                 </div>
               )}
               {isChanged && showHighlights && (

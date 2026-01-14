@@ -261,9 +261,10 @@ const apiService = {
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
         data.append('petsAllowed', form.petsAllowed === 'Yes');
-        data.append('specialArrangements', form.specialArrangements);
+        // Always send specialArrangements and locationDetails, even if empty (to track deletions)
+        data.append('specialArrangements', form.specialArrangements || '');
         data.append('eventLocation', form.eventLocation);
-        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
+        data.append('locationDetails', form.locationDetails || '');
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         // Only send coordinates if they have actual values (not empty strings)

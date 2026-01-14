@@ -342,7 +342,9 @@ export class EventsService {
       dto.specialArrangements !== undefined &&
       dto.specialArrangements !== event.special_arrangements
     ) {
-      (data as any).special_arrangements = dto.specialArrangements;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedValue = dto.specialArrangements === '' ? null : dto.specialArrangements;
+      (data as any).special_arrangements = normalizedValue;
       markDiff('specialArrangements', event.special_arrangements, dto.specialArrangements);
     }
 
@@ -358,7 +360,9 @@ export class EventsService {
       dto.locationDetails !== undefined &&
       dto.locationDetails !== event.location_details
     ) {
-      (data as any).location_details = dto.locationDetails;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedValue = dto.locationDetails === '' ? null : dto.locationDetails;
+      (data as any).location_details = normalizedValue;
       markDiff('locationDetails', event.location_details, dto.locationDetails);
     }
 
@@ -1291,11 +1295,15 @@ export class EventsService {
       fieldsBeingUpdated.add('endTime');
     }
     if (dto.description !== undefined) {
-      data.description = dto.description;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedDescription = dto.description === '' ? null : dto.description;
+      data.description = normalizedDescription;
       fieldsBeingUpdated.add('description');
     }
     if (dto.speaker !== undefined) {
-      data.speaker = dto.speaker;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedSpeaker = dto.speaker === '' ? null : dto.speaker;
+      data.speaker = normalizedSpeaker;
       fieldsBeingUpdated.add('speaker');
     }
 
@@ -1349,13 +1357,21 @@ export class EventsService {
       const diffs: any = {};
       for (const fieldName of fieldsBeingUpdated) {
         const beforeValue = before[fieldName];
-        const afterValue = after[fieldName];
-        // Normalize null/undefined for comparison
+        // Use the original DTO value for current (not the normalized DB value) to track deletions properly
+        let currentValue;
+        if (fieldName === 'description') {
+          currentValue = dto.description !== undefined ? (dto.description === '' ? '' : dto.description) : after[fieldName];
+        } else if (fieldName === 'speaker') {
+          currentValue = dto.speaker !== undefined ? (dto.speaker === '' ? '' : dto.speaker) : after[fieldName];
+        } else {
+          currentValue = after[fieldName];
+        }
+        // Normalize null/undefined for comparison, but keep empty strings
         const beforeNormalized = beforeValue === null || beforeValue === undefined ? null : String(beforeValue);
-        const afterNormalized = afterValue === null || afterValue === undefined ? null : String(afterValue);
+        const afterNormalized = currentValue === null || currentValue === undefined ? null : String(currentValue);
         
         if (beforeNormalized !== afterNormalized) {
-          diffs[fieldName] = { previous: beforeValue, current: afterValue };
+          diffs[fieldName] = { previous: beforeValue, current: currentValue };
         }
       }
       

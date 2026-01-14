@@ -184,18 +184,22 @@ const OrganizerDashboard = () => {
                                     updatePayload.endTime = formActivity.endTime;
                                 }
                                 
-                                // Compare description (handle null/undefined)
+                                // Compare description (handle null/undefined/empty)
+                                // Always send description, even if empty, to track deletions
                                 const existingDescription = existingActivity.description || '';
                                 const formDescription = formActivity.description || '';
                                 if (formDescription.trim() !== existingDescription.trim()) {
-                                    updatePayload.description = formActivity.description || undefined;
+                                    // Send empty string if field was cleared, not undefined
+                                    updatePayload.description = formActivity.description !== undefined ? (formActivity.description || '') : undefined;
                                 }
                                 
-                                // Compare speaker (handle null/undefined)
+                                // Compare speaker (handle null/undefined/empty)
+                                // Always send speaker, even if empty, to track deletions
                                 const existingSpeaker = existingActivity.speaker || '';
                                 const formSpeaker = formActivity.speaker || '';
                                 if (formSpeaker.trim() !== existingSpeaker.trim()) {
-                                    updatePayload.speaker = formActivity.speaker || undefined;
+                                    // Send empty string if field was cleared, not undefined
+                                    updatePayload.speaker = formActivity.speaker !== undefined ? (formActivity.speaker || '') : undefined;
                                 }
                                 
                                 // Only update if something actually changed
