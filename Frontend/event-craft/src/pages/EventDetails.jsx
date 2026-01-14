@@ -383,16 +383,29 @@ const EventDetails = () => {
                         {event.category || 'Event'}
                       </span>
                       {event.status && (
-                        <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${
-                          event.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' :
-                          event.status === 'Ongoing' ? 'bg-blue-50 text-blue-700' :
-                          event.status === 'Ended' ? 'bg-gray-50 text-gray-700' :
-                          event.status === 'Pending' ? 'bg-yellow-50 text-yellow-700' :
-                          event.status === 'Disapproved' ? 'bg-red-50 text-red-700' :
-                          'bg-gray-50 text-gray-700'
-                        }`}>
-                          {event.status === 'Ongoing' ? 'Currently Happening' : event.status}
-                        </span>
+                        (isOwner || user?.role === 'Admin') ? (
+                          // Admin/EventOwner: Show all statuses
+                          <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${
+                            event.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' :
+                            event.status === 'Ongoing' ? 'bg-blue-50 text-blue-700' :
+                            event.status === 'Ended' ? 'bg-gray-50 text-gray-700' :
+                            event.status === 'Pending' ? 'bg-yellow-50 text-yellow-700' :
+                            event.status === 'Disapproved' ? 'bg-red-50 text-red-700' :
+                            'bg-gray-50 text-gray-700'
+                          }`}>
+                            {event.status === 'Ongoing' ? 'Currently Happening' : event.status}
+                          </span>
+                        ) : (
+                          // User/Guest: Only show "Ongoing" or "Upcoming" (for Approved)
+                          (event.status === 'Ongoing' || event.status === 'Approved') && (
+                            <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${
+                              event.status === 'Ongoing' ? 'bg-blue-50 text-blue-700' :
+                              'bg-emerald-50 text-emerald-700' // For Approved shown as Upcoming
+                            }`}>
+                              {event.status === 'Ongoing' ? 'Currently Happening' : 'Upcoming'}
+                            </span>
+                          )
+                        )
                       )}
                       <div className="flex items-center gap-2 ">
                 {avgRating ? (
