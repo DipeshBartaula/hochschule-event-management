@@ -1,12 +1,14 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
 import Swal from "sweetalert2";
-import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
+import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter, FaCheckCircle } from "react-icons/fa";
 import ReviewModal from "../ReviewModal";
 import { FaStar } from "react-icons/fa";
+import { getEventReviews } from "../../lib/api";
+
 const MyEventsList = ({ userId, onOpenEventChat }) => {
   const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
@@ -14,6 +16,10 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
   const [reviewEvent, setReviewEvent] = useState(null);
+  const [reviewedEvents, setReviewedEvents] = useState(new Set()); // Set of eventIds that user has reviewed
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const hasLoadedReviews = useRef(false);
+  const lastAttendedEventIds = useRef('');
 
   const filteredBySearch = (list) => {
     if (!localSearchTerm) return list || [];
@@ -23,16 +29,18 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     );
   };
 
-  const joinedWithDetails = (joinedEvents || []).map((j) => {
-    const full = events.find((e) => e.eventId === j.eventId);
-    return {
-      ...j,
-      location: full?.location,
-      eventDate: full?.eventDate,
-      organizerName: full?.organizerName
-    };
-  });
-
+  // Memoize joinedWithDetails to prevent infinite loops
+  const joinedWithDetails = useMemo(() => {
+    return (joinedEvents || []).map((j) => {
+      const full = events.find((e) => e.eventId === j.eventId);
+      return {
+        ...j,
+        location: full?.location,
+        eventDate: full?.eventDate,
+        organizerName: full?.organizerName
+      };
+    });
+  }, [joinedEvents, events]);
 
   const displayedEvents = useMemo(() => {
     let list = joinedWithDetails;
@@ -41,6 +49,62 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     }
     return filteredBySearch(list);
   }, [joinedWithDetails, filter, localSearchTerm]);
+
+  // Get attended event IDs as a stable dependency
+  const attendedEventIds = useMemo(() => {
+    return joinedWithDetails
+      .filter(e => e.status === "Attended")
+      .map(e => e.eventId)
+      .sort((a, b) => a - b); // Sort for stable comparison
+  }, [joinedWithDetails]);
+
+  // Load reviews for all attended events to check if user has reviewed
+  useEffect(() => {
+    const loadUserReviews = async () => {
+      if (!userId || attendedEventIds.length === 0) return;
+
+      // Create a stable key from the event IDs
+      const currentEventIdsKey = attendedEventIds.join(',');
+      
+      // Only load if the event IDs have changed
+      if (lastAttendedEventIds.current === currentEventIdsKey && hasLoadedReviews.current) {
+        return;
+      }
+
+      lastAttendedEventIds.current = currentEventIdsKey;
+      setLoadingReviews(true);
+      const reviewedSet = new Set();
+      
+      try {
+        // Check reviews for each attended event
+        await Promise.all(
+          attendedEventIds.map(async (eventId) => {
+            try {
+              const reviewData = await getEventReviews(eventId);
+              // Check if current user has reviewed this event
+              const hasReviewed = reviewData.reviews?.some(
+                (review) => review.userId === userId
+              );
+              if (hasReviewed) {
+                reviewedSet.add(eventId);
+              }
+            } catch (error) {
+              console.error(`Failed to load reviews for event ${eventId}:`, error);
+            }
+          })
+        );
+        
+        setReviewedEvents(reviewedSet);
+        hasLoadedReviews.current = true;
+      } catch (error) {
+        console.error("Failed to load user reviews:", error);
+      } finally {
+        setLoadingReviews(false);
+      }
+    };
+
+    loadUserReviews();
+  }, [attendedEventIds, userId]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -184,6 +248,15 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                       </button>
                     )}
                     {event.status === "Attended" && (
+                      reviewedEvents.has(event.eventId) ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-bold rounded-xl border border-gray-200 cursor-not-allowed opacity-75"
+                        >
+                          <FaCheckCircle className="text-gray-500" />
+                          You have reviewed this
+                        </button>
+                      ) : (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -194,7 +267,8 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                           <FaStar className="text-yellow-500" />
                           Rate & Review
                         </button>
-                      )}
+                      )
+                    )}
                     <button
                       className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-gray-50 text-gray-600 font-bold rounded-xl hover:bg-gray-100 hover:text-gray-900 transition-all text-sm"
                       onClick={e => {
@@ -213,8 +287,26 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
         <ReviewModal
           eventId={reviewEvent.eventId}
           user={{ user_id: userId }}
-          onClose={() => setReviewEvent(null)}
-          onSaved={() => Swal.fire("Success", "Review added", "success")}
+          onClose={() => {
+            const eventId = reviewEvent.eventId;
+            setReviewEvent(null);
+            // After closing, check if review was successfully submitted
+            // We'll refresh the review status by checking the API
+            if (eventId && userId) {
+              getEventReviews(eventId)
+                .then((reviewData) => {
+                  const hasReviewed = reviewData.reviews?.some(
+                    (review) => review.userId === userId
+                  );
+                  if (hasReviewed) {
+                    setReviewedEvents(prev => new Set([...prev, eventId]));
+                  }
+                })
+                .catch((error) => {
+                  console.error("Failed to refresh review status:", error);
+                });
+            }
+          }}
         />
       )}
         </div>
