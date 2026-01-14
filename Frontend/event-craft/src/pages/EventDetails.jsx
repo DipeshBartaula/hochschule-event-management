@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiService from "../services/api";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
@@ -28,13 +28,14 @@ import LoginPromptModal from "../components/dashboard/LoginPromptModal";
 import { useEvents } from "../context/EventContext";
 import Swal from "sweetalert2";
 import { resolveImageUrl } from "../utils/imageUtils";
+import { useReviews } from "../context/ReviewContext";
 
 const EventDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { events, joinedEvents, deleteEvent } = useEvents();
   const { user } = useAuth();
-
+  const { reviews, avgRating, loading: reviewsLoading, loadReviews } = useReviews();
   // Local state for event data
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,6 +43,9 @@ const EventDetails = () => {
   // Check if user has already joined
   const isJoined = joinedEvents?.some((j) => j.eventId === parseInt(id));
   const isOwner = user && event && user.user_id === event.owner_id;
+
+  //  const allReviews = JSON.parse(localStorage.getItem("eventReviews")) || {};
+  // const reviews = allReviews[id] || [];
 
   const specialArrangements = event?.specialArrangements
     ? event.specialArrangements.split(",").map((arr) => arr.trim())
@@ -51,6 +55,11 @@ const EventDetails = () => {
   const [chatLoading, setChatLoading] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+
+  // const avgRating =
+  // reviews.length > 0
+  //   ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
+  //   : null;
 
   // Fetch event data on mount or when ID changes
   React.useEffect(() => {
@@ -87,6 +96,10 @@ const EventDetails = () => {
 
 
   const sidebarItems = getSidebarItems(user);
+
+  useEffect(() => {
+    loadReviews(id);
+  }, [id]);
 
   const handleSidebarNavigation = (viewId) => {
     const item = sidebarItems.find((i) => i.id === viewId);
@@ -370,11 +383,23 @@ const EventDetails = () => {
                       <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full">
                         {event.category || 'Event'}
                       </span>
-                      <div className="flex gap-1 text-amber-400">
-                        {[...Array(5)].map((_, i) => (
-                          <FaStar key={i} size={14} className={i < 4 ? "text-amber-400" : "text-gray-200"} />
-                        ))}
-                      </div>
+                      <div className="flex items-center gap-2 ">
+                {avgRating ? (
+  <>
+    {[...Array(5)].map((_, i) => (
+      <FaStar
+        key={i}
+        className={i < Math.round(avgRating) ? "text-yellow-400" : "text-gray-300"}
+      />
+    ))}
+    <span className="text-sm text-gray-600">
+      {avgRating} ({reviews.length} reviews)
+    </span>
+  </>
+) : (
+  <span className="text-sm text-gray-400">No ratings yet</span>
+)}
+              </div>
                     </div>
 
                     <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 leading-tight">
@@ -526,6 +551,94 @@ const EventDetails = () => {
                 </div>
               </div>
             </div>
+            {/* Reviews Section */}
+<div className="mt-12">
+  <div className="flex items-center justify-between mb-8">
+    <h3 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+      Reviews
+      <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-sm font-bold rounded-full">
+        {reviews.length}
+      </span>
+    </h3>
+  </div>
+
+  <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
+    {reviewsLoading ? (
+      // Loading Skeleton
+      <div className="space-y-6">
+        {[1, 2].map((i) => (
+          <div key={i} className="animate-pulse flex gap-4">
+            <div className="w-12 h-12 bg-gray-200 rounded-full shrink-0"></div>
+            <div className="flex-1 space-y-2">
+              <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+              <div className="h-4 bg-gray-200 rounded w-full"></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : reviews.length === 0 ? (
+      // Empty State
+      <div className="text-center py-12 px-4 rounded-3xl bg-gray-50 border-2 border-dashed border-gray-200">
+        <div className="w-16 h-16 bg-white rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 text-emerald-200">
+          <FaComments size={32} />
+        </div>
+        <h4 className="text-lg font-bold text-gray-900 mb-1">No reviews yet</h4>
+        <p className="text-gray-500">
+          Be the first to share your experience with this event!
+        </p>
+      </div>
+    ) : (
+      // Reviews List
+      <div className="grid gap-6">
+        {reviews.map((r) => (
+          <div
+            key={r.reviewId}
+            className="group p-6 rounded-2xl bg-gray-50 hover:bg-emerald-50/50 transition-colors border border-transparent hover:border-emerald-100"
+          >
+            <div className="flex items-start gap-4">
+              {/* User Avatar / Initials */}
+              <div className="w-12 h-12 rounded-full bg-white text-emerald-600 shadow-sm flex items-center justify-center font-bold text-lg border border-emerald-100 shrink-0">
+                {r.userName ? r.userName.charAt(0).toUpperCase() : "U"}
+              </div>
+
+              <div className="flex-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
+                  <h5 className="font-bold text-gray-900 text-lg">
+                    {r.userName || "Anonymous User"}
+                  </h5>
+                  
+                  {/* Star Rating Display */}
+                  <div className="flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <FaStar
+                        key={i}
+                        size={14}
+                        className={
+                          i < (r.rating || 0)
+                            ? "text-yellow-400"
+                            : "text-gray-300"
+                        }
+                      />
+                    ))}
+                    {r.createdAt && (
+                       <span className="text-xs text-gray-400 ml-2 border-l pl-2 border-gray-300">
+                         {new Date(r.createdAt).toLocaleDateString()}
+                       </span>
+                    )}
+                  </div>
+                </div>
+
+                <p className="text-gray-600 leading-relaxed">
+                  {r.comment}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
 
             {/* Event Activities Schedule - Visible to all users including guests */}
             {id && !isNaN(parseInt(id)) && (
