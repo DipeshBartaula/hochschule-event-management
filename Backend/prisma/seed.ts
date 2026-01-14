@@ -1399,6 +1399,37 @@ async function main() {
     },
   });
 
+  // Add participations for endedEvent (Past Tech Conference 2024) with "Attended" status
+  await prisma.participation.create({
+    data: {
+      user_id: participant.user_id,
+      event_id: endedEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-39',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup8.chat_group_id,
+      user_id: participant.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant2.user_id,
+      event_id: endedEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-40',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup8.chat_group_id,
+      user_id: participant2.user_id,
+    },
+  });
+
   // Add participations for new ended events with "Attended" status
   // Ended Music Festival participations
   await prisma.participation.create({
@@ -1573,139 +1604,21 @@ async function main() {
   });
   console.log('Added chat messages.');
 
-  // 8. Add Reviews - Comprehensive review data for testing
+  // 8. Add Reviews - ONLY for Ended events
   await prisma.review.createMany({
     data: [
-      // Tech Summit 2024 - Multiple reviews with varied ratings
+      // Past Tech Conference 2024 (ended 8 days ago, reviews disabled)
       {
-        event_id: techEvent.event_id,
-        user_id: participant2.user_id,
-        rating: 5,
-        comment: 'Amazing experience, loved the AI workshop! The speakers were knowledgeable and the hands-on session was incredibly valuable.',
-      },
-      {
-        event_id: techEvent.event_id,
-        user_id: participant4.user_id,
-        rating: 4,
-        comment: 'Great event, well organized. The keynote was inspiring and the networking opportunities were fantastic.',
-      },
-      {
-        event_id: techEvent.event_id,
-        user_id: participant5.user_id,
-        rating: 5,
-        comment: 'Best tech conference I\'ve attended this year! The AI workshop exceeded my expectations. Highly recommend!',
-      },
-      {
-        event_id: techEvent.event_id,
-        user_id: participant.user_id,
-        rating: 3,
-        comment: 'The event was okay, but I expected more practical examples. The venue was good though.',
-      },
-      {
-        event_id: techEvent.event_id,
-        user_id: participant6.user_id,
-        rating: 4,
-        comment: 'Solid event with great speakers. The only downside was the limited time for Q&A sessions.',
-      },
-      // Startup Pitch Night - Business event reviews
-      {
-        event_id: businessMeetup.event_id,
+        event_id: endedEvent.event_id,
         user_id: participant.user_id,
         rating: 5,
-        comment: 'Excellent networking opportunity! Met some amazing founders and investors. The pitches were impressive.',
+        comment: 'Excellent past conference! The sessions were insightful and the networking was valuable.',
       },
       {
-        event_id: businessMeetup.event_id,
-        user_id: participant4.user_id,
-        rating: 4,
-        comment: 'Great event for entrepreneurs. The networking session was well-structured and I made valuable connections.',
-      },
-      {
-        event_id: businessMeetup.event_id,
-        user_id: participant6.user_id,
-        rating: 5,
-        comment: 'Inspiring pitches and excellent organization. The event ran smoothly and the venue was perfect.',
-      },
-      {
-        event_id: businessMeetup.event_id,
+        event_id: endedEvent.event_id,
         user_id: participant2.user_id,
-        rating: 2,
-        comment: 'The event was okay but felt a bit rushed. Some pitches needed more time. Venue was too crowded.',
-      },
-      // Art Exhibition - Creative event reviews
-      {
-        event_id: artExhibition.event_id,
-        user_id: participant3.user_id,
-        rating: 5,
-        comment: 'Beautiful artwork and great curation. The guided tour was informative and the artist talk was fascinating.',
-      },
-      {
-        event_id: artExhibition.event_id,
-        user_id: participant5.user_id,
         rating: 4,
-        comment: 'Lovely exhibition with diverse art pieces. The curator did an excellent job organizing everything.',
-      },
-      {
-        event_id: artExhibition.event_id,
-        user_id: participant.user_id,
-        rating: 3,
-        comment: 'Nice collection but I expected more interactive pieces. The venue was beautiful though.',
-      },
-      // Sports Tournament - Sports event reviews
-      {
-        event_id: sportsTournament.event_id,
-        user_id: participant3.user_id,
-        rating: 5,
-        comment: 'Amazing sports day! Great organization and fun competitions. The relay race was the highlight!',
-      },
-      {
-        event_id: sportsTournament.event_id,
-        user_id: participant4.user_id,
-        rating: 4,
-        comment: 'Well-organized tournament with good facilities. Had a great time participating in the football match.',
-      },
-      {
-        event_id: sportsTournament.event_id,
-        user_id: participant8.user_id,
-        rating: 5,
-        comment: 'Best university sports event! The atmosphere was incredible and everyone was so supportive.',
-      },
-      {
-        event_id: sportsTournament.event_id,
-        user_id: participant6.user_id,
-        rating: 3,
-        comment: 'It was fun but the schedule was a bit tight. Could use more breaks between activities.',
-      },
-      // Tech Workshop - Educational event reviews
-      {
-        event_id: techWorkshop.event_id,
-        user_id: participant2.user_id,
-        rating: 5,
-        comment: 'Excellent workshop! Learned so much about React and NestJS. The instructors were patient and knowledgeable.',
-      },
-      {
-        event_id: techWorkshop.event_id,
-        user_id: participant3.user_id,
-        rating: 4,
-        comment: 'Great hands-on experience. The React introduction was clear and the API building session was practical.',
-      },
-      {
-        event_id: techWorkshop.event_id,
-        user_id: participant7.user_id,
-        rating: 5,
-        comment: 'Perfect workshop for beginners and intermediate developers. The pace was just right and the examples were helpful.',
-      },
-      {
-        event_id: techWorkshop.event_id,
-        user_id: participant4.user_id,
-        rating: 2,
-        comment: 'The content was too basic for my level. Expected more advanced topics. Good for beginners though.',
-      },
-      {
-        event_id: techWorkshop.event_id,
-        user_id: participant5.user_id,
-        rating: 4,
-        comment: 'Well-structured workshop with practical exercises. The instructors provided great support throughout.',
+        comment: 'Great conference with knowledgeable speakers. Well-organized event.',
       },
       // Recent Ended Event (ended 5 days ago, reviews still open)
       {
@@ -1807,57 +1720,21 @@ async function main() {
   });
   console.log('Created notifications.');
 
-  // 10. Create Event Summaries (updated with new participation and review data)
+  // 10. Create Event Summaries - ONLY for Ended events (with reviews)
+  // Note: Non-ended events should not have EventSummary with ratings since they can't have reviews
+
+  // Past Tech Conference 2024 (ended 8 days ago, reviews disabled)
   await prisma.eventSummary.create({
     data: {
-      event_id: techEvent.event_id,
-      total_registered: 3,
-      attendees: 3, // participant2, participant4, participant5
+      event_id: endedEvent.event_id,
+      total_registered: 2,
+      attendees: 2, // participant, participant2
       no_shows: 0,
-      average_rating: 4.2, // (5+4+5+3+4)/5 = 4.2
+      average_rating: 4.5, // (5+4)/2 = 4.5
     },
   });
 
-  await prisma.eventSummary.create({
-    data: {
-      event_id: businessMeetup.event_id,
-      total_registered: 3,
-      attendees: 3, // participant, participant4, participant6
-      no_shows: 0,
-      average_rating: 4.0, // (5+4+5+2)/4 = 4.0
-    },
-  });
-
-  await prisma.eventSummary.create({
-    data: {
-      event_id: artExhibition.event_id,
-      total_registered: 1,
-      attendees: 1, // participant3
-      no_shows: 0,
-      average_rating: 4.0, // (5+4+3)/3 = 4.0
-    },
-  });
-
-  await prisma.eventSummary.create({
-    data: {
-      event_id: sportsTournament.event_id,
-      total_registered: 3,
-      attendees: 3, // participant3, participant4, participant8
-      no_shows: 0,
-      average_rating: 4.25, // (5+4+5+3)/4 = 4.25
-    },
-  });
-
-  await prisma.eventSummary.create({
-    data: {
-      event_id: techWorkshop.event_id,
-      total_registered: 3,
-      attendees: 3, // participant2, participant3, participant7, participant4, participant5
-      no_shows: 0,
-      average_rating: 4.0, // (5+4+5+2+4)/5 = 4.0
-    },
-  });
-
+  // Recent Ended Event (ended 5 days ago, reviews still open)
   await prisma.eventSummary.create({
     data: {
       event_id: recentEndedEvent.event_id,
@@ -1868,6 +1745,7 @@ async function main() {
     },
   });
 
+  // Ended Music Festival (ended 2 weeks ago, reviews still open)
   await prisma.eventSummary.create({
     data: {
       event_id: endedMusicFestival.event_id,
@@ -1878,6 +1756,7 @@ async function main() {
     },
   });
 
+  // Ended Art Workshop (ended 3 weeks ago, reviews disabled)
   await prisma.eventSummary.create({
     data: {
       event_id: endedArtWorkshop.event_id,
@@ -1888,6 +1767,7 @@ async function main() {
     },
   });
 
+  // Ended Business Conference (ended 4 weeks ago, reviews disabled)
   await prisma.eventSummary.create({
     data: {
       event_id: endedBusinessConference.event_id,

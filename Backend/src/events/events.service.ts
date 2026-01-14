@@ -216,6 +216,11 @@ export class EventsService {
   ) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
+    // Prevent editing ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot edit an event that has already ended');
+    }
+
     const data: Prisma.EventUpdateInput = {};
 
     // If event is Disapproved, any update will resubmit it for approval
@@ -430,6 +435,11 @@ export class EventsService {
 
   async deleteEvent(ownerId: number, eventId: number) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
+
+    // Prevent deleting ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot delete an event that has already ended');
+    }
 
     // Delete banner file
     if (event.event_banner) {

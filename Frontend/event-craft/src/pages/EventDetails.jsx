@@ -323,8 +323,8 @@ const EventDetails = () => {
                   {/* Action Buttons */}
                   {user && (
                     <div className="absolute top-8 right-8 z-30 flex gap-2">
-                      {/* Edit/Delete for Owner - Only show if event is not approved */}
-                      {isOwner && event.status?.toLowerCase() !== 'approved' && (
+                      {/* Edit/Delete for Owner - Only show if event is not approved and not ended */}
+                      {isOwner && event.status?.toLowerCase() !== 'approved' && event.status?.toLowerCase() !== 'ended' && (
                         <>
                           <button
                             onClick={handleEditEvent}

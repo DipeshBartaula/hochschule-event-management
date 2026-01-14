@@ -136,7 +136,7 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
                             </div>
 
                             <div className="flex gap-2">
-                                {event.status !== 'Approved' && (
+                                {event.status !== 'Approved' && event.status !== 'Ended' && (
                                     <button
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -148,16 +148,18 @@ const EventCard = ({ event, organizerMode = false, onEdit, onDelete }) => {
                                         <FaEdit size={16} />
                                     </button>
                                 )}
-                                <button
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        onDelete(event.eventId);
-                                    }}
-                                    className="w-10 h-10 cursor-pointer text-gray-400 bg-gray-50 hover:bg-red-50 hover:text-red-500 rounded-full flex items-center justify-center transition-all shadow-sm hover:shadow"
-                                    title="Delete Event"
-                                >
-                                    <FaTrash size={16} />
-                                </button>
+                                {event.status !== 'Ended' && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            onDelete(event.eventId);
+                                        }}
+                                        className="w-10 h-10 cursor-pointer text-gray-400 bg-gray-50 hover:bg-red-50 hover:text-red-500 rounded-full flex items-center justify-center transition-all shadow-sm hover:shadow"
+                                        title="Delete Event"
+                                    >
+                                        <FaTrash size={16} />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ) : (
