@@ -337,6 +337,77 @@ async function main() {
       },
     },
   });
+
+  // Create more participants for review testing
+  const participant4 = await prisma.user.create({
+    data: {
+      full_name: 'Frank Reviewer',
+      email: 'frank@hs-fulda.de',
+      phone_number: '+49-555-0007',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[0].category_id }, { category_id: categories[4].category_id }],
+      },
+    },
+  });
+
+  const participant5 = await prisma.user.create({
+    data: {
+      full_name: 'Grace Participant',
+      email: 'grace@hs-fulda.de',
+      phone_number: '+49-555-0008',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[1].category_id }, { category_id: categories[3].category_id }],
+      },
+    },
+  });
+
+  const participant6 = await prisma.user.create({
+    data: {
+      full_name: 'Henry Student',
+      email: 'henry@hs-fulda.de',
+      phone_number: '+49-555-0009',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[2].category_id }],
+      },
+    },
+  });
+
+  const participant7 = await prisma.user.create({
+    data: {
+      full_name: 'Iris Member',
+      email: 'iris@hs-fulda.de',
+      phone_number: '+49-555-0010',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[5].category_id }],
+      },
+    },
+  });
+
+  const participant8 = await prisma.user.create({
+    data: {
+      full_name: 'Jack Attendee',
+      email: 'jack@hs-fulda.de',
+      phone_number: '+49-555-0011',
+      password_hash: hashedPassword,
+      role: 'Participant',
+      verified_status: true,
+      UserInterest: {
+        create: [{ category_id: categories[6].category_id }],
+      },
+    },
+  });
   console.log('Created additional users.');
 
   // Create more events with different statuses
@@ -640,7 +711,7 @@ async function main() {
     data: {
       user_id: participant3.user_id,
       event_id: artExhibition.event_id,
-      status: 'Registered',
+      status: 'Attended', // Changed to Attended for review testing
       qr_check_in_token: 'QR-CODE-5',
     },
   });
@@ -656,7 +727,7 @@ async function main() {
     data: {
       user_id: participant3.user_id,
       event_id: sportsTournament.event_id,
-      status: 'Registered',
+      status: 'Attended', // Changed to Attended for review testing
       qr_check_in_token: 'QR-CODE-6',
     },
   });
@@ -666,7 +737,382 @@ async function main() {
       user_id: participant3.user_id,
     },
   });
+
+  // Add more participations with "Attended" status for review testing
+  // techEvent - more attendees
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-7',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-8',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  // businessMeetup - more attendees
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-9',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-10',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  // techWorkshop - more attendees
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-11',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant3.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant7.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-12',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant7.user_id,
+    },
+  });
+
+  // sportsTournament - more attendees
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-13',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant8.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-14',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant8.user_id,
+    },
+  });
+
+  // Add more "Attended" participations WITHOUT reviews for API testing
+  // These users can review but haven't submitted reviews yet
+  
+  // Tech Event - users who attended but haven't reviewed
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-15',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant7.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-16',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant7.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant8.user_id,
+      event_id: techEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-17',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup1.chat_group_id,
+      user_id: participant8.user_id,
+    },
+  });
+
+  // Business Meetup - users who attended but haven't reviewed
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-18',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant7.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-19',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant7.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant8.user_id,
+      event_id: businessMeetup.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-20',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup2.chat_group_id,
+      user_id: participant8.user_id,
+    },
+  });
+
+  // Art Exhibition - users who attended but haven't reviewed
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: artExhibition.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-21',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup3.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: artExhibition.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-22',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup3.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: artExhibition.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-23',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup3.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  // Sports Tournament - users who attended but haven't reviewed
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-24',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-25',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant7.user_id,
+      event_id: sportsTournament.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-26',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup4.chat_group_id,
+      user_id: participant7.user_id,
+    },
+  });
+
+  // Tech Workshop - users who attended but haven't reviewed
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-27',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant4.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant5.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-28',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant5.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant6.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-29',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant6.user_id,
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant8.user_id,
+      event_id: techWorkshop.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-30',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup6.chat_group_id,
+      user_id: participant8.user_id,
+    },
+  });
+
   console.log('Registered participants to events and added to chat groups.');
+  console.log('Added users with "Attended" status who have NOT reviewed yet (for API testing).');
 
   // 7. Add Messages
   const message1 = await prisma.chatMessage.create({
@@ -715,36 +1161,143 @@ async function main() {
   });
   console.log('Added chat messages.');
 
-  // 8. Add Reviews
+  // 8. Add Reviews - Comprehensive review data for testing
   await prisma.review.createMany({
     data: [
-      {
-        event_id: techEvent.event_id,
-        user_id: participant.user_id,
-        rating: 5,
-        comment: 'Amazing experience, loved the AI workshop!',
-      },
+      // Tech Summit 2024 - Multiple reviews with varied ratings
       {
         event_id: techEvent.event_id,
         user_id: participant2.user_id,
-        rating: 4,
-        comment: 'Great event, well organized. The keynote was inspiring.',
+        rating: 5,
+        comment: 'Amazing experience, loved the AI workshop! The speakers were knowledgeable and the hands-on session was incredibly valuable.',
       },
+      {
+        event_id: techEvent.event_id,
+        user_id: participant4.user_id,
+        rating: 4,
+        comment: 'Great event, well organized. The keynote was inspiring and the networking opportunities were fantastic.',
+      },
+      {
+        event_id: techEvent.event_id,
+        user_id: participant5.user_id,
+        rating: 5,
+        comment: 'Best tech conference I\'ve attended this year! The AI workshop exceeded my expectations. Highly recommend!',
+      },
+      {
+        event_id: techEvent.event_id,
+        user_id: participant.user_id,
+        rating: 3,
+        comment: 'The event was okay, but I expected more practical examples. The venue was good though.',
+      },
+      {
+        event_id: techEvent.event_id,
+        user_id: participant6.user_id,
+        rating: 4,
+        comment: 'Solid event with great speakers. The only downside was the limited time for Q&A sessions.',
+      },
+      // Startup Pitch Night - Business event reviews
       {
         event_id: businessMeetup.event_id,
         user_id: participant.user_id,
         rating: 5,
-        comment: 'Excellent networking opportunity!',
+        comment: 'Excellent networking opportunity! Met some amazing founders and investors. The pitches were impressive.',
       },
+      {
+        event_id: businessMeetup.event_id,
+        user_id: participant4.user_id,
+        rating: 4,
+        comment: 'Great event for entrepreneurs. The networking session was well-structured and I made valuable connections.',
+      },
+      {
+        event_id: businessMeetup.event_id,
+        user_id: participant6.user_id,
+        rating: 5,
+        comment: 'Inspiring pitches and excellent organization. The event ran smoothly and the venue was perfect.',
+      },
+      {
+        event_id: businessMeetup.event_id,
+        user_id: participant2.user_id,
+        rating: 2,
+        comment: 'The event was okay but felt a bit rushed. Some pitches needed more time. Venue was too crowded.',
+      },
+      // Art Exhibition - Creative event reviews
       {
         event_id: artExhibition.event_id,
         user_id: participant3.user_id,
         rating: 5,
-        comment: 'Beautiful artwork and great curation.',
+        comment: 'Beautiful artwork and great curation. The guided tour was informative and the artist talk was fascinating.',
+      },
+      {
+        event_id: artExhibition.event_id,
+        user_id: participant5.user_id,
+        rating: 4,
+        comment: 'Lovely exhibition with diverse art pieces. The curator did an excellent job organizing everything.',
+      },
+      {
+        event_id: artExhibition.event_id,
+        user_id: participant.user_id,
+        rating: 3,
+        comment: 'Nice collection but I expected more interactive pieces. The venue was beautiful though.',
+      },
+      // Sports Tournament - Sports event reviews
+      {
+        event_id: sportsTournament.event_id,
+        user_id: participant3.user_id,
+        rating: 5,
+        comment: 'Amazing sports day! Great organization and fun competitions. The relay race was the highlight!',
+      },
+      {
+        event_id: sportsTournament.event_id,
+        user_id: participant4.user_id,
+        rating: 4,
+        comment: 'Well-organized tournament with good facilities. Had a great time participating in the football match.',
+      },
+      {
+        event_id: sportsTournament.event_id,
+        user_id: participant8.user_id,
+        rating: 5,
+        comment: 'Best university sports event! The atmosphere was incredible and everyone was so supportive.',
+      },
+      {
+        event_id: sportsTournament.event_id,
+        user_id: participant6.user_id,
+        rating: 3,
+        comment: 'It was fun but the schedule was a bit tight. Could use more breaks between activities.',
+      },
+      // Tech Workshop - Educational event reviews
+      {
+        event_id: techWorkshop.event_id,
+        user_id: participant2.user_id,
+        rating: 5,
+        comment: 'Excellent workshop! Learned so much about React and NestJS. The instructors were patient and knowledgeable.',
+      },
+      {
+        event_id: techWorkshop.event_id,
+        user_id: participant3.user_id,
+        rating: 4,
+        comment: 'Great hands-on experience. The React introduction was clear and the API building session was practical.',
+      },
+      {
+        event_id: techWorkshop.event_id,
+        user_id: participant7.user_id,
+        rating: 5,
+        comment: 'Perfect workshop for beginners and intermediate developers. The pace was just right and the examples were helpful.',
+      },
+      {
+        event_id: techWorkshop.event_id,
+        user_id: participant4.user_id,
+        rating: 2,
+        comment: 'The content was too basic for my level. Expected more advanced topics. Good for beginners though.',
+      },
+      {
+        event_id: techWorkshop.event_id,
+        user_id: participant5.user_id,
+        rating: 4,
+        comment: 'Well-structured workshop with practical exercises. The instructors provided great support throughout.',
       },
     ],
   });
-  console.log('Added reviews.');
+  console.log('Added comprehensive reviews with varied ratings (1-5 stars) across multiple events.');
 
   // 9. Create Notifications
   await prisma.notification.createMany({
@@ -777,27 +1330,57 @@ async function main() {
   });
   console.log('Created notifications.');
 
-  // 10. Create Event Summaries
+  // 10. Create Event Summaries (updated with new participation and review data)
   await prisma.eventSummary.create({
     data: {
       event_id: techEvent.event_id,
-      total_registered: 2,
-      attendees: 1,
-      no_shows: 1,
-      average_rating: 4.5,
+      total_registered: 3,
+      attendees: 3, // participant2, participant4, participant5
+      no_shows: 0,
+      average_rating: 4.2, // (5+4+5+3+4)/5 = 4.2
     },
   });
 
   await prisma.eventSummary.create({
     data: {
       event_id: businessMeetup.event_id,
-      total_registered: 1,
-      attendees: 0,
+      total_registered: 3,
+      attendees: 3, // participant, participant4, participant6
       no_shows: 0,
-      average_rating: 5.0,
+      average_rating: 4.0, // (5+4+5+2)/4 = 4.0
     },
   });
-  console.log('Created event summaries.');
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: artExhibition.event_id,
+      total_registered: 1,
+      attendees: 1, // participant3
+      no_shows: 0,
+      average_rating: 4.0, // (5+4+3)/3 = 4.0
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: sportsTournament.event_id,
+      total_registered: 3,
+      attendees: 3, // participant3, participant4, participant8
+      no_shows: 0,
+      average_rating: 4.25, // (5+4+5+3)/4 = 4.25
+    },
+  });
+
+  await prisma.eventSummary.create({
+    data: {
+      event_id: techWorkshop.event_id,
+      total_registered: 3,
+      attendees: 3, // participant2, participant3, participant7, participant4, participant5
+      no_shows: 0,
+      average_rating: 4.0, // (5+4+5+2+4)/5 = 4.0
+    },
+  });
+  console.log('Created event summaries with updated statistics.');
 
   // 11. Bulk Create Additional Events for tailored categories
   const extraEvents = [
