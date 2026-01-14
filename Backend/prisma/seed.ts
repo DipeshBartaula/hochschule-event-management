@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Event_status } from '@prisma/client';
 import { hash } from 'bcryptjs';
 import { existsSync, mkdirSync, copyFileSync } from 'fs';
 import { join } from 'path';
@@ -574,11 +574,126 @@ async function main() {
       },
     },
   });
+  // Create events with "Ongoing" status for testing
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+
+  const ongoingEvent = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Live Coding Session',
+      description: 'Real-time coding workshop happening right now.',
+      category_id: categories[0].category_id,
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, IT Lab, Fulda, Germany',
+      event_type: 'Workshop',
+      event_date: today,
+      event_start_time: new Date(`1970-01-01T${String(currentHour - 1).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:00Z`),
+      event_end_time: new Date(`1970-01-01T${String(currentHour + 2).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:00Z`),
+      event_banner: 'event-banner/web-dev-workshop.jpg',
+      pets_allowed: false,
+      max_participants: 20,
+      price: 0.00,
+      status: 'Ongoing' as Event_status,
+      EventActivity: {
+        create: [
+          {
+            title: 'Live Coding',
+            start_time: new Date(`1970-01-01T${String(currentHour - 1).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:00Z`),
+            end_time: new Date(`1970-01-01T${String(currentHour + 2).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:00Z`),
+            description: 'Interactive coding session.',
+            speaker: 'Tech Instructor',
+          },
+        ],
+      },
+    },
+  });
+
+  // Create event with "Ended" status and reviews disabled (for testing)
+  const oneWeekAgo = new Date(now);
+  oneWeekAgo.setDate(now.getDate() - 8); // 8 days ago to ensure it's past the 1 week mark
+  const endedEventDate = new Date(oneWeekAgo);
+  const reviewsDisabledDate = new Date(oneWeekAgo);
+  reviewsDisabledDate.setDate(oneWeekAgo.getDate() + 7); // Reviews disabled 1 week after event ended
+
+  const endedEvent = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Past Tech Conference 2024',
+      description: 'A technology conference that has already ended.',
+      category_id: categories[0].category_id,
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, Main Hall, Fulda, Germany',
+      event_type: 'Conference',
+      event_date: endedEventDate,
+      event_start_time: new Date('1970-01-01T09:00:00Z'),
+      event_end_time: new Date('1970-01-01T17:00:00Z'),
+      event_banner: 'event-banner/tech-summit-2024.jpg',
+      pets_allowed: false,
+      max_participants: 150,
+      price: 30.00,
+      status: 'Ended' as Event_status,
+      reviews_disabled_at: reviewsDisabledDate, // Reviews already disabled
+      EventActivity: {
+        create: [
+          {
+            title: 'Keynote',
+            start_time: new Date('1970-01-01T09:00:00Z'),
+            end_time: new Date('1970-01-01T10:30:00Z'),
+            description: 'Opening keynote speech.',
+            speaker: 'Tech Leader',
+          },
+        ],
+      },
+    } as any,
+  } as any);
+
+  // Create another ended event without reviews disabled (will be processed by scheduled task)
+  const recentEndedEvent = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Recent Workshop',
+      description: 'A workshop that ended recently.',
+      category_id: categories[0].category_id,
+      latitude: 50.5558,
+      longitude: 9.6808,
+      location: 'Fulda University, Room 201, Fulda, Germany',
+      event_type: 'Workshop',
+      event_date: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+      event_start_time: new Date('1970-01-01T10:00:00Z'),
+      event_end_time: new Date('1970-01-01T14:00:00Z'),
+      event_banner: 'event-banner/coding-bootcamp.jpg',
+      pets_allowed: false,
+      max_participants: 25,
+      price: 20.00,
+      status: 'Ended' as Event_status,
+      reviews_disabled_at: null, // Will be set by scheduled task in 2 more days
+      EventActivity: {
+        create: [
+          {
+            title: 'Workshop Session',
+            start_time: new Date('1970-01-01T10:00:00Z'),
+            end_time: new Date('1970-01-01T14:00:00Z'),
+            description: 'Hands-on workshop.',
+            speaker: 'Workshop Leader',
+          },
+        ],
+      },
+    } as any,
+  });
+
   console.log('Created additional events:');
   console.log(`- Changes Requested: ${musicConcert.title} (Pending with feedback)`);
   console.log(`- Pure Pending: ${codingBootcamp.title} (Pending, awaiting review)`);
   console.log(`- Rejected: ${controversialEvent.title} (Disapproved)`);
   console.log(`- Approved: ${techWorkshop.title} (Already approved)`);
+  console.log(`- Ongoing: ${ongoingEvent.title} (Currently happening)`);
+  console.log(`- Ended (Reviews Disabled): ${endedEvent.title} (Ended, reviews closed)`);
+  console.log(`- Ended (Reviews Open): ${recentEndedEvent.title} (Ended, reviews still open)`);
 
   // 5. Create Event Chat Groups (one for each event, with owner as member)
   const chatGroup1 = await prisma.chatGroup.create({
@@ -634,6 +749,36 @@ async function main() {
   const chatGroup6 = await prisma.chatGroup.create({
     data: {
       event_id: techWorkshop.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup7 = await prisma.chatGroup.create({
+    data: {
+      event_id: ongoingEvent.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup8 = await prisma.chatGroup.create({
+    data: {
+      event_id: endedEvent.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  const chatGroup9 = await prisma.chatGroup.create({
+    data: {
+      event_id: recentEndedEvent.event_id,
       type: 'Event',
       ChatGroupMember: {
         create: [{ user_id: owner.user_id }],
