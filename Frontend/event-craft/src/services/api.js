@@ -90,7 +90,14 @@ const apiService = {
             eventThumbnail: resolveImageUrl(e.event_banner) || resolveImageUrl(e.eventThumbnail) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             organizerName: e?.User?.full_name || 'Event Owner',
             status: e.status || 'Pending',
-            priceValue: Number(e.price) || 0,
+            // Handle price: Prisma Decimal may be serialized as string or number
+            // If price is 0, show "0", if null/undefined, show empty string for form input
+            price: (e.price !== undefined && e.price !== null && e.price !== '')
+                ? String(e.price)
+                : '', // Preserve price as string for form editing (empty string if null/undefined, "0" if 0)
+            priceValue: (e.price !== undefined && e.price !== null && e.price !== '')
+                ? Number(e.price)
+                : 0, // Numeric value for display/calculations
             owner_id: e.owner_id,
             disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
         }));
@@ -131,13 +138,24 @@ const apiService = {
 
     async joinEvent(eventId, userId) {
         try {
+            // Ensure we have the latest token (in case user just logged in)
+            const currentToken = localStorage.getItem("accessToken");
+            if (currentToken) {
+                api.defaults.headers.common["Authorization"] = `Bearer ${currentToken}`;
+            } else {
+                // Remove auth header if no token
+                delete api.defaults.headers.common["Authorization"];
+            }
+
+            // Note: user_id is no longer needed in the request body
+            // The backend will get it from the authenticated token
             const response = await api.post('/events/join', {
-                event_id: parseInt(eventId),
-                user_id: parseInt(userId)
+                event_id: parseInt(eventId)
             });
             return response.data;
         } catch (error) {
             console.error('Error joining event:', error);
+            console.error('Error details:', error.response?.data || error.message);
             throw error;
         }
     },
@@ -243,9 +261,10 @@ const apiService = {
         data.append('eventStartTime', toUTCTime(form.eventStartTime));
         data.append('eventEndTime', toUTCTime(form.eventEndTime));
         data.append('petsAllowed', form.petsAllowed === 'Yes');
-        data.append('specialArrangements', form.specialArrangements);
+        // Always send specialArrangements and locationDetails, even if empty (to track deletions)
+        data.append('specialArrangements', form.specialArrangements || '');
         data.append('eventLocation', form.eventLocation);
-        if (form.locationDetails) data.append('locationDetails', form.locationDetails);
+        data.append('locationDetails', form.locationDetails || '');
         data.append('maxParticipants', Number(form.maxParticipants) || 0);
         data.append('price', Number(form.price) || 0);
         // Only send coordinates if they have actual values (not empty strings)
@@ -361,6 +380,64 @@ const apiService = {
                 },
                 recentActivity: []
             };
+        }
+    },
+
+    // Create event activity
+    async createEventActivity(eventId, activityData) {
+        try {
+            const response = await api.post(`/events/${eventId}/activities`, activityData);
+            return response.data;
+        } catch (error) {
+            console.error('Error creating event activity:', error);
+            throw error;
+        }
+    },
+
+    // Get event activities
+    async getEventActivities(eventId) {
+        try {
+            const response = await api.get(`/events/${eventId}/activities`);
+            console.log('Activities API response:', response);
+            // Handle different response structures
+            if (Array.isArray(response.data)) {
+                return response.data;
+            }
+            if (response.data?.data && Array.isArray(response.data.data)) {
+                return response.data.data;
+            }
+            if (response.data?.activities && Array.isArray(response.data.activities)) {
+                return response.data.activities;
+            }
+            console.warn('Unexpected activities response structure:', response.data);
+            return [];
+        } catch (error) {
+            console.error('Error fetching event activities:', error);
+            console.error('Error details:', error.response?.data || error.message);
+            // Return empty array on error to prevent breaking the UI
+            return [];
+        }
+    },
+
+    // Update event activity
+    async updateEventActivity(eventId, activityId, activityData) {
+        try {
+            const response = await api.patch(`/events/${eventId}/activities/${activityId}`, activityData);
+            return response.data;
+        } catch (error) {
+            console.error('Error updating event activity:', error);
+            throw error;
+        }
+    },
+
+    // Delete event activity
+    async deleteEventActivity(eventId, activityId) {
+        try {
+            await api.delete(`/events/${eventId}/activities/${activityId}`);
+            return true;
+        } catch (error) {
+            console.error('Error deleting event activity:', error);
+            throw error;
         }
     },
 };

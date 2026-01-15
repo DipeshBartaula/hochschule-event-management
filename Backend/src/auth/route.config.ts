@@ -22,6 +22,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/events/search', method: 'get', public: true },
   { path: '/events/:eventId', method: 'get', public: true },
   { path: '/events/details/:eventId', method: 'get', public: true },
+  { path: '/events/:eventId/activities', method: 'get', public: true },
   { path: '/events/generate-banner', method: 'post', public: true },
   { path: '/auth/login', method: 'post', public: true },
   { path: '/auth/signin', method: 'post', public: true },
@@ -40,6 +41,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/users/chats', method: 'get' },
   { path: '/users/chats/:eventId/messages', method: 'get' },
   { path: '/users/profile', method: 'get' },
+  { path: '/events/join', method: 'post' }, // Requires authentication (any authenticated user)
 
   // Event Owner routes
   { path: '/events/owner', method: 'get', roles: [User_role.EventOwner] },

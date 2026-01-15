@@ -15,6 +15,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import MapEmbed from "../components/MapEmbed";
 import RejectionForm from "../components/RejectionForm";
+import EventActivities from "../components/EventActivities";
 import { useAuth } from "../context/AuthProvider";
 
 // API
@@ -201,6 +202,13 @@ export default function AdminEventView() {
                     />
                   </div>
                 </div>
+
+                {/* Event Activities Schedule */}
+                <EventActivities 
+                  eventId={event?.event_id || event?.eventId || id}
+                  activityChanges={event?.owner_change_fields?.activityChanges || null}
+                  showHighlights={event?.status?.toLowerCase() === 'pending' && event?.owner_change_fields?.activityChanges?.length > 0}
+                />
               </div>
 
               {/* Right Column: Metadata Sidebar (1/3 width) */}

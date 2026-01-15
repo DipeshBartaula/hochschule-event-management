@@ -94,7 +94,7 @@ const TicketModal = ({ qrString, eventDetails, onClose }) => {
             Download Ticket
           </button>
           <button
-            onClick={() => navigate("/user-dashboard?view=my-events")}
+            onClick={() => navigate("/user-dashboard?tab=my-events")}
             className="w-full py-3 cursor-pointer bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-transform active:scale-95"
           >
             Go to My Events
