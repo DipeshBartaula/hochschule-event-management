@@ -10,6 +10,7 @@ import Spinner from "../components/dashboard/Spinner";
 import EventCard from "../components/admin/EventCard";
 import Pagination from "../components/admin/Pagination";
 import { ADMIN_PAGE_SIZE } from "../config/adminConfig";
+import { getSidebarItems } from "../config/sidebarConfig";
 
 export default function AdminRejectedEvents() {
   const { user } = useAuth();
@@ -59,16 +60,7 @@ export default function AdminRejectedEvents() {
       <Sidebar
         activeView={"rejected"}
         setActiveView={() => { }}
-        menuItems={[
-          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-        ]}
+        menuItems={getSidebarItems(user)}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />

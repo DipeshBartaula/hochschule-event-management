@@ -216,6 +216,11 @@ export class EventsService {
   ) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
+    // Prevent editing ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot edit an event that has already ended');
+    }
+
     const data: Prisma.EventUpdateInput = {};
 
     // If event is Disapproved, any update will resubmit it for approval
@@ -342,7 +347,9 @@ export class EventsService {
       dto.specialArrangements !== undefined &&
       dto.specialArrangements !== event.special_arrangements
     ) {
-      (data as any).special_arrangements = dto.specialArrangements;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedValue = dto.specialArrangements === '' ? null : dto.specialArrangements;
+      (data as any).special_arrangements = normalizedValue;
       markDiff('specialArrangements', event.special_arrangements, dto.specialArrangements);
     }
 
@@ -358,7 +365,9 @@ export class EventsService {
       dto.locationDetails !== undefined &&
       dto.locationDetails !== event.location_details
     ) {
-      (data as any).location_details = dto.locationDetails;
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedValue = dto.locationDetails === '' ? null : dto.locationDetails;
+      (data as any).location_details = normalizedValue;
       markDiff('locationDetails', event.location_details, dto.locationDetails);
     }
 
@@ -430,6 +439,11 @@ export class EventsService {
 
   async deleteEvent(ownerId: number, eventId: number) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
+
+    // Prevent deleting ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot delete an event that has already ended');
+    }
 
     // Delete banner file
     if (event.event_banner) {
@@ -775,6 +789,29 @@ export class EventsService {
         throw new NotFoundException('Event not found');
       }
 
+      // Check if event status prevents joining
+      const statusStr = event.status as string;
+      if (event.status === Event_status.Ended || statusStr === 'Ongoing') {
+        throw new BadRequestException(
+          `Cannot join event. Event status is: ${event.status}`,
+        );
+      }
+
+      // Check if event has already ended based on date and time
+      const now = new Date();
+      const eventDate = new Date(event.event_date);
+      const eventEndTime = new Date(event.event_end_time);
+      
+      // Combine event date with end time
+      const eventEndDateTime = new Date(eventDate);
+      eventEndDateTime.setUTCHours(eventEndTime.getUTCHours());
+      eventEndDateTime.setUTCMinutes(eventEndTime.getUTCMinutes());
+      eventEndDateTime.setUTCSeconds(eventEndTime.getUTCMinutes());
+
+      if (now > eventEndDateTime) {
+        throw new BadRequestException('Cannot join event. Event has already ended.');
+      }
+
       const user = await tx.user.findUnique({
         where: { user_id },
       });
@@ -985,6 +1022,9 @@ export class EventsService {
       price: event.price ? Number(event.price) : null,
       registeredCount: event.EventSummary?.total_registered || 0,
       coordinates: [event.latitude, event.longitude],
+      status: event.status,
+      reviewsDisabledAt: (event as any).reviews_disabled_at,
+      owner_id: event.owner_id,
       activities: event.EventActivity.map((activity) => ({
         activityId: activity.activity_id,
         title: activity.title,
@@ -1274,24 +1314,52 @@ export class EventsService {
     }
 
     const data: Prisma.EventActivityUpdateInput = {};
+    
+    // Track which fields are actually being updated (provided in DTO)
+    const fieldsBeingUpdated: Set<string> = new Set();
 
-    if (dto.title !== undefined) data.title = dto.title;
+    if (dto.title !== undefined) {
+      data.title = dto.title;
+      fieldsBeingUpdated.add('title');
+    }
     if (dto.startTime !== undefined) {
       (data as any).start_time = newStartTime;
+      fieldsBeingUpdated.add('startTime');
     }
     if (dto.endTime !== undefined) {
       (data as any).end_time = newEndTime;
+      fieldsBeingUpdated.add('endTime');
     }
-    if (dto.description !== undefined) data.description = dto.description;
-    if (dto.speaker !== undefined) data.speaker = dto.speaker;
+    if (dto.description !== undefined) {
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedDescription = dto.description === '' ? null : dto.description;
+      data.description = normalizedDescription;
+      fieldsBeingUpdated.add('description');
+    }
+    if (dto.speaker !== undefined) {
+      // Normalize empty string to null for storage, but keep original in diff for tracking
+      const normalizedSpeaker = dto.speaker === '' ? null : dto.speaker;
+      data.speaker = normalizedSpeaker;
+      fieldsBeingUpdated.add('speaker');
+    }
 
-    const before = {
-      title: activity.title,
-      startTime: activity.start_time.toISOString().substring(11, 19),
-      endTime: activity.end_time.toISOString().substring(11, 19),
-      description: activity.description,
-      speaker: activity.speaker,
-    };
+    // Build before object only for fields that are being updated
+    const before: any = {};
+    if (fieldsBeingUpdated.has('title')) {
+      before.title = activity.title;
+    }
+    if (fieldsBeingUpdated.has('startTime')) {
+      before.startTime = activity.start_time.toISOString().substring(11, 19);
+    }
+    if (fieldsBeingUpdated.has('endTime')) {
+      before.endTime = activity.end_time.toISOString().substring(11, 19);
+    }
+    if (fieldsBeingUpdated.has('description')) {
+      before.description = activity.description;
+    }
+    if (fieldsBeingUpdated.has('speaker')) {
+      before.speaker = activity.speaker;
+    }
 
     const updated = await this.prisma.eventActivity.update({
       where: { activity_id: activityId },
@@ -1302,22 +1370,59 @@ export class EventsService {
       activity.Event.status === Event_status.Disapproved ||
       activity.Event.disapproval_reason !== null ||
       (activity.Event as any).owner_change_fields !== null;
-    if (shouldTrack) {
-      const after = {
-        title: updated.title,
-        startTime: updated.start_time.toISOString().substring(11, 19),
-        endTime: updated.end_time.toISOString().substring(11, 19),
-        description: updated.description,
-        speaker: updated.speaker,
-      };
+    if (shouldTrack && fieldsBeingUpdated.size > 0) {
+      // Build after object only for fields that were being updated
+      const after: any = {};
+      if (fieldsBeingUpdated.has('title')) {
+        after.title = updated.title;
+      }
+      if (fieldsBeingUpdated.has('startTime')) {
+        after.startTime = updated.start_time.toISOString().substring(11, 19);
+      }
+      if (fieldsBeingUpdated.has('endTime')) {
+        after.endTime = updated.end_time.toISOString().substring(11, 19);
+      }
+      if (fieldsBeingUpdated.has('description')) {
+        after.description = updated.description;
+      }
+      if (fieldsBeingUpdated.has('speaker')) {
+        after.speaker = updated.speaker;
+      }
+      
+      // Only compare fields that were actually provided in the DTO
       const diffs: any = {};
-      for (const k of Object.keys(before)) {
-        if ((before as any)[k] !== (after as any)[k]) {
-          diffs[k] = { previous: (before as any)[k], current: (after as any)[k] };
+      for (const fieldName of fieldsBeingUpdated) {
+        const beforeValue = before[fieldName];
+        // Use the original DTO value for current (not the normalized DB value) to track deletions properly
+        let currentValue;
+        if (fieldName === 'description') {
+          currentValue = dto.description !== undefined ? (dto.description === '' ? '' : dto.description) : after[fieldName];
+        } else if (fieldName === 'speaker') {
+          currentValue = dto.speaker !== undefined ? (dto.speaker === '' ? '' : dto.speaker) : after[fieldName];
+        } else {
+          currentValue = after[fieldName];
+        }
+        // Normalize null/undefined for comparison, but keep empty strings
+        const beforeNormalized = beforeValue === null || beforeValue === undefined ? null : String(beforeValue);
+        const afterNormalized = currentValue === null || currentValue === undefined ? null : String(currentValue);
+        
+        if (beforeNormalized !== afterNormalized) {
+          diffs[fieldName] = { previous: beforeValue, current: currentValue };
         }
       }
+      
+      // Debug logging - remove after fixing the issue
+      console.log(`[updateEventActivity] Activity ${activityId} update tracking:`, {
+        fieldsBeingUpdated: Array.from(fieldsBeingUpdated),
+        before,
+        after,
+        diffs,
+        diffsKeys: Object.keys(diffs)
+      });
+      
       // Don't record a notification if nothing actually changed
       if (Object.keys(diffs).length === 0) {
+        console.log(`[updateEventActivity] No actual changes detected for activity ${activityId}`);
         return updated;
       }
 
@@ -1333,9 +1438,10 @@ export class EventsService {
       const activityChanges = Array.isArray(payload.activityChanges)
         ? payload.activityChanges
         : [];
-      // Replace any previous "update" entry for this activity to avoid duplicates on retries
+      // Replace any previous "update" OR "create" entry for this activity
+      // Once an activity is updated, we only care about the update (field-level changes), not the create (all fields)
       const deduped = activityChanges.filter(
-        (c: any) => !(c?.type === 'update' && c?.activityId === updated.activity_id),
+        (c: any) => !(c?.activityId === updated.activity_id && (c?.type === 'update' || c?.type === 'create')),
       );
       const entry = {
         type: 'update',
@@ -1343,6 +1449,15 @@ export class EventsService {
         diffs,
       };
       payload.activityChanges = [...deduped, entry];
+      
+      // Debug logging - remove after fixing the issue
+      console.log(`[updateEventActivity] Storing activity changes for activity ${updated.activity_id}:`, {
+        entry,
+        allActivityChanges: payload.activityChanges,
+        dedupedCount: deduped.length,
+        totalActivityChanges: payload.activityChanges.length
+      });
+      
       const shouldResubmit =
         activity.Event.status === Event_status.Disapproved ||
         activity.Event.disapproval_reason !== null;
@@ -1355,6 +1470,8 @@ export class EventsService {
             : {}),
         } as any,
       });
+      
+      console.log(`[updateEventActivity] Successfully saved activity changes for activity ${updated.activity_id}`);
     }
 
     return updated;

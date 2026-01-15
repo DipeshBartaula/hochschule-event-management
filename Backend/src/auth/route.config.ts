@@ -22,6 +22,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/events/search', method: 'get', public: true },
   { path: '/events/:eventId', method: 'get', public: true },
   { path: '/events/details/:eventId', method: 'get', public: true },
+  { path: '/events/:eventId/activities', method: 'get', public: true },
   { path: '/events/generate-banner', method: 'post', public: true },
   { path: '/auth/login', method: 'post', public: true },
   { path: '/auth/signin', method: 'post', public: true },
@@ -34,12 +35,19 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },
   { path: '/categories', method: 'get', public: true },
+  { path: '/reviews/event/:eventId', method: 'get', public: true },
+  {
+    path: '/coffee-buddies/cron/run-recommendations',
+    method: 'post',
+    public: true,
+  },
 
   // User Dashboard routes (Authenticated)
   { path: '/users/my-events', method: 'get' },
   { path: '/users/chats', method: 'get' },
   { path: '/users/chats/:eventId/messages', method: 'get' },
   { path: '/users/profile', method: 'get' },
+  { path: '/events/join', method: 'post' }, // Requires authentication (any authenticated user)
 
   // Event Owner routes
   { path: '/events/owner', method: 'get', roles: [User_role.EventOwner] },
@@ -85,6 +93,7 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   // Authenticated routes (any role)
   { path: '/auth/me', method: 'get' },
   { path: '/users', method: 'get' },
+  { path: '/reviews', method: 'post' },
 
   // Role-specific auth test routes
   { path: '/auth/event-owner', method: 'get', roles: [User_role.EventOwner] },
@@ -125,4 +134,3 @@ export function findRouteConfig(
     return regex.test(path);
   });
 }
-

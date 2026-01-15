@@ -1,17 +1,35 @@
-import React, { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
 import Swal from "sweetalert2";
-import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter } from "react-icons/fa";
+import { FaCalendarAlt, FaMapMarkerAlt, FaUser, FaTicketAlt, FaComments, FaFilter, FaCheckCircle } from "react-icons/fa";
+import ReviewModal from "../ReviewModal";
+import { FaStar } from "react-icons/fa";
+import { getEventReviews } from "../../lib/api";
 
 const MyEventsList = ({ userId, onOpenEventChat }) => {
-  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
+  const { events, joinedEvents, isLoadingJoinedEvents, fetchJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Refresh joined events when component mounts or when navigating to this page
+  useEffect(() => {
+    const currentTab = searchParams.get('tab');
+    // Refresh when we're on the my-events tab (component is visible)
+    if (currentTab === 'my-events' && fetchJoinedEvents) {
+      fetchJoinedEvents();
+    }
+  }, [searchParams, fetchJoinedEvents]);
+  const [reviewEvent, setReviewEvent] = useState(null);
+  const [reviewedEvents, setReviewedEvents] = useState(new Set()); // Set of eventIds that user has reviewed
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const hasLoadedReviews = useRef(false);
+  const lastAttendedEventIds = useRef('');
 
   const filteredBySearch = (list) => {
     if (!localSearchTerm) return list || [];
@@ -21,16 +39,27 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     );
   };
 
-  const joinedWithDetails = (joinedEvents || []).map((j) => {
-    const full = events.find((e) => e.eventId === j.eventId);
-    return {
-      ...j,
-      location: full?.location,
-      eventDate: full?.eventDate,
-      organizerName: full?.organizerName
-    };
-  });
+  const formatDateYMD = (value) => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toISOString().slice(0, 10);
+  };
 
+  // Memoize joinedWithDetails to prevent infinite loops
+  const joinedWithDetails = useMemo(() => {
+    return (joinedEvents || []).map((j) => {
+      const full = events.find((e) => e.eventId === j.eventId);
+      return {
+        ...j,
+        location: full?.location || full?.eventLocation || j.location,
+        eventDate: full?.eventDate || full?.event_date || j.eventDate,
+        organizerName: full?.organizerName,
+        eventStatus: j.eventStatus || full?.status,
+        reviewsDisabledAt: j.reviewsDisabledAt || full?.reviewsDisabledAt,
+      };
+    });
+  }, [joinedEvents, events]);
 
   const displayedEvents = useMemo(() => {
     let list = joinedWithDetails;
@@ -39,6 +68,62 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     }
     return filteredBySearch(list);
   }, [joinedWithDetails, filter, localSearchTerm]);
+
+  // Get attended event IDs as a stable dependency
+  const attendedEventIds = useMemo(() => {
+    return joinedWithDetails
+      .filter(e => e.status === "Attended")
+      .map(e => e.eventId)
+      .sort((a, b) => a - b); // Sort for stable comparison
+  }, [joinedWithDetails]);
+
+  // Load reviews for all attended events to check if user has reviewed
+  useEffect(() => {
+    const loadUserReviews = async () => {
+      if (!userId || attendedEventIds.length === 0) return;
+
+      // Create a stable key from the event IDs
+      const currentEventIdsKey = attendedEventIds.join(',');
+      
+      // Only load if the event IDs have changed
+      if (lastAttendedEventIds.current === currentEventIdsKey && hasLoadedReviews.current) {
+        return;
+      }
+
+      lastAttendedEventIds.current = currentEventIdsKey;
+      setLoadingReviews(true);
+      const reviewedSet = new Set();
+      
+      try {
+        // Check reviews for each attended event
+        await Promise.all(
+          attendedEventIds.map(async (eventId) => {
+            try {
+              const reviewData = await getEventReviews(eventId);
+              // Check if current user has reviewed this event
+              const hasReviewed = reviewData.reviews?.some(
+                (review) => review.userId === userId
+              );
+              if (hasReviewed) {
+                reviewedSet.add(eventId);
+              }
+            } catch (error) {
+              console.error(`Failed to load reviews for event ${eventId}:`, error);
+            }
+          })
+        );
+        
+        setReviewedEvents(reviewedSet);
+        hasLoadedReviews.current = true;
+      } catch (error) {
+        console.error("Failed to load user reviews:", error);
+      } finally {
+        setLoadingReviews(false);
+      }
+    };
+
+    loadUserReviews();
+  }, [attendedEventIds, userId]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -140,30 +225,23 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                   {/* Event Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-3">
-                      <span
-                        className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${getStatusColor(
-                          event.status || "Confirmed"
-                        )}`}
-                      >
-                        {event.status || "Confirmed"}
-                      </span>
                       <h3 className="font-bold text-xl text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
                         {event.eventName}
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-6 text-sm text-gray-500">
-                      <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.8fr)] gap-y-2 gap-x-8 text-sm text-gray-500">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaUser className="text-gray-400 shrink-0" />
                         <span className="truncate">{event.organizerName || "Mr. Organizer"}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaMapMarkerAlt className="text-gray-400 shrink-0" />
-                        <span className="truncate">{event.location}</span>
+                        <span className="truncate">{event.location || "Location TBD"}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaCalendarAlt className="text-gray-400 shrink-0" />
-                        <span>{event.eventDate}</span>
+                        <span>{formatDateYMD(event.eventDate) || "Date TBD"}</span>
                       </div>
                     </div>
                   </div>
@@ -181,6 +259,36 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                         <FaTicketAlt /> Ticket
                       </button>
                     )}
+                    {event.status === "Attended" && event.eventStatus === "Ended" && (
+                      event.reviewsDisabledAt ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-bold rounded-xl border border-gray-200 cursor-not-allowed opacity-75"
+                        >
+                          <FaCheckCircle className="text-gray-500" />
+                          Reviews closed
+                        </button>
+                      ) : reviewedEvents.has(event.eventId) ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-2 px-5 py-2.5 bg-blue-50 text-blue-700 text-sm font-bold rounded-xl border border-blue-200 cursor-not-allowed"
+                        >
+                          <FaCheckCircle className="text-blue-500" />
+                          You have reviewed this
+                        </button>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReviewEvent(event);
+                          }}
+                          className="flex items-center gap-2 px-5 py-2.5 bg-yellow-50 text-yellow-700 text-sm font-bold rounded-xl border border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300 hover:text-yellow-800 transition-all active:scale-95"
+                        >
+                          <FaStar className="text-yellow-500" />
+                          Rate & Review
+                        </button>
+                      )
+                    )}
                     <button
                       className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-5 py-2.5 cursor-pointer bg-gray-50 text-gray-600 font-bold rounded-xl hover:bg-gray-100 hover:text-gray-900 transition-all text-sm"
                       onClick={e => {
@@ -195,6 +303,32 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
               </div>
             ))
           )}
+          {reviewEvent && (
+        <ReviewModal
+          eventId={reviewEvent.eventId}
+          user={{ user_id: userId }}
+          onClose={() => {
+            const eventId = reviewEvent.eventId;
+            setReviewEvent(null);
+            // After closing, check if review was successfully submitted
+            // We'll refresh the review status by checking the API
+            if (eventId && userId) {
+              getEventReviews(eventId)
+                .then((reviewData) => {
+                  const hasReviewed = reviewData.reviews?.some(
+                    (review) => review.userId === userId
+                  );
+                  if (hasReviewed) {
+                    setReviewedEvents(prev => new Set([...prev, eventId]));
+                  }
+                })
+                .catch((error) => {
+                  console.error("Failed to refresh review status:", error);
+                });
+            }
+          }}
+        />
+      )}
         </div>
       </div>
       {
