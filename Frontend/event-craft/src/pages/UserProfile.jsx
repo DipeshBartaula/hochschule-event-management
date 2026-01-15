@@ -16,6 +16,7 @@ import {
 import { fetchMyProfile } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import ProfileView from "../components/profile/ProfileView";
+import { getSidebarItems } from "../config/sidebarConfig";
 
 export default function UserProfile() {
     const { user } = useAuth();
@@ -45,29 +46,7 @@ export default function UserProfile() {
         }
     };
 
-    const getMenuItems = () => {
-        if (!user) return [];
 
-        if (user.role === "Admin") {
-            return [
-                { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-                { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-                { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-                { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-                { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-                { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-                { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-            ];
-        } else if (user.role === "EventOwner") {
-            return [
-                { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/organizer-dashboard" },
-            ];
-        } else {
-            return [
-                { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/user-dashboard" },
-            ];
-        }
-    };
 
     const getDashboardPath = () => {
         if (!user) return "/";
@@ -76,13 +55,18 @@ export default function UserProfile() {
         return "/user-dashboard";
     };
 
+    const handleSidebarNavigation = (viewId) => {
+        const path = getDashboardPath();
+        navigate(path, { state: { activeView: viewId } });
+    };
+
     if (loading) {
         return (
             <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
                 <Sidebar
                     activeView={"profile"}
-                    setActiveView={() => { }}
-                    menuItems={getMenuItems()}
+                    setActiveView={handleSidebarNavigation}
+                    menuItems={getSidebarItems(user)}
                     isOpen={isSidebarOpen}
                     onClose={() => setIsSidebarOpen(false)}
                 />
@@ -108,8 +92,8 @@ export default function UserProfile() {
             <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
                 <Sidebar
                     activeView={"profile"}
-                    setActiveView={() => { }}
-                    menuItems={getMenuItems()}
+                    setActiveView={handleSidebarNavigation}
+                    menuItems={getSidebarItems(user)}
                     isOpen={isSidebarOpen}
                     onClose={() => setIsSidebarOpen(false)}
                 />
@@ -132,8 +116,8 @@ export default function UserProfile() {
         <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
             <Sidebar
                 activeView={"profile"}
-                setActiveView={() => { }}
-                menuItems={getMenuItems()}
+                setActiveView={handleSidebarNavigation}
+                menuItems={getSidebarItems(user)}
                 isOpen={isSidebarOpen}
                 onClose={() => setIsSidebarOpen(false)}
             />

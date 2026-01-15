@@ -25,6 +25,12 @@ import AdminConfiguration from './pages/AdminConfiguration';
 import AdminMessages from './pages/AdminMessages';
 import AdvancedSearch from './pages/AdvancedSearch';
 import UserProfile from './pages/UserProfile';
+import LoyaltyPage from './pages/participant/LoyaltyPage';
+import BonusShopPage from './pages/participant/BonusShopPage';
+import ManageShopPage from './pages/eventOwner/ManageShopPage';
+import SponsorshipsPage from './pages/eventOwner/SponsorshipsPage';
+import AdminSponsorshipsPage from './pages/admin/AdminSponsorshipsPage';
+import SponsoredNotification from './components/notifications/SponsoredNotification';
 function App() {
   return (
     <EventProvider>
@@ -156,9 +162,50 @@ function App() {
           </RequireAuth>
         } />
 
+        <Route path="/loyalty-points" element={
+          <RequireAuth>
+            <RequireRole allowed="Participant">
+              <LoyaltyPage />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
+        <Route path="/bonus-shop" element={
+          <RequireAuth>
+            <RequireRole allowed="Participant">
+              <BonusShopPage />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
+        <Route path="/manage-shop" element={
+          <RequireAuth>
+            <RequireRole allowed="EventOwner">
+              <ManageShopPage />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
+        <Route path="/sponsorships" element={
+          <RequireAuth>
+            <RequireRole allowed="EventOwner">
+              <SponsorshipsPage />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
+        <Route path="/admin/sponsorships" element={
+          <RequireAuth>
+            <RequireRole allowed="Admin">
+              <AdminSponsorshipsPage />
+            </RequireRole>
+          </RequireAuth>
+        } />
+
       </Routes>
       {/* </Router> */}
       <ToastContainer position="top-right" />
+      <SponsoredNotification />
     </EventProvider>
 
   );

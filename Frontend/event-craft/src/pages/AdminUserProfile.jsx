@@ -18,6 +18,7 @@ import {
 import { fetchUserProfile, toggleUserStatus } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import ProfileView from "../components/profile/ProfileView";
+import { getSidebarItems } from "../config/sidebarConfig";
 
 export default function AdminUserProfile() {
   const { user } = useAuth();
@@ -70,15 +71,7 @@ export default function AdminUserProfile() {
   if (loading) {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
-          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-        ]}
+        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={getSidebarItems(user)}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
@@ -96,15 +89,7 @@ export default function AdminUserProfile() {
   if (!userProfile) {
     return (
       <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
-          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-        ]}
+        <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={getSidebarItems(user)}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
@@ -145,15 +130,7 @@ export default function AdminUserProfile() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900">
-      <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={[
-        { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-        { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-        { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-        { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-        { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-        { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-        { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-      ]}
+      <Sidebar activeView={"users"} setActiveView={() => { }} menuItems={getSidebarItems(user)}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)} />
 
