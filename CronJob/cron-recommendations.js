@@ -2,8 +2,8 @@ require("dotenv").config();
 
 const API_URL = process.env.API_URL || "http://localhost:5000";
 const CRON_API_KEY = process.env.CRON_API_KEY;
-const CRON_INTERVAL_HOURS = parseInt(
-  process.env.CRON_INTERVAL_HOURS || "24",
+const CRON_INTERVAL_MINUTES = parseInt(
+  process.env.CRON_INTERVAL_MINUTES || "60",
   10
 );
 
@@ -49,14 +49,14 @@ async function main() {
 
   if (isBackground) {
     console.log(
-      `Background cron daemon (interval: ${CRON_INTERVAL_HOURS} hours)`
+      `Background cron daemon (interval: ${CRON_INTERVAL_MINUTES} minutes)`
     );
 
     // Run immediately
     await runRecommendations().catch(() => {});
 
     // Then run on interval
-    const intervalMs = CRON_INTERVAL_HOURS * 60 * 60 * 1000;
+    const intervalMs = CRON_INTERVAL_MINUTES * 60 * 1000;
     setInterval(async () => {
       await runRecommendations().catch(() => {});
     }, intervalMs);

@@ -8,6 +8,6 @@ import { PrismaModule } from '../prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [CoffeeBuddiesController],
   providers: [CoffeeBuddiesService, MatchingService],
-  exports: [CoffeeBuddiesService],
+  exports: [CoffeeBuddiesService, MatchingService],
 })
 export class CoffeeBuddiesModule {}
