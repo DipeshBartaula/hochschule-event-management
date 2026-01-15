@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useMemo, useEffect, useRef, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEvents } from "../../context/EventContext";
 import TicketModal from "./TicketModal";
 import Spinner from "./Spinner";
@@ -10,11 +10,21 @@ import { FaStar } from "react-icons/fa";
 import { getEventReviews } from "../../lib/api";
 
 const MyEventsList = ({ userId, onOpenEventChat }) => {
-  const { events, joinedEvents, isLoadingJoinedEvents } = useEvents();
+  const { events, joinedEvents, isLoadingJoinedEvents, fetchJoinedEvents } = useEvents();
   const [filter, setFilter] = useState("All");
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [selectedTicketEvent, setSelectedTicketEvent] = useState(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Refresh joined events when component mounts or when navigating to this page
+  useEffect(() => {
+    const currentTab = searchParams.get('tab');
+    // Refresh when we're on the my-events tab (component is visible)
+    if (currentTab === 'my-events' && fetchJoinedEvents) {
+      fetchJoinedEvents();
+    }
+  }, [searchParams, fetchJoinedEvents]);
   const [reviewEvent, setReviewEvent] = useState(null);
   const [reviewedEvents, setReviewedEvents] = useState(new Set()); // Set of eventIds that user has reviewed
   const [loadingReviews, setLoadingReviews] = useState(false);

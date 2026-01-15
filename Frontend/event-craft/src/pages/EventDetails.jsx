@@ -19,6 +19,7 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import EventMap from "../components/EventMap";
+import EventActivities from "../components/EventActivities";
 import { useAuth } from "../context/AuthProvider";
 import chatService from "../features/chat/api/chatService";
 import { getSidebarItems } from "../config/sidebarConfig";
@@ -683,6 +684,11 @@ const EventDetails = () => {
     )}
   </div>
 </div>
+
+            {/* Event Activities Schedule - Visible to all users including guests */}
+            {id && !isNaN(parseInt(id)) && (
+              <EventActivities eventId={parseInt(id)} />
+            )}
 
           </div>
         </div>

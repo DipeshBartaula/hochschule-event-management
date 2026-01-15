@@ -16,14 +16,17 @@ import {
     FaTimes,
     FaCheck,
     FaEuroSign,
-    FaPlus
+    FaPlus,
+    FaListUl,
+    FaTrash,
+    FaMicrophone
 } from 'react-icons/fa';
 import { generateEventBanner } from '../../services/cloudflareAI';
 import { fetchCategories } from '../../lib/api';
+import apiService from '../../services/api';
 import Swal from 'sweetalert2';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
-
 import TextArea from '../ui/TextArea';
 import LocationAutocomplete from '../ui/LocationAutocomplete';
 
@@ -79,17 +82,78 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         bannerFile: null
     });
 
+    const [activities, setActivities] = useState([]);
+
+    const loadEventActivities = async (eventId) => {
+        try {
+            const activitiesData = await apiService.getEventActivities(eventId);
+            // Format activities for form display, preserving IDs for editing
+            const formattedActivities = activitiesData.map(activity => {
+                // Handle time formatting - could be Date object or ISO string
+                let startTime = '';
+                let endTime = '';
+                
+                if (activity.start_time) {
+                    const startDate = new Date(activity.start_time);
+                    startTime = `${String(startDate.getUTCHours()).padStart(2, '0')}:${String(startDate.getUTCMinutes()).padStart(2, '0')}`;
+                }
+                
+                if (activity.end_time) {
+                    const endDate = new Date(activity.end_time);
+                    endTime = `${String(endDate.getUTCHours()).padStart(2, '0')}:${String(endDate.getUTCMinutes()).padStart(2, '0')}`;
+                }
+                
+                return {
+                    activityId: activity.activity_id, // Preserve ID for editing
+                    title: activity.title || '',
+                    startTime: startTime,
+                    endTime: endTime,
+                    description: activity.description || '',
+                    speaker: activity.speaker || ''
+                };
+            });
+            setActivities(formattedActivities);
+        } catch (error) {
+            console.error('Failed to load event activities:', error);
+            setActivities([]);
+        }
+    };
+
     useEffect(() => {
         if (initialData) {
-            setFormData(prev => ({ ...prev, ...initialData }));
-            if (initialData.specialArrangements && initialData.specialArrangements !== 'None') {
-                setSelectedArrangements(initialData.specialArrangements.split(', '));
+            // Normalize initialData to ensure price field is properly set
+            const normalizedInitialData = {
+                ...initialData,
+                // Handle price: prioritize price field, fallback to priceValue, preserve 0 as "0", null/undefined as empty string
+                price: (initialData.price !== undefined && initialData.price !== null && initialData.price !== '')
+                    ? String(initialData.price)
+                    : (initialData.priceValue !== undefined && initialData.priceValue !== null)
+                        ? String(initialData.priceValue) // Convert priceValue to string, including 0 -> "0"
+                        : '', // Empty string only if both are null/undefined
+                // Handle category: ensure it's a number
+                eventCategory: initialData.eventCategory || initialData.eventCategoryId || 1,
+                // Handle eventDate: ensure it's in YYYY-MM-DD format
+                eventDate: initialData.eventDate ? String(initialData.eventDate).split('T')[0] : '',
+                // Handle times: preserve as-is if they're already in HH:mm format
+                eventStartTime: initialData.eventStartTime || '',
+                eventEndTime: initialData.eventEndTime || '',
+            };
+            
+            setFormData(prev => ({ ...prev, ...normalizedInitialData }));
+            
+            if (initialData.specialArrangements && initialData.specialArrangements !== 'None' && initialData.specialArrangements !== 'No Special Arrangements') {
+                setSelectedArrangements(initialData.specialArrangements.split(', ').map(s => s.trim()).filter(s => s));
             } else {
                 setSelectedArrangements([]);
+            }
+            // Load existing activities if editing
+            if (initialData.eventId) {
+                loadEventActivities(initialData.eventId);
             }
         } else {
             setFormData(defaultData);
             setSelectedArrangements([]);
+            setActivities([]);
         }
         const loadCategories = async () => {
             try {
@@ -194,7 +258,28 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
         option.toLowerCase().includes(inputValue.toLowerCase())
     );
 
-    const handleSubmit = (e) => {
+    const addActivity = () => {
+        setActivities(prev => [...prev, {
+            activityId: null, // New activity, no ID yet
+            title: '',
+            startTime: '',
+            endTime: '',
+            description: '',
+            speaker: ''
+        }]);
+    };
+
+    const removeActivity = (index) => {
+        setActivities(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const updateActivity = (index, field, value) => {
+        setActivities(prev => prev.map((activity, i) => 
+            i === index ? { ...activity, [field]: value } : activity
+        ));
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const arrangementString = selectedArrangements.length > 0
             ? selectedArrangements.join(', ')
@@ -202,10 +287,12 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
 
         const { petsAllowed, ...rest } = formData;
 
+        // Submit event data
         onSubmit({
             ...rest,
             specialArrangements: arrangementString,
-            bannerFile: formData.bannerFile
+            bannerFile: formData.bannerFile,
+            activities: activities // Pass activities to be created after event creation
         });
     };
 
@@ -377,6 +464,95 @@ const CreateEventForm = ({ onSubmit, initialData, onCancel }) => {
                                 placeholder="0.00"
                                 icon={FaEuroSign}
                             />
+                        </div>
+
+                        {/* Event Activities Section */}
+                        <div>
+                            <div className="flex items-center justify-between mb-4">
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                                    <FaListUl /> Event Activities (Optional)
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={addActivity}
+                                    className="cursor-pointer px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all flex items-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                                >
+                                    <FaPlus size={12} /> Add Activity
+                                </button>
+                            </div>
+
+                            {activities.length === 0 ? (
+                                <div className="p-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
+                                    <FaListUl className="mx-auto mb-3 text-gray-300" size={32} />
+                                    <p className="text-gray-500 text-sm font-medium mb-1">No activities added yet</p>
+                                    <p className="text-gray-400 text-xs">Click "Add Activity" to create event schedule items</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {activities.map((activity, index) => (
+                                        <div key={index} className="bg-gray-50 rounded-2xl p-6 border border-gray-200 hover:border-emerald-200 transition-all">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                                                    <FaListUl size={12} /> Activity {index + 1}
+                                                </h4>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeActivity(index)}
+                                                    className="cursor-pointer w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-all hover:scale-110"
+                                                    title="Remove Activity"
+                                                >
+                                                    <FaTrash size={12} />
+                                                </button>
+                                            </div>
+                                            <div className="space-y-4">
+                                                <Input
+                                                    label="Activity Title"
+                                                    type="text"
+                                                    value={activity.title}
+                                                    onChange={(e) => updateActivity(index, 'title', e.target.value)}
+                                                    placeholder="e.g. Keynote Speech"
+                                                    required
+                                                    icon={FaHeading}
+                                                />
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <Input
+                                                        label="Start Time"
+                                                        type="time"
+                                                        value={activity.startTime}
+                                                        onChange={(e) => updateActivity(index, 'startTime', e.target.value)}
+                                                        required
+                                                        icon={FaClock}
+                                                    />
+                                                    <Input
+                                                        label="End Time"
+                                                        type="time"
+                                                        value={activity.endTime}
+                                                        onChange={(e) => updateActivity(index, 'endTime', e.target.value)}
+                                                        required
+                                                        icon={FaClock}
+                                                    />
+                                                </div>
+                                                <TextArea
+                                                    label="Description (Optional)"
+                                                    value={activity.description}
+                                                    onChange={(e) => updateActivity(index, 'description', e.target.value)}
+                                                    placeholder="Brief description of this activity..."
+                                                    rows="3"
+                                                    icon={FaAlignLeft}
+                                                />
+                                                <Input
+                                                    label="Speaker/Presenter (Optional)"
+                                                    type="text"
+                                                    value={activity.speaker}
+                                                    onChange={(e) => updateActivity(index, 'speaker', e.target.value)}
+                                                    placeholder="e.g. John Doe"
+                                                    icon={FaMicrophone}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
 
