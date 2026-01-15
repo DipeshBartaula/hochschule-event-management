@@ -39,14 +39,21 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
     );
   };
 
+  const formatDateYMD = (value) => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toISOString().slice(0, 10);
+  };
+
   // Memoize joinedWithDetails to prevent infinite loops
   const joinedWithDetails = useMemo(() => {
     return (joinedEvents || []).map((j) => {
       const full = events.find((e) => e.eventId === j.eventId);
       return {
         ...j,
-        location: full?.location,
-        eventDate: full?.eventDate,
+        location: full?.location || full?.eventLocation || j.location,
+        eventDate: full?.eventDate || full?.event_date || j.eventDate,
         organizerName: full?.organizerName,
         eventStatus: j.eventStatus || full?.status,
         reviewsDisabledAt: j.reviewsDisabledAt || full?.reviewsDisabledAt,
@@ -218,30 +225,23 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
                   {/* Event Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-3">
-                      <span
-                        className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${getStatusColor(
-                          event.status || "Confirmed"
-                        )}`}
-                      >
-                        {event.status || "Confirmed"}
-                      </span>
                       <h3 className="font-bold text-xl text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
                         {event.eventName}
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-6 text-sm text-gray-500">
-                      <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.8fr)] gap-y-2 gap-x-8 text-sm text-gray-500">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaUser className="text-gray-400 shrink-0" />
                         <span className="truncate">{event.organizerName || "Mr. Organizer"}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaMapMarkerAlt className="text-gray-400 shrink-0" />
-                        <span className="truncate">{event.location}</span>
+                        <span className="truncate">{event.location || "Location TBD"}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <FaCalendarAlt className="text-gray-400 shrink-0" />
-                        <span>{event.eventDate}</span>
+                        <span>{formatDateYMD(event.eventDate) || "Date TBD"}</span>
                       </div>
                     </div>
                   </div>

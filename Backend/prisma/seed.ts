@@ -1430,6 +1430,22 @@ async function main() {
     },
   });
 
+  // Recent Ended Event participations (attended, no review yet)
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: recentEndedEvent.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-41',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup9.chat_group_id,
+      user_id: participant3.user_id,
+    },
+  });
+
   // Add participations for new ended events with "Attended" status
   // Ended Music Festival participations
   await prisma.participation.create({
@@ -1474,6 +1490,22 @@ async function main() {
     data: {
       chat_group_id: chatGroup10.chat_group_id,
       user_id: participant3.user_id,
+    },
+  });
+
+  // Ended Music Festival - additional attendee without review
+  await prisma.participation.create({
+    data: {
+      user_id: participant4.user_id,
+      event_id: endedMusicFestival.event_id,
+      status: 'Attended',
+      qr_check_in_token: 'QR-CODE-42',
+    },
+  });
+  await prisma.chatGroupMember.create({
+    data: {
+      chat_group_id: chatGroup10.chat_group_id,
+      user_id: participant4.user_id,
     },
   });
 
