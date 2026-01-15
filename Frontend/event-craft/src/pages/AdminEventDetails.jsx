@@ -24,6 +24,7 @@ import {
 } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import { formatEventDate, formatEventTime } from "../utils/dateUtils";
+import { getSidebarItems } from "../config/sidebarConfig";
 
 export default function AdminEventDetails() {
   const { user } = useAuth();
@@ -285,16 +286,7 @@ export default function AdminEventDetails() {
       <Sidebar
         // activeView={"pending-events"}
         setActiveView={() => { }}
-        menuItems={[
-          { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },
-          { id: "messages", label: "Messages", icon: FaComments, path: "/admin/messages" },
-          { id: "pending-events", label: "Pending Events", icon: FaClock, path: "/admin/pending-events" },
-          { id: "changes-requested", label: "Changes Requested", icon: FaExclamationTriangle, path: "/admin/changes-requested" },
-          { id: "approved", label: "Approved", icon: FaCheckCircle, path: "/admin/approved-events" },
-          { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
-          { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
-          { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
-        ]}
+        menuItems={getSidebarItems(user)}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
