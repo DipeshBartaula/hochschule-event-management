@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaUserCircle, FaSignOutAlt, FaUser, FaThLarge } from 'react-icons/fa';
+import { FaUserCircle, FaSignOutAlt, FaUser, FaThLarge, FaCrown, FaShoppingBag, FaRocket } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthProvider'; // Adjust path if needed, assuming component is in components/dashboard/
 
 const HeaderUserMenu = ({ user }) => {
@@ -128,6 +128,58 @@ const HeaderUserMenu = ({ user }) => {
                         </div>
                         View Profile
                     </Link>
+
+                    {user.role === 'Participant' && (
+                        <>
+                            <Link
+                                to="/loyalty-points"
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-3 px-5 py-3 hover:bg-emerald-50 text-sm font-medium text-gray-700 hover:text-emerald-700 transition-colors group"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-gray-100 group-hover:bg-emerald-100 flex items-center justify-center text-gray-500 group-hover:text-emerald-600 transition-colors">
+                                    <FaCrown size={14} />
+                                </div>
+                                Loyalty Points
+                            </Link>
+                            <Link
+                                to="/bonus-shop"
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-3 px-5 py-3 hover:bg-emerald-50 text-sm font-medium text-gray-700 hover:text-emerald-700 transition-colors group"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-gray-100 group-hover:bg-emerald-100 flex items-center justify-center text-gray-500 group-hover:text-emerald-600 transition-colors">
+                                    <FaShoppingBag size={14} />
+                                </div>
+                                Bonus Shop
+                            </Link>
+                        </>
+                    )}
+
+                    {user.role === 'EventOwner' && (
+                        <>
+                            <Link
+                                to="/manage-shop"
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-3 px-5 py-3 hover:bg-emerald-50 text-sm font-medium text-gray-700 hover:text-emerald-700 transition-colors group"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-gray-100 group-hover:bg-emerald-100 flex items-center justify-center text-gray-500 group-hover:text-emerald-600 transition-colors">
+                                    <FaShoppingBag size={14} />
+                                </div>
+                                Manage Shop
+                            </Link>
+                            <Link
+                                to="/sponsorships"
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-3 px-5 py-3 hover:bg-emerald-50 text-sm font-medium text-gray-700 hover:text-emerald-700 transition-colors group"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-gray-100 group-hover:bg-emerald-100 flex items-center justify-center text-gray-500 group-hover:text-emerald-600 transition-colors">
+                                    <FaRocket size={14} />
+                                </div>
+                                Sponsorships
+                            </Link>
+                        </>
+                    )}
+
+
 
                     <div className="border-t border-gray-50 my-1"></div>
 

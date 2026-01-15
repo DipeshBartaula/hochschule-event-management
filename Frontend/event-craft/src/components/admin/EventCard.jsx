@@ -1,5 +1,5 @@
 import React from "react";
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments, FaEdit } from "react-icons/fa";
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUser, FaComments, FaEdit, FaTrash, FaPlus } from "react-icons/fa";
 import { formatEventDate, formatEventTime } from "../../utils/dateUtils";
 import { getAvatarColorByRole } from "../../utils/userUtils";
 import { resolveImageUrl } from "../../utils/imageUtils";
@@ -40,27 +40,125 @@ export default function EventCard({
         'category_id': 'eventCategory',
     };
 
-    // Helper function to check if a field was changed
-    const isFieldChanged = (fieldName) => {
-        // Backend sends owner_change_fields as an object with a fields array
-        const changedFields = event.owner_change_fields?.fields;
-        if (!changedFields || !Array.isArray(changedFields)) {
-            return false;
-        }
+    // Helper function to check if a value is null/undefined/empty
+    const isEmpty = (value) => {
+        return value === null || value === undefined || value === '' || 
+               (typeof value === 'string' && value.trim() === '');
+    };
+
+    // Helper function to get field change type: 'deleted', 'added', 'edited', or null
+    const getFieldChangeType = (fieldName) => {
+        const diffs = event.owner_change_fields?.diffs;
+        if (!diffs || typeof diffs !== 'object') return null;
+        
         // Map the frontend field name to backend field name
         const backendFieldName = fieldNameMap[fieldName] || fieldName;
-        return changedFields.includes(backendFieldName);
+        const diff = diffs[backendFieldName];
+        
+        if (!diff) return null;
+        
+        const { previous, current } = diff;
+        const prevEmpty = isEmpty(previous);
+        const currEmpty = isEmpty(current);
+        
+        if (!prevEmpty && currEmpty) {
+            return 'deleted';
+        } else if (prevEmpty && !currEmpty) {
+            return 'added';
+        } else if (!prevEmpty && !currEmpty && previous !== current) {
+            return 'edited';
+        }
+        
+        return null;
+    };
+
+    // Helper function to check if a field was changed (any type)
+    const isFieldChanged = (fieldName) => {
+        return getFieldChangeType(fieldName) !== null;
     };
 
     // Helper function to get highlight classes for changed fields
     const getHighlightClasses = (fieldName) => {
-        return isFieldChanged(fieldName)
-            ? "bg-yellow-50 border border-yellow-300 rounded px-2 py-1"
-            : "";
+        const changeType = getFieldChangeType(fieldName);
+        if (!changeType) return "";
+        
+        switch (changeType) {
+            case 'deleted':
+                return "bg-red-50 border border-red-300 rounded px-2 py-1";
+            case 'added':
+                return "bg-green-50 border border-green-300 rounded px-2 py-1";
+            case 'edited':
+                return "bg-yellow-50 border border-yellow-300 rounded px-2 py-1";
+            default:
+                return "";
+        }
     };
 
-    // Get total count of changed fields
-    const changedFieldsCount = event.owner_change_fields?.fields?.length || 0;
+    // Helper function to get the icon for a changed field
+    const getFieldChangeIcon = (fieldName) => {
+        const changeType = getFieldChangeType(fieldName);
+        if (!changeType) return null;
+        
+        switch (changeType) {
+            case 'deleted':
+                return <FaTrash className="inline ml-2 text-red-600 text-sm" title="This field was deleted" />;
+            case 'added':
+                return <FaPlus className="inline ml-2 text-green-600 text-sm" title="This field was added" />;
+            case 'edited':
+                return <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />;
+            default:
+                return null;
+        }
+    };
+
+    // Helper function to get the icon for a changed field (extra small size)
+    const getFieldChangeIconXS = (fieldName) => {
+        const changeType = getFieldChangeType(fieldName);
+        if (!changeType) return null;
+        
+        switch (changeType) {
+            case 'deleted':
+                return <FaTrash className="ml-1 text-red-600 text-xs" title="This field was deleted" />;
+            case 'added':
+                return <FaPlus className="ml-1 text-green-600 text-xs" title="This field was added" />;
+            case 'edited':
+                return <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />;
+            default:
+                return null;
+        }
+    };
+
+    // Get counts of different field change types
+    const getFieldChangeCounts = () => {
+        const diffs = event.owner_change_fields?.diffs;
+        if (!diffs || typeof diffs !== 'object') {
+            return { deleted: 0, added: 0, edited: 0, total: 0 };
+        }
+        
+        let deleted = 0, added = 0, edited = 0;
+        
+        Object.keys(diffs).forEach((backendFieldName) => {
+            const diff = diffs[backendFieldName];
+            if (!diff) return;
+            
+            const { previous, current } = diff;
+            const prevEmpty = isEmpty(previous);
+            const currEmpty = isEmpty(current);
+            
+            if (!prevEmpty && currEmpty) {
+                deleted++;
+            } else if (prevEmpty && !currEmpty) {
+                added++;
+            } else if (!prevEmpty && !currEmpty && previous !== current) {
+                edited++;
+            }
+        });
+        
+        return { deleted, added, edited, total: deleted + added + edited };
+    };
+
+    const fieldChangeCounts = getFieldChangeCounts();
+    const changedFieldsCount = fieldChangeCounts.total;
 
     return (
         <div className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
@@ -75,9 +173,7 @@ export default function EventCard({
                     <div className="flex items-center gap-2 mb-2">
                         <div className={`text-lg font-semibold text-slate-900 ${getHighlightClasses('title')}`}>
                             {event.title}
-                            {isFieldChanged('title') && (
-                                <FaEdit className="inline ml-2 text-yellow-600 text-sm" title="This field was changed" />
-                            )}
+                            {getFieldChangeIcon('title')}
                         </div>
                         {statusBadge && (
                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${statusBadge.color}`}>
@@ -91,23 +187,17 @@ export default function EventCard({
                         <div className={`flex items-center gap-1 ${getHighlightClasses('event_date')}`}>
                             <FaCalendarAlt className="text-slate-400" />
                             <span>{formatEventDate(event.event_date)}</span>
-                            {isFieldChanged('event_date') && (
-                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
-                            )}
+                            {getFieldChangeIconXS('event_date')}
                         </div>
                         <div className={`flex items-center gap-1 ${getHighlightClasses('event_start_time')}`}>
                             <FaClock className="text-slate-400" />
                             <span>{formatEventTime(event.event_start_time)}</span>
-                            {isFieldChanged('event_start_time') && (
-                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
-                            )}
+                            {getFieldChangeIconXS('event_start_time')}
                         </div>
                         <div className={`flex items-center gap-1 ${getHighlightClasses('location')}`}>
                             <FaMapMarkerAlt className="text-slate-400" />
                             <span>{event.location}</span>
-                            {isFieldChanged('location') && (
-                                <FaEdit className="ml-1 text-yellow-600 text-xs" title="This field was changed" />
-                            )}
+                            {getFieldChangeIconXS('location')}
                         </div>
                     </div>
 
@@ -125,16 +215,30 @@ export default function EventCard({
                     {/* Description */}
                     <div className={`text-sm text-slate-600 line-clamp-2 mb-2 ${getHighlightClasses('description')}`}>
                         {event.description}
-                        {isFieldChanged('description') && (
-                            <FaEdit className="inline ml-2 text-yellow-600 text-xs" title="This field was changed" />
-                        )}
+                        {getFieldChangeIcon('description')}
                     </div>
 
                     {/* Changed Fields Indicator */}
                     {changedFieldsCount > 0 && (
-                        <div className="text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-2 py-1 mb-2 inline-flex items-center gap-1">
-                            <FaEdit />
-                            <span>{changedFieldsCount} field{changedFieldsCount !== 1 ? 's' : ''} updated by owner</span>
+                        <div className="flex flex-wrap gap-1 mb-2">
+                            {fieldChangeCounts.deleted > 0 && (
+                                <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-2 py-1 inline-flex items-center gap-1">
+                                    <FaTrash />
+                                    <span>{fieldChangeCounts.deleted} deleted</span>
+                                </div>
+                            )}
+                            {fieldChangeCounts.added > 0 && (
+                                <div className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-2 py-1 inline-flex items-center gap-1">
+                                    <FaPlus />
+                                    <span>{fieldChangeCounts.added} added</span>
+                                </div>
+                            )}
+                            {fieldChangeCounts.edited > 0 && (
+                                <div className="text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-2 py-1 inline-flex items-center gap-1">
+                                    <FaEdit />
+                                    <span>{fieldChangeCounts.edited} edited</span>
+                                </div>
+                            )}
                         </div>
                     )}
 

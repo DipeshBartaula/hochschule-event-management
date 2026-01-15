@@ -1,4 +1,4 @@
-import { FaHome, FaCalendarAlt, FaComments, FaCoffee, FaTachometerAlt, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt, FaClock, FaExclamationTriangle } from 'react-icons/fa';
+import { FaHome, FaRocket, FaCalendarAlt, FaComments, FaCoffee, FaTachometerAlt, FaPlusCircle, FaChartBar, FaSearch, FaSignInAlt, FaUserPlus, FaList, FaUsers, FaCog, FaCheckCircle, FaTimesCircle, FaTags, FaSignOutAlt, FaClock, FaExclamationTriangle } from 'react-icons/fa';
 
 export const sidebarConfig = {
     user: [
@@ -25,6 +25,7 @@ export const sidebarConfig = {
         { id: "rejected", label: "Rejected", icon: FaTimesCircle, path: "/admin/rejected-events" },
         { id: "users", label: "Users List", icon: FaUsers, path: "/admin/users" },
         { id: "configurations", label: "Configurations", icon: FaCog, path: "/admin/configurations" },
+        { id: "sponsorships", label: "Sponsorship Approvals", icon: FaRocket, path: "/admin/sponsorships" },
     ],
 };
 

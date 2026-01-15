@@ -120,15 +120,173 @@ const OrganizerDashboard = () => {
         petsAllowed: e.pets_allowed ? 'Pets Allowed' : 'Pets Not Allowed',
     });
 
+    // Helper function to format time from database to HH:mm format for comparison
+    const formatTimeForComparison = (timeValue) => {
+        if (!timeValue) return '';
+        if (typeof timeValue === 'string' && /^\d{2}:\d{2}/.test(timeValue)) {
+            return timeValue.substring(0, 5); // Return HH:mm format
+        }
+        const date = new Date(timeValue);
+        return `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}`;
+    };
+
     const handleSubmitEvent = async (formData) => {
         try {
+            let eventId;
             if (editingEvent) {
                 const updated = await apiService.updateEvent(editingEvent.eventId, formData);
                 updateEvent(eventData(updated));
+                eventId = editingEvent.eventId;
+
+                // When editing, manage activities if provided
+                if (formData.activities !== undefined) {
+                    try {
+                        // Get existing activities from database
+                        const existingActivities = await apiService.getEventActivities(eventId);
+                        
+                        // Filter valid activities from form (must have title, startTime, endTime)
+                        const validFormActivities = (formData.activities || []).filter(activity => 
+                            activity.title && activity.title.trim() !== '' &&
+                            activity.startTime && activity.endTime
+                        );
+
+                        // Create a map of existing activities by ID for quick lookup
+                        const existingActivitiesMap = new Map(
+                            existingActivities.map(activity => [activity.activity_id, activity])
+                        );
+
+                        // Process each activity from the form
+                        for (const formActivity of validFormActivities) {
+                            const activityId = formActivity.activityId;
+                            
+                            if (activityId && existingActivitiesMap.has(activityId)) {
+                                // Activity exists in DB - UPDATE it (only send changed fields)
+                                const existingActivity = existingActivitiesMap.get(activityId);
+                                
+                                // Build update payload with only fields that changed
+                                const updatePayload = {};
+                                
+                                // Compare title
+                                if (formActivity.title !== (existingActivity.title || '')) {
+                                    updatePayload.title = formActivity.title;
+                                }
+                                
+                                // Compare times (normalize to HH:mm for comparison)
+                                const existingStartTime = formatTimeForComparison(existingActivity.start_time);
+                                const existingEndTime = formatTimeForComparison(existingActivity.end_time);
+                                const formStartTime = formatTimeForComparison(formActivity.startTime);
+                                const formEndTime = formatTimeForComparison(formActivity.endTime);
+                                
+                                if (formStartTime !== existingStartTime) {
+                                    updatePayload.startTime = formActivity.startTime;
+                                }
+                                if (formEndTime !== existingEndTime) {
+                                    updatePayload.endTime = formActivity.endTime;
+                                }
+                                
+                                // Compare description (handle null/undefined/empty)
+                                // Always send description, even if empty, to track deletions
+                                const existingDescription = existingActivity.description || '';
+                                const formDescription = formActivity.description || '';
+                                if (formDescription.trim() !== existingDescription.trim()) {
+                                    // Send empty string if field was cleared, not undefined
+                                    updatePayload.description = formActivity.description !== undefined ? (formActivity.description || '') : undefined;
+                                }
+                                
+                                // Compare speaker (handle null/undefined/empty)
+                                // Always send speaker, even if empty, to track deletions
+                                const existingSpeaker = existingActivity.speaker || '';
+                                const formSpeaker = formActivity.speaker || '';
+                                if (formSpeaker.trim() !== existingSpeaker.trim()) {
+                                    // Send empty string if field was cleared, not undefined
+                                    updatePayload.speaker = formActivity.speaker !== undefined ? (formActivity.speaker || '') : undefined;
+                                }
+                                
+                                // Only update if something actually changed
+                                if (Object.keys(updatePayload).length > 0) {
+                                    try {
+                                        await apiService.updateEventActivity(eventId, activityId, updatePayload);
+                                        console.log(`[OrganizerDashboard] Updated activity ${activityId} with changed fields:`, Object.keys(updatePayload));
+                                    } catch (updateError) {
+                                        console.error(`Error updating activity ${activityId}:`, updateError);
+                                    }
+                                } else {
+                                    console.log(`[OrganizerDashboard] Activity ${activityId} has no changes, skipping update`);
+                                }
+                                
+                                // Mark as processed (remove from map so we know it's still in use)
+                                existingActivitiesMap.delete(activityId);
+                            } else {
+                                // Activity doesn't exist in DB (new activity without ID) - CREATE it
+                                try {
+                                    await apiService.createEventActivity(eventId, {
+                                        title: formActivity.title,
+                                        startTime: formActivity.startTime,
+                                        endTime: formActivity.endTime,
+                                        description: formActivity.description || undefined,
+                                        speaker: formActivity.speaker || undefined
+                                    });
+                                    console.log(`[OrganizerDashboard] Created new activity for event ${eventId}`);
+                                } catch (createError) {
+                                    console.error('Error creating activity:', createError);
+                                }
+                            }
+                        }
+
+                        // Delete activities that were removed (exist in DB but not in form)
+                        for (const [activityId, activity] of existingActivitiesMap.entries()) {
+                            try {
+                                await apiService.deleteEventActivity(eventId, activityId);
+                                console.log(`[OrganizerDashboard] Deleted activity ${activityId} (removed from form)`);
+                            } catch (deleteError) {
+                                console.error(`Error deleting activity ${activityId}:`, deleteError);
+                            }
+                        }
+                    } catch (activityError) {
+                        console.error('Error managing activities:', activityError);
+                        // Don't fail the entire update if activities fail, just warn
+                        console.warn('Activities update failed, but event was updated');
+                    }
+                }
             } else {
                 const created = await apiService.createEvent(formData);
                 addEvent(eventData(created));
+                eventId = created.event_id || created.eventId;
+
+                // Create activities if any were provided (for new events)
+                if (formData.activities && formData.activities.length > 0 && eventId) {
+                    try {
+                        // Filter out activities with missing required fields
+                        const validActivities = formData.activities.filter(activity => 
+                            activity.title && activity.title.trim() !== '' &&
+                            activity.startTime && activity.endTime
+                        );
+
+                        // Create each activity
+                        for (const activity of validActivities) {
+                            await apiService.createEventActivity(eventId, {
+                                title: activity.title,
+                                startTime: activity.startTime,
+                                endTime: activity.endTime,
+                                description: activity.description || undefined,
+                                speaker: activity.speaker || undefined
+                            });
+                        }
+                    } catch (activityError) {
+                        console.error('Error creating activities:', activityError);
+                        Swal.fire({
+                            title: 'Event Created',
+                            text: 'Event was created but some activities failed to save. You can add them later.',
+                            icon: 'warning',
+                            confirmButtonColor: '#000000'
+                        });
+                        setActiveView('my-events');
+                        setEditingEvent(null);
+                        return;
+                    }
+                }
             }
+
             setActiveView('my-events');
             setEditingEvent(null);
             Swal.fire({

@@ -75,6 +75,7 @@ model Event {
   special_arrangements String?        @db.VarChar(500)
   max_participants    Int?
   price               Decimal?        @db.Decimal(10, 2)
+  reviews_disabled_at DateTime?       @db.Timestamp(0)
   ChatGroup           ChatGroup?
   Category            Category        @relation(fields: [category_id], references: [category_id])
   User                User            @relation(fields: [owner_id], references: [user_id])
@@ -208,6 +209,7 @@ enum Event_status {
   Pending
   Approved
   Disapproved
+  Ongoing
   Ended
   Cancelled
 }

@@ -15,6 +15,7 @@ import {
   Req,
   UploadedFile,
   UseInterceptors,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { EventsService } from './events.service';
@@ -366,10 +367,15 @@ export class EventsController {
   @ApiOperation({
     summary: 'Event Participant: join new event (status registered)',
   })
-  @Public()
-  async joinevent(@Body() joinEventDto: JoinEventDto) {
+  async joinevent(
+    @Req() req: Request & { user?: SafeUser },
+    @Body() joinEventDto: JoinEventDto,
+  ) {
+    if (!req.user || !req.user.user_id) {
+      throw new UnauthorizedException('Authentication required');
+    }
     return this.eventsService.joinevent(
-      joinEventDto.user_id,
+      req.user.user_id,
       joinEventDto.event_id,
     );
   }
