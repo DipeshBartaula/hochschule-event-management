@@ -11,7 +11,8 @@ async function main() {
 
   // Ensure banner images exist in the configured banner storage directory.
   // In Docker we mount EVENT_BANNER_DIR (a volume) so we must copy seed images into it.
-  const bannerDir = process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
+  const bannerDir =
+    process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
   const seedBannerDir = join(process.cwd(), 'event-banner'); // repo folder (committed seed images)
   if (!existsSync(bannerDir)) mkdirSync(bannerDir, { recursive: true });
   const seedBanners = [
@@ -37,7 +38,7 @@ async function main() {
     'botanical-garden.jpg',
     'jazz-night.jpg',
     'yoga-park.jpg',
-    'hackathon-2025.jpg'
+    'hackathon-2025.jpg',
   ];
   for (const f of seedBanners) {
     const src = join(seedBannerDir, f);
@@ -58,6 +59,10 @@ async function main() {
   await prisma.eventActivity.deleteMany();
   await prisma.eventSummary.deleteMany();
   await prisma.userInterest.deleteMany();
+  await prisma.coffeeBuddyRequest.deleteMany();
+  await prisma.coffeeBuddyProfile.deleteMany();
+  await prisma.userTag.deleteMany();
+  await prisma.tag.deleteMany();
   await prisma.event.deleteMany();
   await prisma.category.deleteMany();
   await prisma.user.deleteMany();
@@ -67,7 +72,6 @@ async function main() {
   // Reset auto-increment counters to start from 1
   await prisma.$executeRaw`ALTER TABLE Category AUTO_INCREMENT = 1`;
   await prisma.$executeRaw`ALTER TABLE User AUTO_INCREMENT = 1`;
-
 
   // 2. Create Categories
   const categoriesData = [
@@ -113,7 +117,10 @@ async function main() {
       role: 'EventOwner',
       verified_status: true,
       UserInterest: {
-        create: [{ category_id: categories[0].category_id }, { category_id: categories[2].category_id }],
+        create: [
+          { category_id: categories[0].category_id },
+          { category_id: categories[2].category_id },
+        ],
       },
     },
   });
@@ -140,8 +147,8 @@ async function main() {
       title: 'Tech Summit 2024',
       description: 'The biggest tech conference of the year.',
       category_id: categories[0].category_id,
-      latitude: 52.5200,
-      longitude: 13.4050,
+      latitude: 52.52,
+      longitude: 13.405,
       location: 'Berlin, Germany',
       event_type: 'Conference',
       event_date: new Date('2024-11-15T00:00:00Z'),
@@ -151,7 +158,7 @@ async function main() {
       pets_allowed: false,
       special_arrangements: 'Wheelchair accessible',
       max_participants: 200,
-      price: 50.00,
+      price: 50.0,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -191,7 +198,7 @@ async function main() {
       event_banner: 'event-banner/startup-pitch-night.jpg',
       pets_allowed: false,
       max_participants: 100,
-      price: 25.00,
+      price: 25.0,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -222,7 +229,7 @@ async function main() {
       description: 'Gallery showcase of modern and digital art pieces.',
       category_id: categories[3].category_id, // Art
       latitude: 48.1351,
-      longitude: 11.5820,
+      longitude: 11.582,
       location: 'Munich, Germany',
       event_type: 'Exhibition',
       event_date: new Date('2026-03-10T00:00:00Z'),
@@ -231,7 +238,7 @@ async function main() {
       event_banner: 'event-banner/art-exhibition.jpg',
       pets_allowed: false,
       max_participants: 50,
-      price: 15.00,
+      price: 15.0,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -271,7 +278,7 @@ async function main() {
       event_banner: 'event-banner/sports-day.jpg',
       pets_allowed: true,
       max_participants: 300,
-      price: 0.00,
+      price: 0.0,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -305,7 +312,10 @@ async function main() {
       role: 'EventOwner',
       verified_status: true,
       UserInterest: {
-        create: [{ category_id: categories[1].category_id }, { category_id: categories[4].category_id }],
+        create: [
+          { category_id: categories[1].category_id },
+          { category_id: categories[4].category_id },
+        ],
       },
     },
   });
@@ -319,7 +329,10 @@ async function main() {
       role: 'Participant',
       verified_status: true,
       UserInterest: {
-        create: [{ category_id: categories[0].category_id }, { category_id: categories[3].category_id }],
+        create: [
+          { category_id: categories[0].category_id },
+          { category_id: categories[3].category_id },
+        ],
       },
     },
   });
@@ -346,7 +359,8 @@ async function main() {
     data: {
       owner_id: owner2.user_id,
       title: 'Summer Music Festival',
-      description: 'Outdoor music festival featuring local and international artists.',
+      description:
+        'Outdoor music festival featuring local and international artists.',
       category_id: categories[1].category_id,
       latitude: 50.5558,
       longitude: 9.6808,
@@ -358,9 +372,10 @@ async function main() {
       event_banner: 'event-banner/music-festival.jpg',
       pets_allowed: false,
       max_participants: 500,
-      price: 75.00,
+      price: 75.0,
       status: 'Pending',
-      disapproval_reason: 'Please provide more details about the event location and add contact information.',
+      disapproval_reason:
+        'Please provide more details about the event location and add contact information.',
       EventActivity: {
         create: [
           {
@@ -387,7 +402,8 @@ async function main() {
     data: {
       owner_id: owner.user_id,
       title: 'Full-Stack Coding Bootcamp',
-      description: 'Intensive 3-day coding bootcamp covering frontend and backend development.',
+      description:
+        'Intensive 3-day coding bootcamp covering frontend and backend development.',
       category_id: categories[0].category_id, // Technology
       latitude: 50.5558,
       longitude: 9.6808,
@@ -400,7 +416,7 @@ async function main() {
       pets_allowed: false,
       special_arrangements: 'Laptops required',
       max_participants: 30,
-      price: 150.00,
+      price: 150.0,
       status: 'Pending',
       disapproval_reason: null, // This makes it a pure "pending" event
       EventActivity: {
@@ -447,7 +463,7 @@ async function main() {
       event_banner: 'event-banner/web-dev-workshop.jpg',
       pets_allowed: false,
       max_participants: 25,
-      price: 40.00,
+      price: 40.0,
       status: 'Approved',
       EventActivity: {
         create: [
@@ -487,9 +503,10 @@ async function main() {
       event_banner: 'event-banner/startup-pitch-night.jpg',
       pets_allowed: false,
       max_participants: 50,
-      price: 10.00,
+      price: 10.0,
       status: 'Disapproved',
-      disapproval_reason: 'Event content may be inappropriate for the university community and could lead to conflicts.',
+      disapproval_reason:
+        'Event content may be inappropriate for the university community and could lead to conflicts.',
       EventActivity: {
         create: [
           {
@@ -504,8 +521,12 @@ async function main() {
     },
   });
   console.log('Created additional events:');
-  console.log(`- Changes Requested: ${musicConcert.title} (Pending with feedback)`);
-  console.log(`- Pure Pending: ${codingBootcamp.title} (Pending, awaiting review)`);
+  console.log(
+    `- Changes Requested: ${musicConcert.title} (Pending with feedback)`,
+  );
+  console.log(
+    `- Pure Pending: ${codingBootcamp.title} (Pending, awaiting review)`,
+  );
   console.log(`- Rejected: ${controversialEvent.title} (Disapproved)`);
   console.log(`- Approved: ${techWorkshop.title} (Already approved)`);
 
@@ -809,7 +830,7 @@ async function main() {
       location: 'Fulda Market Square',
       type: 'Festival',
       price: 0,
-      banner: 'street-food-festival.jpg'
+      banner: 'street-food-festival.jpg',
     },
     {
       title: 'Vegan Cooking Masterclass',
@@ -818,7 +839,7 @@ async function main() {
       location: 'Fulda Culinary School',
       type: 'Workshop',
       price: 45,
-      banner: 'vegan-cooking.jpg'
+      banner: 'vegan-cooking.jpg',
     },
     {
       title: 'Wine Tasting Evening',
@@ -827,7 +848,7 @@ async function main() {
       location: 'Vintage Cellars',
       type: 'Social',
       price: 30,
-      banner: 'wine-tasting.jpg'
+      banner: 'wine-tasting.jpg',
     },
     // Education
     {
@@ -837,7 +858,7 @@ async function main() {
       location: 'University Hall',
       type: 'Fair',
       price: 0,
-      banner: 'study-abroad-fair.jpg'
+      banner: 'study-abroad-fair.jpg',
     },
     {
       title: 'Scientific Writing Seminar',
@@ -846,7 +867,7 @@ async function main() {
       location: 'Library Conference Room',
       type: 'Seminar',
       price: 0,
-      banner: 'scientific-writing.jpg'
+      banner: 'scientific-writing.jpg',
     },
     // Hobbies
     {
@@ -856,7 +877,7 @@ async function main() {
       location: 'Community Center',
       type: 'Workshop',
       price: 15,
-      banner: 'soap-workshop.jpg'
+      banner: 'soap-workshop.jpg',
     },
     {
       title: 'Photography Walk',
@@ -865,7 +886,7 @@ async function main() {
       location: 'Castle Gardens',
       type: 'Meetup',
       price: 0,
-      banner: 'photography-walk.jpg'
+      banner: 'photography-walk.jpg',
     },
     {
       title: 'Board Game Night',
@@ -874,7 +895,7 @@ async function main() {
       location: 'Student Cafe',
       type: 'Social',
       price: 5,
-      banner: 'board-game-night.jpg'
+      banner: 'board-game-night.jpg',
     },
     // Community
     {
@@ -884,7 +905,7 @@ async function main() {
       location: 'City Park',
       type: 'Charity',
       price: 10,
-      banner: 'charity-run.jpg'
+      banner: 'charity-run.jpg',
     },
     {
       title: 'Neighborhood Cleanup',
@@ -893,7 +914,7 @@ async function main() {
       location: 'North District',
       type: 'Volunteering',
       price: 0,
-      banner: 'neighborhood-cleanup.jpg'
+      banner: 'neighborhood-cleanup.jpg',
     },
     // Nature
     {
@@ -903,7 +924,7 @@ async function main() {
       location: 'Wasserkuppe',
       type: 'Trip',
       price: 20,
-      banner: 'hiking-trip.jpg'
+      banner: 'hiking-trip.jpg',
     },
     {
       title: 'Botanical Garden Tour',
@@ -912,7 +933,7 @@ async function main() {
       location: 'Fulda Botanical Gardens',
       type: 'Tour',
       price: 5,
-      banner: 'botanical-garden.jpg'
+      banner: 'botanical-garden.jpg',
     },
     // Music
     {
@@ -922,7 +943,7 @@ async function main() {
       location: 'Blue Note Club',
       type: 'Concert',
       price: 15,
-      banner: 'jazz-night.jpg'
+      banner: 'jazz-night.jpg',
     },
     // Sports
     {
@@ -932,7 +953,7 @@ async function main() {
       location: 'City Park Green',
       type: 'Class',
       price: 0,
-      banner: 'yoga-park.jpg'
+      banner: 'yoga-park.jpg',
     },
     // Technology
     {
@@ -942,12 +963,12 @@ async function main() {
       location: 'Innovation Hub',
       type: 'Competition',
       price: 0,
-      banner: 'hackathon-2025.jpg'
-    }
+      banner: 'hackathon-2025.jpg',
+    },
   ];
 
   for (const evt of extraEvents) {
-    const category = categories.find(c => c.name === evt.category_name);
+    const category = categories.find((c) => c.name === evt.category_name);
     if (!category) continue;
 
     const newEvent = await prisma.event.create({
@@ -960,7 +981,11 @@ async function main() {
         longitude: 9.68 + (Math.random() * 0.1 - 0.05),
         location: evt.location,
         event_type: evt.type,
-        event_date: new Date(new Date().setMonth(new Date().getMonth() + Math.floor(Math.random() * 6))),
+        event_date: new Date(
+          new Date().setMonth(
+            new Date().getMonth() + Math.floor(Math.random() * 6),
+          ),
+        ),
         event_start_time: new Date('1970-01-01T10:00:00Z'),
         event_end_time: new Date('1970-01-01T12:00:00Z'),
         event_banner: `event-banner/${evt.banner}`,
@@ -969,15 +994,17 @@ async function main() {
         price: evt.price,
         status: 'Approved',
         EventActivity: {
-          create: [{
-            title: 'Main Event',
-            start_time: new Date('1970-01-01T10:00:00Z'),
-            end_time: new Date('1970-01-01T12:00:00Z'),
-            description: 'The main activity.',
-            speaker: 'Host'
-          }]
-        }
-      }
+          create: [
+            {
+              title: 'Main Event',
+              start_time: new Date('1970-01-01T10:00:00Z'),
+              end_time: new Date('1970-01-01T12:00:00Z'),
+              description: 'The main activity.',
+              speaker: 'Host',
+            },
+          ],
+        },
+      },
     });
 
     // Create Chat Group
@@ -987,8 +1014,8 @@ async function main() {
         type: 'Event',
         ChatGroupMember: {
           create: [{ user_id: owner.user_id }],
-        }
-      }
+        },
+      },
     });
 
     // Create Summary
@@ -998,11 +1025,329 @@ async function main() {
         total_registered: 0,
         attendees: 0,
         no_shows: 0,
-        average_rating: 0
-      }
+        average_rating: 0,
+      },
     });
   }
-  console.log(`Created ${extraEvents.length} additional events across categories.`);
+  console.log(
+    `Created ${extraEvents.length} additional events across categories.`,
+  );
+
+  // 12. Create Tags for Coffee Buddies
+  const tagsData = [
+    'AI',
+    'Machine Learning',
+    'Startup',
+    'Networking',
+    'Web Development',
+    'Mobile Apps',
+    'Data Science',
+    'Cloud Computing',
+    'Beginner Friendly',
+    'Advanced',
+    'Career Development',
+    'Entrepreneurship',
+    'Design',
+    'Photography',
+    'Fitness',
+    'Cooking',
+    'Travel',
+    'Music Production',
+    'Gaming',
+    'Sustainability',
+  ];
+
+  await prisma.tag.createMany({
+    data: tagsData.map((name) => ({ name })),
+  });
+
+  const tags = await prisma.tag.findMany({
+    orderBy: { tag_id: 'asc' },
+  });
+  console.log(`Created ${tags.length} tags for Coffee Buddies.`);
+
+  // 13. Create Coffee Buddy Profiles and User Tags (Participants only)
+  // Bob (participant) profile
+  await prisma.coffeeBuddyProfile.create({
+    data: {
+      user_id: participant.user_id,
+      bio: 'Music lover and tech enthusiast. Enjoy attending concerts and tech meetups.',
+      location_preference: 'Fulda',
+      is_active: true,
+    },
+  });
+
+  await prisma.userTag.createMany({
+    data: [
+      {
+        user_id: participant.user_id,
+        tag_id: tags.find((t) => t.name === 'Music Production')!.tag_id,
+      },
+      {
+        user_id: participant.user_id,
+        tag_id: tags.find((t) => t.name === 'Web Development')!.tag_id,
+      },
+      {
+        user_id: participant.user_id,
+        tag_id: tags.find((t) => t.name === 'Beginner Friendly')!.tag_id,
+      },
+    ],
+  });
+
+  // Diana (participant2) profile
+  await prisma.coffeeBuddyProfile.create({
+    data: {
+      user_id: participant2.user_id,
+      bio: 'Tech professional interested in AI and digital art. Love exploring new technologies!',
+      location_preference: 'Berlin, Munich',
+      is_active: true,
+    },
+  });
+
+  await prisma.userTag.createMany({
+    data: [
+      {
+        user_id: participant2.user_id,
+        tag_id: tags.find((t) => t.name === 'AI')!.tag_id,
+      },
+      {
+        user_id: participant2.user_id,
+        tag_id: tags.find((t) => t.name === 'Machine Learning')!.tag_id,
+      },
+      {
+        user_id: participant2.user_id,
+        tag_id: tags.find((t) => t.name === 'Design')!.tag_id,
+      },
+      {
+        user_id: participant2.user_id,
+        tag_id: tags.find((t) => t.name === 'Data Science')!.tag_id,
+      },
+    ],
+  });
+
+  // Eve (participant3) profile
+  await prisma.coffeeBuddyProfile.create({
+    data: {
+      user_id: participant3.user_id,
+      bio: 'Business student looking to network with entrepreneurs and startup founders.',
+      location_preference: 'Frankfurt, Munich',
+      is_active: true,
+    },
+  });
+
+  await prisma.userTag.createMany({
+    data: [
+      {
+        user_id: participant3.user_id,
+        tag_id: tags.find((t) => t.name === 'Startup')!.tag_id,
+      },
+      {
+        user_id: participant3.user_id,
+        tag_id: tags.find((t) => t.name === 'Entrepreneurship')!.tag_id,
+      },
+      {
+        user_id: participant3.user_id,
+        tag_id: tags.find((t) => t.name === 'Career Development')!.tag_id,
+      },
+      {
+        user_id: participant3.user_id,
+        tag_id: tags.find((t) => t.name === 'Networking')!.tag_id,
+      },
+    ],
+  });
+
+  console.log(
+    'Created Coffee Buddy profiles and user tags for participants only.',
+  );
+
+  // 14. Create some future events for testing upcoming event overlap
+  const futureAIConference = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'AI & Machine Learning Conference 2026',
+      description:
+        'Deep dive into the latest AI technologies and applications.',
+      category_id: categories[0].category_id, // Technology
+      latitude: 52.52,
+      longitude: 13.405,
+      location: 'Berlin Convention Center, Berlin, Germany',
+      event_type: 'Conference',
+      event_date: new Date('2026-02-20T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T09:00:00Z'),
+      event_end_time: new Date('1970-01-01T18:00:00Z'),
+      event_banner: 'event-banner/tech-summit-2024.jpg',
+      pets_allowed: false,
+      max_participants: 300,
+      price: 99.0,
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'AI Trends Keynote',
+            start_time: new Date('1970-01-01T09:00:00Z'),
+            end_time: new Date('1970-01-01T10:30:00Z'),
+            description: 'Latest trends in AI and ML.',
+            speaker: 'Dr. Sarah Chen',
+          },
+        ],
+      },
+    },
+  });
+
+  const futureStartupMeetup = await prisma.event.create({
+    data: {
+      owner_id: owner.user_id,
+      title: 'Startup Founders Meetup',
+      description:
+        'Monthly meetup for startup founders and aspiring entrepreneurs.',
+      category_id: categories[2].category_id, // Business
+      latitude: 50.1109,
+      longitude: 8.6821,
+      location: 'TechHub Frankfurt, Frankfurt, Germany',
+      event_type: 'Networking',
+      event_date: new Date('2026-02-15T00:00:00Z'),
+      event_start_time: new Date('1970-01-01T18:00:00Z'),
+      event_end_time: new Date('1970-01-01T21:00:00Z'),
+      event_banner: 'event-banner/startup-pitch-night.jpg',
+      pets_allowed: false,
+      max_participants: 80,
+      price: 0.0,
+      status: 'Approved',
+      EventActivity: {
+        create: [
+          {
+            title: 'Networking Session',
+            start_time: new Date('1970-01-01T18:00:00Z'),
+            end_time: new Date('1970-01-01T21:00:00Z'),
+            description: 'Connect with fellow founders.',
+            speaker: 'Community',
+          },
+        ],
+      },
+    },
+  });
+
+  // Create chat groups for future events
+  await prisma.chatGroup.create({
+    data: {
+      event_id: futureAIConference.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  await prisma.chatGroup.create({
+    data: {
+      event_id: futureStartupMeetup.event_id,
+      type: 'Event',
+      ChatGroupMember: {
+        create: [{ user_id: owner.user_id }],
+      },
+    },
+  });
+
+  // Register users for future events to test upcoming event overlap
+  // Alice and Diana both registered for AI Conference (should match!)
+  await prisma.participation.create({
+    data: {
+      user_id: owner.user_id,
+      event_id: futureAIConference.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'QR-FUTURE-1',
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant2.user_id,
+      event_id: futureAIConference.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'QR-FUTURE-2',
+    },
+  });
+
+  // Alice and Eve both registered for Startup Meetup (should match!)
+  await prisma.participation.create({
+    data: {
+      user_id: owner.user_id,
+      event_id: futureStartupMeetup.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'QR-FUTURE-3',
+    },
+  });
+
+  await prisma.participation.create({
+    data: {
+      user_id: participant3.user_id,
+      event_id: futureStartupMeetup.event_id,
+      status: 'Registered',
+      qr_check_in_token: 'QR-FUTURE-4',
+    },
+  });
+
+  console.log(
+    'Created future events and participations for testing upcoming event overlap.',
+  );
+
+  // 15. Create Coffee Buddy Requests (between participants only)
+  const profiles = await prisma.coffeeBuddyProfile.findMany();
+
+  // Bob sends request to Diana (pending)
+  await prisma.coffeeBuddyRequest.create({
+    data: {
+      sender_id: profiles.find((p) => p.user_id === participant.user_id)!
+        .profile_id,
+      receiver_id: profiles.find((p) => p.user_id === participant2.user_id)!
+        .profile_id,
+      status: 'Pending',
+      message:
+        'Hi Diana! I saw we share interests in tech. Would love to connect!',
+    },
+  });
+
+  // Diana sends request to Eve (accepted)
+  await prisma.coffeeBuddyRequest.create({
+    data: {
+      sender_id: profiles.find((p) => p.user_id === participant2.user_id)!
+        .profile_id,
+      receiver_id: profiles.find((p) => p.user_id === participant3.user_id)!
+        .profile_id,
+      status: 'Accepted',
+      message: "Hey Eve! We're both interested in startups. Let's connect!",
+      responded_at: new Date(),
+    },
+  });
+
+  // Create a private chat group for the accepted connection
+  await prisma.chatGroup.create({
+    data: {
+      type: 'Private',
+      is_active: true,
+      ChatGroupMember: {
+        create: [
+          { user_id: participant2.user_id },
+          { user_id: participant3.user_id },
+        ],
+      },
+    },
+  });
+
+  // Eve sends request to Bob (rejected)
+  await prisma.coffeeBuddyRequest.create({
+    data: {
+      sender_id: profiles.find((p) => p.user_id === participant3.user_id)!
+        .profile_id,
+      receiver_id: profiles.find((p) => p.user_id === participant.user_id)!
+        .profile_id,
+      status: 'Rejected',
+      message: 'Hi Bob! Would like to connect for career advice.',
+      responded_at: new Date(),
+    },
+  });
+
+  console.log('Created Coffee Buddy connection requests between participants.');
 
   console.log('Seeding finished successfully.');
   console.log(

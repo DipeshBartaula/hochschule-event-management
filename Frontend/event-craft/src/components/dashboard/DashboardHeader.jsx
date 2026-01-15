@@ -1,18 +1,9 @@
-import React from 'react';
-import { FaSearch, FaBars } from 'react-icons/fa';
-import HeaderUserMenu from './HeaderUserMenu';
-import HeaderNotifications from './HeaderNotifications';
+import React from "react";
+import { FaSearch, FaBars } from "react-icons/fa";
+import HeaderUserMenu from "./HeaderUserMenu";
+import NotificationBell from "../NotificationBell";
 
-const DashboardHeader = ({
-  user,
-  searchTerm,
-  onSearchChange,
-  onToggleSidebar,
-  notificationCount,
-  showNotifications,
-  onToggleNotifications,
-  onNotificationClick
-}) => {
+const DashboardHeader = ({ user, onToggleSidebar }) => {
   return (
     <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
       {/* Left: mobile menu */}
@@ -28,12 +19,7 @@ const DashboardHeader = ({
 
       {/* Right: notifications + user */}
       <div className="flex items-center gap-2 md:gap-4 ml-auto">
-        <HeaderNotifications
-          count={notificationCount}
-          isOpen={showNotifications}
-          onToggle={onToggleNotifications}
-          onItemClick={onNotificationClick}
-        />
+        <NotificationBell />
 
         <div className="h-8 w-px bg-gray-200 hidden md:block"></div>
 

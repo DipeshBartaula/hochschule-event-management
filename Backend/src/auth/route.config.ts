@@ -34,6 +34,11 @@ export const ROUTE_CONFIG: RouteConfig[] = [
   { path: '/user/:userId/events', method: 'get', public: true },
   { path: '/events/:eventId/participants', method: 'post', public: true },
   { path: '/categories', method: 'get', public: true },
+  {
+    path: '/coffee-buddies/cron/run-recommendations',
+    method: 'post',
+    public: true,
+  },
 
   // User Dashboard routes (Authenticated)
   { path: '/users/my-events', method: 'get' },
@@ -125,4 +130,3 @@ export function findRouteConfig(
     return regex.test(path);
   });
 }
-
