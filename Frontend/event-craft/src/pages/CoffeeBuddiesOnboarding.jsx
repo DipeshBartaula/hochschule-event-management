@@ -1,20 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
 import {
-  Coffee, Heart, Users, MapPin, FileText, CheckCircle2,
-  ArrowRight, ArrowLeft, Loader2, Sparkles, Tag, Grid3x3, X
-} from 'lucide-react';
-import Navbar from '../components/Navbar';
-import { getCoffeeBuddiesTags, createOrUpdateProfile } from '../lib/coffeeBuddiesApi';
-import { fetchCategories } from '../lib/api';
+  Coffee,
+  Heart,
+  Users,
+  MapPin,
+  FileText,
+  CheckCircle2,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  Sparkles,
+  Tag,
+  Grid3x3,
+  X,
+} from "lucide-react";
+import Navbar from "../components/Navbar";
+import {
+  getCoffeeBuddiesTags,
+  createOrUpdateProfile,
+} from "../lib/coffeeBuddiesApi";
+import { fetchCategories } from "../lib/api";
 
 const STEPS = [
-  { id: 1, name: 'Welcome', icon: Coffee },
-  { id: 2, name: 'Categories', icon: Grid3x3 },
-  { id: 3, name: 'Tags', icon: Tag },
-  { id: 4, name: 'Bio', icon: FileText },
-  { id: 5, name: 'Review', icon: CheckCircle2 },
+  { id: 1, name: "Welcome", icon: Coffee },
+  { id: 2, name: "Categories", icon: Grid3x3 },
+  { id: 3, name: "Tags", icon: Tag },
+  { id: 4, name: "Bio", icon: FileText },
+  { id: 5, name: "Review", icon: CheckCircle2 },
 ];
 
 export default function CoffeeBuddiesOnboarding() {
@@ -24,15 +38,14 @@ export default function CoffeeBuddiesOnboarding() {
   const [tags, setTags] = useState([]);
   const [categories, setCategories] = useState([]);
 
-
   function handleNavigation() {
-      navigate('/user-dashboard?tab=coffee', { replace: true });
+    navigate("/user-dashboard?tab=coffee", { replace: true });
   }
-  
+
   const [formData, setFormData] = useState({
     category_ids: [],
     tag_ids: [],
-    bio: '',
+    bio: "",
     is_active: true,
   });
 
@@ -46,13 +59,13 @@ export default function CoffeeBuddiesOnboarding() {
     try {
       const [tagsData, categoriesData] = await Promise.all([
         getCoffeeBuddiesTags(),
-        fetchCategories(),
+        fetchCategories({ pageSize: 100 }),
       ]);
       setTags(tagsData);
       setCategories(categoriesData.categories || []);
     } catch (error) {
-      console.error('Error loading data:', error);
-      toast.error('Failed to load data');
+      console.error("Error loading data:", error);
+      toast.error("Failed to load data");
     }
   }
 
@@ -60,11 +73,11 @@ export default function CoffeeBuddiesOnboarding() {
     const errs = {};
 
     if (currentStep === 2 && formData.category_ids.length === 0) {
-      errs.categories = 'Please select at least one category';
+      errs.categories = "Please select at least one category";
     }
 
     if (currentStep === 3 && formData.tag_ids.length === 0) {
-      errs.tags = 'Please select at least one tag';
+      errs.tags = "Please select at least one tag";
     }
 
     setErrors(errs);
@@ -73,7 +86,7 @@ export default function CoffeeBuddiesOnboarding() {
 
   function handleNext() {
     if (!validateStep()) {
-      toast.error('Please complete the required fields');
+      toast.error("Please complete the required fields");
       return;
     }
 
@@ -89,34 +102,34 @@ export default function CoffeeBuddiesOnboarding() {
   }
 
   function toggleCategory(categoryId) {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       category_ids: prev.category_ids.includes(categoryId)
-        ? prev.category_ids.filter(id => id !== categoryId)
-        : [...prev.category_ids, categoryId]
+        ? prev.category_ids.filter((id) => id !== categoryId)
+        : [...prev.category_ids, categoryId],
     }));
-    setErrors(prev => ({ ...prev, categories: null }));
+    setErrors((prev) => ({ ...prev, categories: null }));
   }
 
   function toggleTag(tagId) {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       tag_ids: prev.tag_ids.includes(tagId)
-        ? prev.tag_ids.filter(id => id !== tagId)
-        : [...prev.tag_ids, tagId]
+        ? prev.tag_ids.filter((id) => id !== tagId)
+        : [...prev.tag_ids, tagId],
     }));
-    setErrors(prev => ({ ...prev, tags: null }));
+    setErrors((prev) => ({ ...prev, tags: null }));
   }
 
   async function handleSubmit() {
     setLoading(true);
     try {
       await createOrUpdateProfile(formData);
-      toast.success('Coffee Buddies profile created successfully!');
+      toast.success("Coffee Buddies profile created successfully!");
       handleNavigation();
     } catch (error) {
-      console.error('Error creating profile:', error);
-      toast.error(error.response?.data?.message || 'Failed to create profile');
+      console.error("Error creating profile:", error);
+      toast.error(error.response?.data?.message || "Failed to create profile");
     } finally {
       setLoading(false);
     }
@@ -148,16 +161,14 @@ export default function CoffeeBuddiesOnboarding() {
         return (
           <BioStep
             value={formData.bio}
-            onChange={(value) => setFormData(prev => ({ ...prev, bio: value }))}
+            onChange={(value) =>
+              setFormData((prev) => ({ ...prev, bio: value }))
+            }
           />
         );
       case 5:
         return (
-          <ReviewStep
-            formData={formData}
-            categories={categories}
-            tags={tags}
-          />
+          <ReviewStep formData={formData} categories={categories} tags={tags} />
         );
       default:
         return null;
@@ -176,11 +187,15 @@ export default function CoffeeBuddiesOnboarding() {
                   <Coffee className="w-4 h-4 text-emerald-600" />
                 </div>
                 <div>
-                  <h1 className="text-base font-semibold text-gray-900">Coffee Buddies Setup</h1>
-                  <p className="text-xs text-gray-500">Step {currentStep} of {STEPS.length}</p>
+                  <h1 className="text-base font-semibold text-gray-900">
+                    Coffee Buddies Setup
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    Step {currentStep} of {STEPS.length}
+                  </p>
                 </div>
               </div>
-            
+
               <div className="hidden sm:flex items-center gap-1.5">
                 {STEPS.map((step) => {
                   const isActive = currentStep === step.id;
@@ -190,17 +205,17 @@ export default function CoffeeBuddiesOnboarding() {
                       key={step.id}
                       className={`w-2.5 h-2.5 rounded-full transition-all ${
                         isCompleted
-                          ? 'bg-emerald-600'
+                          ? "bg-emerald-600"
                           : isActive
-                          ? 'bg-emerald-600 ring-2 ring-emerald-200'
-                          : 'bg-gray-300'
+                          ? "bg-emerald-600 ring-2 ring-emerald-200"
+                          : "bg-gray-300"
                       }`}
                       title={step.name}
                     />
                   );
                 })}
               </div>
-              
+
               <button
                 onClick={handleNavigation}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all"
@@ -277,13 +292,16 @@ function WelcomeStep() {
         Find Your Coffee Buddies! ☕
       </h2>
       <p className="text-gray-600 mb-6 max-w-xl mx-auto">
-        Connect with like-minded people who share your interests and are attending the same events.
+        Connect with like-minded people who share your interests and are
+        attending the same events.
       </p>
 
       <div className="grid md:grid-cols-3 gap-4">
         <div className="p-4 bg-emerald-50 rounded-lg">
           <Heart className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
-          <h3 className="font-semibold text-gray-900 text-sm mb-1">Smart Matching</h3>
+          <h3 className="font-semibold text-gray-900 text-sm mb-1">
+            Smart Matching
+          </h3>
           <p className="text-xs text-gray-600">
             System matches users based on interests and events
           </p>
@@ -291,7 +309,9 @@ function WelcomeStep() {
 
         <div className="p-4 bg-emerald-50 rounded-lg">
           <Users className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
-          <h3 className="font-semibold text-gray-900 text-sm mb-1">Event Overlap</h3>
+          <h3 className="font-semibold text-gray-900 text-sm mb-1">
+            Event Overlap
+          </h3>
           <p className="text-xs text-gray-600">
             Find people at your upcoming events
           </p>
@@ -299,7 +319,9 @@ function WelcomeStep() {
 
         <div className="p-4 bg-emerald-50 rounded-lg">
           <Sparkles className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
-          <h3 className="font-semibold text-gray-900 text-sm mb-1">Easy Connections</h3>
+          <h3 className="font-semibold text-gray-900 text-sm mb-1">
+            Easy Connections
+          </h3>
           <p className="text-xs text-gray-600">
             Chat instantly with your matches
           </p>
@@ -334,8 +356,8 @@ function CategoriesStep({ categories, selected, onToggle, error }) {
               onClick={() => onToggle(category.category_id)}
               className={`cursor-pointer border rounded-lg px-2 py-2 flex items-center gap-2 transition-all ${
                 isSelected
-                  ? 'border-emerald-500 bg-emerald-50'
-                  : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                  ? "border-emerald-500 bg-emerald-50"
+                  : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
               }`}
             >
               {isSelected ? (
@@ -343,7 +365,11 @@ function CategoriesStep({ categories, selected, onToggle, error }) {
               ) : (
                 <Grid3x3 className="w-4 h-4 text-gray-400 flex-shrink-0" />
               )}
-              <span className={`text-xs font-medium truncate ${isSelected ? 'text-emerald-900' : 'text-gray-600'}`}>
+              <span
+                className={`text-xs font-medium truncate ${
+                  isSelected ? "text-emerald-900" : "text-gray-600"
+                }`}
+              >
                 {category.name}
               </span>
             </div>
@@ -352,16 +378,17 @@ function CategoriesStep({ categories, selected, onToggle, error }) {
       </div>
 
       <p className="mt-3 text-xs text-gray-500">
-        Selected: {selected.length} {selected.length === 1 ? 'category' : 'categories'}
+        Selected: {selected.length}{" "}
+        {selected.length === 1 ? "category" : "categories"}
       </p>
     </div>
   );
 }
 
 function TagsStep({ tags, selected, onToggle, error }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredTags = tags.filter(tag =>
+  const filteredTags = tags.filter((tag) =>
     tag.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -371,7 +398,8 @@ function TagsStep({ tags, selected, onToggle, error }) {
         Add tags that describe your interests
       </h2>
       <p className="text-gray-600 mb-6">
-        Select at least one tag. These keywords help us find your perfect coffee buddies!
+        Select at least one tag. These keywords help us find your perfect coffee
+        buddies!
       </p>
 
       {error && (
@@ -398,8 +426,8 @@ function TagsStep({ tags, selected, onToggle, error }) {
               onClick={() => onToggle(tag.tag_id)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 isSelected
-                  ? 'bg-emerald-600 text-white ring-2 ring-emerald-200'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? "bg-emerald-600 text-white ring-2 ring-emerald-200"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
               #{tag.name}
@@ -409,7 +437,7 @@ function TagsStep({ tags, selected, onToggle, error }) {
       </div>
 
       <p className="mt-6 text-sm text-gray-500">
-        Selected: {selected.length} {selected.length === 1 ? 'tag' : 'tags'}
+        Selected: {selected.length} {selected.length === 1 ? "tag" : "tags"}
       </p>
     </div>
   );
@@ -441,7 +469,8 @@ function BioStep({ value, onChange }) {
         />
         <div className="flex justify-between items-center mt-2">
           <p className="text-xs text-gray-500">
-            Share your interests, what you're looking for, or fun facts about yourself
+            Share your interests, what you're looking for, or fun facts about
+            yourself
           </p>
           <p className="text-xs text-gray-500">
             {value.length}/{maxLength}
@@ -453,8 +482,10 @@ function BioStep({ value, onChange }) {
 }
 
 function ReviewStep({ formData, categories, tags }) {
-  const selectedCategories = categories.filter(c => formData.category_ids.includes(c.category_id));
-  const selectedTags = tags.filter(t => formData.tag_ids.includes(t.tag_id));
+  const selectedCategories = categories.filter((c) =>
+    formData.category_ids.includes(c.category_id)
+  );
+  const selectedTags = tags.filter((t) => formData.tag_ids.includes(t.tag_id));
 
   return (
     <div>
@@ -467,9 +498,11 @@ function ReviewStep({ formData, categories, tags }) {
 
       <div className="space-y-6">
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Interested Categories</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">
+            Interested Categories
+          </h3>
           <div className="flex flex-wrap gap-2">
-            {selectedCategories.map(category => (
+            {selectedCategories.map((category) => (
               <span
                 key={category.category_id}
                 className="px-3 py-1.5 bg-emerald-100 text-emerald-800 rounded-full text-sm font-medium"
@@ -481,9 +514,11 @@ function ReviewStep({ formData, categories, tags }) {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Your Tags</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">
+            Your Tags
+          </h3>
           <div className="flex flex-wrap gap-2">
-            {selectedTags.map(tag => (
+            {selectedTags.map((tag) => (
               <span
                 key={tag.tag_id}
                 className="px-3 py-1.5 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
@@ -504,7 +539,8 @@ function ReviewStep({ formData, categories, tags }) {
 
       <div className="mt-8 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
         <p className="text-sm text-emerald-800">
-          <strong>You're all set!</strong> Click "Complete Setup" to start finding your coffee buddies!
+          <strong>You're all set!</strong> Click "Complete Setup" to start
+          finding your coffee buddies!
         </p>
       </div>
     </div>
