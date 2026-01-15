@@ -216,6 +216,11 @@ export class EventsService {
   ) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
 
+    // Prevent editing ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot edit an event that has already ended');
+    }
+
     const data: Prisma.EventUpdateInput = {};
 
     // If event is Disapproved, any update will resubmit it for approval
@@ -434,6 +439,11 @@ export class EventsService {
 
   async deleteEvent(ownerId: number, eventId: number) {
     const event = await this.ensureOwnerEvent(ownerId, eventId);
+
+    // Prevent deleting ended events
+    if (event.status === Event_status.Ended || (event.status as string) === 'Ended') {
+      throw new BadRequestException('Cannot delete an event that has already ended');
+    }
 
     // Delete banner file
     if (event.event_banner) {
@@ -779,6 +789,29 @@ export class EventsService {
         throw new NotFoundException('Event not found');
       }
 
+      // Check if event status prevents joining
+      const statusStr = event.status as string;
+      if (event.status === Event_status.Ended || statusStr === 'Ongoing') {
+        throw new BadRequestException(
+          `Cannot join event. Event status is: ${event.status}`,
+        );
+      }
+
+      // Check if event has already ended based on date and time
+      const now = new Date();
+      const eventDate = new Date(event.event_date);
+      const eventEndTime = new Date(event.event_end_time);
+      
+      // Combine event date with end time
+      const eventEndDateTime = new Date(eventDate);
+      eventEndDateTime.setUTCHours(eventEndTime.getUTCHours());
+      eventEndDateTime.setUTCMinutes(eventEndTime.getUTCMinutes());
+      eventEndDateTime.setUTCSeconds(eventEndTime.getUTCMinutes());
+
+      if (now > eventEndDateTime) {
+        throw new BadRequestException('Cannot join event. Event has already ended.');
+      }
+
       const user = await tx.user.findUnique({
         where: { user_id },
       });
@@ -989,6 +1022,9 @@ export class EventsService {
       price: event.price ? Number(event.price) : null,
       registeredCount: event.EventSummary?.total_registered || 0,
       coordinates: [event.latitude, event.longitude],
+      status: event.status,
+      reviewsDisabledAt: (event as any).reviews_disabled_at,
+      owner_id: event.owner_id,
       activities: event.EventActivity.map((activity) => ({
         activityId: activity.activity_id,
         title: activity.title,

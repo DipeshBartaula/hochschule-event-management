@@ -324,8 +324,8 @@ const EventDetails = () => {
                   {/* Action Buttons */}
                   {user && (
                     <div className="absolute top-8 right-8 z-30 flex gap-2">
-                      {/* Edit/Delete for Owner - Only show if event is not approved */}
-                      {isOwner && event.status?.toLowerCase() !== 'approved' && (
+                      {/* Edit/Delete for Owner - Hide only if event is ended */}
+                      {isOwner && event.status?.toLowerCase() !== 'ended' && (
                         <>
                           <button
                             onClick={handleEditEvent}
@@ -383,6 +383,31 @@ const EventDetails = () => {
                       <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full">
                         {event.category || 'Event'}
                       </span>
+                      {event.status && (
+                        (isOwner || user?.role === 'Admin') ? (
+                          // Admin/EventOwner: Show all statuses
+                          <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${
+                            event.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' :
+                            event.status === 'Ongoing' ? 'bg-blue-50 text-blue-700' :
+                            event.status === 'Ended' ? 'bg-gray-50 text-gray-700' :
+                            event.status === 'Pending' ? 'bg-yellow-50 text-yellow-700' :
+                            event.status === 'Disapproved' ? 'bg-red-50 text-red-700' :
+                            'bg-gray-50 text-gray-700'
+                          }`}>
+                            {event.status === 'Ongoing' ? 'Currently Happening' : event.status}
+                          </span>
+                        ) : (
+                          // User/Guest: Only show "Ongoing" or "Upcoming" (for Approved)
+                          (event.status === 'Ongoing' || event.status === 'Approved') && (
+                            <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${
+                              event.status === 'Ongoing' ? 'bg-blue-50 text-blue-700' :
+                              'bg-emerald-50 text-emerald-700' // For Approved shown as Upcoming
+                            }`}>
+                              {event.status === 'Ongoing' ? 'Currently Happening' : 'Upcoming'}
+                            </span>
+                          )
+                        )
+                      )}
                       <div className="flex items-center gap-2 ">
                 {avgRating ? (
   <>
@@ -476,14 +501,25 @@ const EventDetails = () => {
                   {!user ? (
                     <button
                       onClick={() => navigate('/login')}
-                      className="w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                      disabled={event?.status === 'Ongoing' || event?.status === 'Ended'}
+                      className={`w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${
+                        event?.status === 'Ongoing' || event?.status === 'Ended'
+                          ? "bg-gray-100 text-gray-400 shadow-none cursor-not-allowed"
+                          : "bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                      }`}
                     >
-                      <FaSignInAlt size={20} /> Login to Join Event
+                      {event?.status === 'Ongoing' ? (
+                        <>Event is Currently Happening</>
+                      ) : event?.status === 'Ended' ? (
+                        <>Event Has Ended</>
+                      ) : (
+                        <><FaSignInAlt size={20} /> Login to Join Event</>
+                      )}
                     </button>
                   ) : user && !isOwner && user.role !== 'EventOwner' && (
                     <button
                       onClick={() => {
-                        if (isJoined) return;
+                        if (isJoined || event?.status === 'Ongoing' || event?.status === 'Ended') return;
                         if (user.role === "EventOwner") {
                           Swal.fire({
                             icon: "info",
@@ -495,15 +531,24 @@ const EventDetails = () => {
                         }
                         setShowJoinModal(true);
                       }}
-                      disabled={isJoined}
-                      className={`w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${isJoined
-                        ? "bg-gray-100 text-gray-400 shadow-none cursor-not-allowed"
-                        : "bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
-                        }`}
+                      disabled={isJoined || event?.status === 'Ongoing' || event?.status === 'Ended'}
+                      className={`w-full py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${
+                        isJoined || event?.status === 'Ongoing' || event?.status === 'Ended'
+                          ? "bg-gray-100 text-gray-400 shadow-none cursor-not-allowed"
+                          : "bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700"
+                      }`}
                     >
                       {isJoined ? (
                         <>
                           <FaBan size={18} /> Already Joined
+                        </>
+                      ) : event?.status === 'Ongoing' ? (
+                        <>
+                          <FaBan size={18} /> Event is Currently Happening
+                        </>
+                      ) : event?.status === 'Ended' ? (
+                        <>
+                          <FaBan size={18} /> Event Has Ended
                         </>
                       ) : (
                         <>

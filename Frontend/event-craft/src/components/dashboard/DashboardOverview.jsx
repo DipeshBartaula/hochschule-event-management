@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import StatCard from './StatCard';
 import apiService from '../../services/api';
+import { useAuth } from '../../context/AuthProvider';
 
 const DashboardOverview = () => {
+    const { user } = useAuth();
     const [stats, setStats] = useState({
         totalEvents: 0,
         totalAttendees: 0,
@@ -111,12 +113,29 @@ const DashboardOverview = () => {
                                             {event.attendees} Attendees • {event.registeredCount} Registered
                                         </p>
                                     </div>
-                                    <span className={`text-xs font-bold px-2 py-1 rounded-md ${event.status === 'Approved' ? 'text-green-600 bg-green-50' :
-                                        event.status === 'Pending' ? 'text-yellow-600 bg-yellow-50' :
-                                            'text-gray-600 bg-gray-50'
-                                        }`}>
-                                        {event.status || 'Active'}
-                                    </span>
+                                    {event.status && (
+                                        (user?.role === 'Admin' || user?.role === 'EventOwner') ? (
+                                            // Admin/EventOwner: Show all statuses
+                                            <span className={`text-xs font-bold px-2 py-1 rounded-md ${event.status === 'Approved' ? 'text-green-600 bg-green-50' :
+                                                event.status === 'Ongoing' ? 'text-blue-600 bg-blue-50' :
+                                                event.status === 'Ended' ? 'text-gray-600 bg-gray-50' :
+                                                event.status === 'Pending' ? 'text-yellow-600 bg-yellow-50' :
+                                                    'text-gray-600 bg-gray-50'
+                                                }`}>
+                                                {event.status || 'Active'}
+                                            </span>
+                                        ) : (
+                                            // User/Guest: Only show "Ongoing" or "Upcoming" (for Approved)
+                                            (event.status === 'Ongoing' || event.status === 'Approved') && (
+                                                <span className={`text-xs font-bold px-2 py-1 rounded-md ${
+                                                    event.status === 'Ongoing' ? 'text-blue-600 bg-blue-50' :
+                                                    'text-green-600 bg-green-50' // For Approved shown as Upcoming
+                                                }`}>
+                                                    {event.status === 'Ongoing' ? 'Ongoing' : 'Upcoming'}
+                                                </span>
+                                            )
+                                        )
+                                    )}
                                 </div>
                             ))
                         ) : (

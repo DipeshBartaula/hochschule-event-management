@@ -260,8 +260,12 @@ export default function AdminEventDetails() {
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
       case "approved": return "bg-emerald-100 text-emerald-700 border-emerald-200";
-      case "rejected": return "bg-red-100 text-red-700 border-red-200";
+      case "rejected": 
+      case "disapproved": return "bg-red-100 text-red-700 border-red-200";
       case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "ongoing": return "bg-blue-100 text-blue-700 border-blue-200";
+      case "ended": return "bg-gray-100 text-gray-700 border-gray-200";
+      case "cancelled": return "bg-slate-100 text-slate-700 border-slate-200";
       default: return "bg-gray-100 text-gray-700 border-gray-200";
     }
   };
