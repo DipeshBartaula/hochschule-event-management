@@ -402,6 +402,18 @@ export async function deleteCategory(id) {
   return res.data.data || res.data;
 }
 
+// Reviews API
+
+export const getEventReviews = async (eventId) => {
+  const res = await api.get(`/reviews/event/${eventId}`);
+  return res.data;
+};
+
+export const addReview = async (payload) => {
+  const res = await api.post("/reviews", payload);
+  return res.data;
+};
+
 export async function searchAndFilterEvents(params = {}) {
   const queryParams = new URLSearchParams();
 

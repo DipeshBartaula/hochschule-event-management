@@ -5,6 +5,8 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import { AttendanceProvider } from './context/AttendanceContext.jsx'
+import { ReviewProvider } from './context/ReviewContext.jsx'   // ✅ ADD THIS
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <div className="fixed inset-x-0 top-0 sm:z-100 bg-gray-900/95 text-center
@@ -16,7 +18,11 @@ createRoot(document.getElementById("root")).render(
       <BrowserRouter>
         <AuthProvider>
           <AttendanceProvider>
+            <ReviewProvider>     {/* ✅ ADD THIS */}
+
             <App />
+            </ReviewProvider>
+
           </AttendanceProvider>
         </AuthProvider>
       </BrowserRouter>
