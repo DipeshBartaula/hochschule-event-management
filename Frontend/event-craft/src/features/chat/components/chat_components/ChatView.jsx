@@ -3,7 +3,7 @@ import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
 import chatService from "../../api/chatService";
 import Spinner from "../../../../components/dashboard/Spinner";
 
-const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
+const ChatView = ({ user, chatData, onBack, onSwitchChat }) => {
   const { chatGroupId, recipientName, eventName } = chatData;
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
@@ -22,14 +22,6 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
   useEffect(() => {
     if (!user || !chatGroupId) return;
 
-    chatService.connect();
-    console.log("Connecting Socket...")
-
-    chatService.joinGroup({
-      userId: user.user_id,
-      groupId: parseInt(chatGroupId),
-    });
-
     chatService.load_older_messages({
       chat_group_id: parseInt(chatGroupId),
       beforeMessageId: null,
@@ -37,6 +29,8 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
     });
 
     const handleNewMessage = (message) => {
+      if (message.chat_group_id !== parseInt(chatGroupId)) return;
+
       console.log("New message received from socket:", message);
       if (message.message_id) {
         chatService.markRead({
@@ -109,7 +103,7 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
       message_id: tempId,
       content: messageContent,
       sender_id: user.user_id,
-      sender_name: user.name || user.username || 'You',
+      sender_name: user.name || user.username || "You",
       chat_group_id: parseInt(chatGroupId),
       timestamp: new Date().toISOString(),
       created_at: new Date().toISOString(),
@@ -145,8 +139,8 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
   };
 
   const goBackToInbox = () => {
-      chatService.disconnect();
-      console.log("Disconnecting Socket...");
+    chatService.disconnect();
+    console.log("Disconnecting Socket...");
     if (onSwitchChat) {
       onSwitchChat(null);
     } else if (onBack) {
@@ -180,7 +174,7 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
       <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <Spinner size='lg' state={"your chat"}/>
+            <Spinner size="lg" state={"your chat"} />
           </div>
         ) : messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
@@ -194,7 +188,9 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
               const isOwnMessage = msg.sender_id === user.user_id;
               const messageTime = msg.timestamp;
               const prevMsg = index > 0 ? messages[index - 1] : null;
-              const showSenderName = !isOwnMessage && (!prevMsg || prevMsg.sender_id !== msg.sender_id);
+              const showSenderName =
+                !isOwnMessage &&
+                (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
               return (
                 <div
@@ -203,13 +199,17 @@ const ChatView = ({ user, chatData, onBack, onSwitchChat}) => {
                     isOwnMessage ? "justify-end" : "justify-start"
                   }`}
                 >
-                  <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? '' : 'flex flex-col'}`}>
+                  <div
+                    className={`max-w-xs lg:max-w-md ${
+                      isOwnMessage ? "" : "flex flex-col"
+                    }`}
+                  >
                     {showSenderName && (
                       <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">
-                        {msg.User.full_name || 'Unknown User'}
+                        {msg.User.full_name || "Unknown User"}
                       </span>
                     )}
-                    
+
                     <div
                       className={`px-4 py-2 rounded-lg shadow-sm ${
                         isOwnMessage
