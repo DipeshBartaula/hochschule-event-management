@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MatchingService } from './matching.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { SendRequestDto } from './dto/send-request.dto';
 import { RespondRequestDto } from './dto/respond-request.dto';
@@ -16,6 +18,8 @@ export class CoffeeBuddiesService {
   constructor(
     private prisma: PrismaService,
     private matchingService: MatchingService,
+    private notificationsService: NotificationsService,
+    private notificationsGateway: NotificationsGateway,
   ) {}
 
   async getTags() {
@@ -178,7 +182,7 @@ export class CoffeeBuddiesService {
       throw new BadRequestException('Connection request already sent');
     }
 
-    return this.prisma.coffeeBuddyRequest.create({
+    const request = await this.prisma.coffeeBuddyRequest.create({
       data: {
         sender_id: senderProfile.profile_id,
         receiver_id: receiverProfile.profile_id,
@@ -194,6 +198,20 @@ export class CoffeeBuddiesService {
         },
       },
     });
+
+    const notification = await this.notificationsService.createNotification(
+      receiverUserId,
+      'coffee_buddy_request',
+      `${request.Sender.User.full_name} sent you a Coffee Buddy request!`,
+    );
+
+    this.notificationsGateway.sendNotificationToUser(receiverUserId, {
+      type: 'coffee_buddy_request',
+      message: notification.message,
+      notification_id: notification.notification_id,
+    });
+
+    return request;
   }
 
   async respondToRequest(
@@ -279,20 +297,27 @@ export class CoffeeBuddiesService {
         }));
 
       // Send notifications to both users
-      await this.prisma.notification.createMany({
-        data: [
-          {
-            user_id: updatedRequest.Sender.user_id,
-            type: 'coffee_buddy_connected',
-            message: `${updatedRequest.Receiver.User.full_name} accepted your Coffee Buddy request! Start chatting now.`,
-          },
-          {
-            user_id: updatedRequest.Receiver.user_id,
-            type: 'coffee_buddy_connected',
-            message: `You connected with ${updatedRequest.Sender.User.full_name}! Start chatting now.`,
-          },
-        ],
-      });
+      const senderNotification =
+        await this.notificationsService.createNotification(
+          updatedRequest.Sender.user_id,
+          'coffee_buddy_connected',
+          `${updatedRequest.Receiver.User.full_name} accepted your Coffee Buddy request! Start chatting now.`,
+        );
+
+      this.notificationsGateway.sendNotificationToUser(
+        updatedRequest.Sender.user_id,
+        {
+          type: 'coffee_buddy_connected',
+          message: senderNotification.message,
+          notification_id: senderNotification.notification_id,
+        },
+      );
+
+      await this.notificationsService.createNotification(
+        updatedRequest.Receiver.user_id,
+        'coffee_buddy_connected',
+        `You connected with ${updatedRequest.Sender.User.full_name}! Start chatting now.`,
+      );
 
       return {
         ...updatedRequest,

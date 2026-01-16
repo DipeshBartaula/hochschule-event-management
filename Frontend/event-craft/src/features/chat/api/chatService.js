@@ -22,6 +22,14 @@ const chatService = {
     });
   },
 
+  leaveGroup({ userId, groupId }) {
+    console.log("Leaving group", groupId, "as", userId);
+    socket.emit("leave_group", {
+      user_id: userId,
+      chat_group_id: groupId,
+    });
+  },
+
   load_older_messages({ chat_group_id, beforeMessageId, limit = 20 }) {
     console.log("Loading older messages for group", chat_group_id);
     socket.emit("load_older_messages", {
@@ -66,28 +74,34 @@ const chatService = {
     });
   },
 
-
   // For chatting with event owner (works for both Users and Admins)
   async startPrivateChatWithOwner({ senderId, eventId }) {
     try {
-      console.log('Starting chat with owner for event:', eventId, 'by user:', senderId);
+      console.log(
+        "Starting chat with owner for event:",
+        eventId,
+        "by user:",
+        senderId
+      );
 
-      const response = await api.post('/chat/chatWithOwner', {
+      const response = await api.post("/chat/chatWithOwner", {
         sender_id: senderId,
         receiver_id: eventId, // Backend will find owner from event ID
       });
 
-      console.log('Chat created successfully:', response.data);
+      console.log("Chat created successfully:", response.data);
       return response.data;
     } catch (error) {
-      console.error('Error starting private chat with owner:', error);
+      console.error("Error starting private chat with owner:", error);
 
       if (error.response) {
-        throw new Error(error.response.data.message || 'Failed to create chat');
+        throw new Error(error.response.data.message || "Failed to create chat");
       } else if (error.request) {
-        throw new Error('No response from server. Please check your connection.');
+        throw new Error(
+          "No response from server. Please check your connection."
+        );
       } else {
-        throw new Error('Failed to create chat request');
+        throw new Error("Failed to create chat request");
       }
     }
   },
@@ -98,7 +112,7 @@ const chatService = {
       const response = await api.get(`/chat/inbox/${userId}`);
       return response.data;
     } catch (error) {
-      console.error('Error fetching inbox:', error);
+      console.error("Error fetching inbox:", error);
       throw error;
     }
   },
@@ -106,27 +120,36 @@ const chatService = {
   // Create or get private chat between two users (e.g., Admin and User)
   async startPrivateChat({ senderId, receiverId }) {
     try {
-      console.log('Starting private chat between:', senderId, 'and', receiverId);
+      console.log(
+        "Starting private chat between:",
+        senderId,
+        "and",
+        receiverId
+      );
 
-      const response = await api.post('/chat/private', {
+      const response = await api.post("/chat/private", {
         sender_id: senderId,
         receiver_id: receiverId,
       });
 
-      console.log('Private chat created/retrieved successfully:', response.data);
+      console.log(
+        "Private chat created/retrieved successfully:",
+        response.data
+      );
       return response.data;
     } catch (error) {
-      console.error('Error starting private chat:', error);
+      console.error("Error starting private chat:", error);
 
       if (error.response) {
-        throw new Error(error.response.data.message || 'Failed to create chat');
+        throw new Error(error.response.data.message || "Failed to create chat");
       } else if (error.request) {
-        throw new Error('No response from server. Please check your connection.');
+        throw new Error(
+          "No response from server. Please check your connection."
+        );
       } else {
-        throw new Error('Failed to create chat request');
+        throw new Error("Failed to create chat request");
       }
     }
   },
-
 };
 export default chatService;
