@@ -4,7 +4,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 
 @Injectable()
 export class ChatService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async saveMessage(chat_group_id: number, sender_id: number, content: string) {
     try {
@@ -245,5 +245,13 @@ export class ChatService {
       console.error('Error fetching user inbox:', error);
       throw error;
     }
+  }
+
+  async getUserChatGroupIds(userId: number): Promise<number[]> {
+    const groups = await this.prisma.chatGroupMember.findMany({
+      where: { user_id: userId },
+      select: { chat_group_id: true },
+    });
+    return groups.map((g) => g.chat_group_id);
   }
 }

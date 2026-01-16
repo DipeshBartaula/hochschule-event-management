@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import chatService from "../api/chatService";
 import ChatSidebar from "./chat_components/ChatSidebar";
 import ChatView from "./chat_components/ChatView";
@@ -14,6 +14,7 @@ const ChatContainer = ({
   const [error, setError] = useState(null);
   const [selectedChat, setSelectedChat] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const selectedChatRef = useRef(null);
 
   // Detect mobile screen size
   useEffect(() => {
@@ -36,11 +37,13 @@ const ChatContainer = ({
   useEffect(() => {
     if (!user) return;
     chatService.connect();
+    // Join all chat groups to receive messages from any chat
+    chatService.joinAllGroups({ userId: user.user_id });
     chatService.onNewMessage(handleNewMessage);
     return () => {
       chatService.offNewMessage(handleNewMessage);
     };
-  }, [user, selectedChat]);
+  }, [user]);
 
   useEffect(() => {
     if (conversations.length > 0 && (targetChatId || targetEventId)) {
@@ -90,17 +93,6 @@ const ChatContainer = ({
     const isPrivate = conversation.type === "Private";
     const isEvent = conversation.type === "Event";
 
-    // Leave the previous chat group if one is selected
-    if (
-      selectedChat &&
-      selectedChat.chatGroupId !== conversation.chat_group_id
-    ) {
-      chatService.leaveGroup({
-        userId: user.user_id,
-        groupId: selectedChat.chatGroupId,
-      });
-    }
-
     setConversations((prev) =>
       prev.map((conv) =>
         conv.chat_group_id === conversation.chat_group_id
@@ -109,13 +101,16 @@ const ChatContainer = ({
       )
     );
 
-    setSelectedChat({
+    const newSelectedChat = {
       chatGroupId: conversation.chat_group_id,
       chatType: isPrivate ? "private" : "group",
       recipientName:
         conversation.title || (isPrivate ? "Private Chat" : "Group Chat"),
       eventName: isEvent ? conversation.title : null,
-    });
+    };
+
+    selectedChatRef.current = newSelectedChat;
+    setSelectedChat(newSelectedChat);
   };
 
   const handleBackToSidebar = () => {
@@ -131,8 +126,9 @@ const ChatContainer = ({
     setConversations((prev) =>
       prev.map((conv) => {
         if (conv.chat_group_id === message.chat_group_id) {
+          const currentSelectedChat = selectedChatRef.current;
           const shouldIncrement =
-            selectedChat?.chatGroupId !== message.chat_group_id;
+            currentSelectedChat?.chatGroupId !== message.chat_group_id;
 
           return {
             ...conv,

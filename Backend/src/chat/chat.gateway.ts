@@ -71,6 +71,25 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
+  @SubscribeMessage('join_all_groups')
+  async handleJoinAllGroups(client: Socket, payload: { user_id: number }) {
+    try {
+      const groupIds = await this.chatService.getUserChatGroupIds(
+        payload.user_id,
+      );
+      for (const groupId of groupIds) {
+        client.join(`chat_group_${groupId}`);
+      }
+      console.log(
+        `User ${payload.user_id} joined ${groupIds.length} chat groups`,
+      );
+      client.emit('joined_all_groups', { count: groupIds.length });
+    } catch (error) {
+      console.error('Error joining all groups:', error);
+      client.emit('error', { message: 'Failed to join all groups' });
+    }
+  }
+
   @SubscribeMessage('send_message')
   async handleSendMessage(client: Socket, dto: SendMessageDto) {
     try {

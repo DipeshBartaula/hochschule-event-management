@@ -30,6 +30,11 @@ const chatService = {
     });
   },
 
+  joinAllGroups({ userId }) {
+    console.log("Joining all groups for user", userId);
+    socket.emit("join_all_groups", { user_id: userId });
+  },
+
   load_older_messages({ chat_group_id, beforeMessageId, limit = 20 }) {
     console.log("Loading older messages for group", chat_group_id);
     socket.emit("load_older_messages", {
