@@ -442,6 +442,41 @@ const apiService = {
             throw error;
         }
     },
+
+    // ==================== LOYALTY POINTS ====================
+
+    // Get current user's loyalty account summary
+    async getLoyaltyAccount() {
+        try {
+            const response = await api.get('/loyalty/me');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty account:', error);
+            throw error;
+        }
+    },
+
+    // Get current user's loyalty transaction history
+    async getLoyaltyTransactions(limit = 50) {
+        try {
+            const response = await api.get(`/loyalty/me/transactions?limit=${limit}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty transactions:', error);
+            throw error;
+        }
+    },
+
+    // Get points configuration
+    async getLoyaltyConfig() {
+        try {
+            const response = await api.get('/loyalty/config');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty config:', error);
+            throw error;
+        }
+    },
 };
 
 export default apiService;

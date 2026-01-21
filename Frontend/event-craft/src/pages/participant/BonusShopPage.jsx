@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../../components/Navbar';
 
-import Footer from '../../components/Footer';
 import BonusItemCard from '../../components/shop/BonusItemCard';
 import ItemDetailsModal from '../../components/shop/ItemDetailsModal';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -110,7 +109,6 @@ const BonusShopPage = () => {
                     />
                 </div>
             </div>
-            <Footer />
         </div>
     );
 };

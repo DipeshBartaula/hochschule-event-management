@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../../components/Navbar';
 
-import Footer from '../../components/Footer';
 import BonusItemCard from '../../components/shop/BonusItemCard';
 import ShopItemForm from '../../components/shop/ShopItemForm';
 import { FaPlus, FaTimes } from 'react-icons/fa';
@@ -77,7 +76,6 @@ const ManageShopPage = () => {
                     )}
                 </div>
             </div>
-            <Footer />
 
             {/* Modal Overlay */}
             <AnimatePresence>
