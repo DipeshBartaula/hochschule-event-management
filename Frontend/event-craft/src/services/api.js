@@ -477,6 +477,89 @@ const apiService = {
             throw error;
         }
     },
+
+    // ==================== SHOP ====================
+
+    // Get all active shop items (for participants)
+    async getShopItems() {
+        try {
+            const response = await api.get('/shop/items');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching shop items:', error);
+            throw error;
+        }
+    },
+
+    // Get owner's shop items (for event owners)
+    async getMyShopItems() {
+        try {
+            const response = await api.get('/shop/items/my');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching my shop items:', error);
+            throw error;
+        }
+    },
+
+    // Create a new shop item (with optional image)
+    async createShopItem(formData) {
+        try {
+            const response = await api.post('/shop/items', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error creating shop item:', error);
+            throw error;
+        }
+    },
+
+    // Update a shop item
+    async updateShopItem(itemId, formData) {
+        try {
+            const response = await api.put(`/shop/items/${itemId}`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error updating shop item:', error);
+            throw error;
+        }
+    },
+
+    // Delete a shop item
+    async deleteShopItem(itemId) {
+        try {
+            const response = await api.delete(`/shop/items/${itemId}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error deleting shop item:', error);
+            throw error;
+        }
+    },
+
+    // Redeem a shop item
+    async redeemShopItem(itemId) {
+        try {
+            const response = await api.post(`/shop/redeem/${itemId}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error redeeming shop item:', error);
+            throw error;
+        }
+    },
+
+    // Get user's redemptions
+    async getMyRedemptions() {
+        try {
+            const response = await api.get('/shop/my-redemptions');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching redemptions:', error);
+            throw error;
+        }
+    },
 };
 
 export default apiService;

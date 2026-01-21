@@ -19,7 +19,6 @@ const LoyaltyPage = () => {
                 setLoading(true);
                 setError(null);
 
-                // Fetch all loyalty data in parallel
                 const [accountData, transactionsData, configData] = await Promise.all([
                     apiService.getLoyaltyAccount(),
                     apiService.getLoyaltyTransactions(50),
@@ -46,7 +45,6 @@ const LoyaltyPage = () => {
         fetchLoyaltyData();
     }, []);
 
-    // Format transaction type for display
     const formatTransactionType = (type) => {
         const typeMap = {
             WelcomeBonus: 'Welcome Bonus',
@@ -69,7 +67,6 @@ const LoyaltyPage = () => {
                         <p className="text-gray-600 dark:text-gray-400">Loading your loyalty points...</p>
                     </div>
                 </div>
-                <Footer />
             </div>
         );
     }
@@ -89,7 +86,6 @@ const LoyaltyPage = () => {
                         </button>
                     </div>
                 </div>
-                <Footer />
             </div>
         );
     }
@@ -102,7 +98,6 @@ const LoyaltyPage = () => {
 
                 <div className="container mx-auto px-4 py-8 max-w-5xl">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        {/* Left Column: Points Card (Sticky on desktop) */}
                         <div className="lg:col-span-1">
                             <div className="sticky top-28">
                                 <LoyaltyPointsDisplay 
@@ -137,7 +132,6 @@ const LoyaltyPage = () => {
                             </div>
                         </div>
 
-                        {/* Right Column: History */}
                         <div className="lg:col-span-2 space-y-8">
                             <LoyaltyHistory transactions={transactions} />
                         </div>
