@@ -95,6 +95,7 @@ export class EventsService {
       eventId,
       categoryId,
       hasDisapprovalReason,
+      upcoming,
     } = query;
 
     const where: Prisma.EventWhereInput = {
@@ -102,6 +103,7 @@ export class EventsService {
       ...(status ? { status } : {}),
       ...(eventId ? { event_id: eventId } : {}),
       ...(categoryId ? { category_id: categoryId } : {}),
+      ...(upcoming ? { event_date: { gte: new Date() } } : {}),
     };
 
     if (status == "Pending") {
@@ -653,6 +655,7 @@ export class EventsService {
     priceMin?: number;
     priceMax?: number;
     isFree?: boolean;
+    isSponsored?: boolean;
     hasAvailableSpots?: boolean;
     hasSpecialArrangements?: boolean;
     limit?: number;
@@ -668,6 +671,7 @@ export class EventsService {
       priceMin,
       priceMax,
       isFree,
+      isSponsored,
       hasAvailableSpots,
       hasSpecialArrangements,
       limit = 20,
@@ -678,6 +682,10 @@ export class EventsService {
     const where: Prisma.EventWhereInput = {
       status: Event_status.Approved,
     };
+
+    if (isSponsored) {
+      where.is_sponsored = true;
+    }
 
     // Category filter
     if (category) {
@@ -806,7 +814,7 @@ export class EventsService {
       const now = new Date();
       const eventDate = new Date(event.event_date);
       const eventEndTime = new Date(event.event_end_time);
-      
+
       // Combine event date with end time
       const eventEndDateTime = new Date(eventDate);
       eventEndDateTime.setUTCHours(eventEndTime.getUTCHours());
@@ -1335,7 +1343,7 @@ export class EventsService {
     }
 
     const data: Prisma.EventActivityUpdateInput = {};
-    
+
     // Track which fields are actually being updated (provided in DTO)
     const fieldsBeingUpdated: Set<string> = new Set();
 
@@ -1409,7 +1417,7 @@ export class EventsService {
       if (fieldsBeingUpdated.has('speaker')) {
         after.speaker = updated.speaker;
       }
-      
+
       // Only compare fields that were actually provided in the DTO
       const diffs: any = {};
       for (const fieldName of fieldsBeingUpdated) {
@@ -1426,12 +1434,12 @@ export class EventsService {
         // Normalize null/undefined for comparison, but keep empty strings
         const beforeNormalized = beforeValue === null || beforeValue === undefined ? null : String(beforeValue);
         const afterNormalized = currentValue === null || currentValue === undefined ? null : String(currentValue);
-        
+
         if (beforeNormalized !== afterNormalized) {
           diffs[fieldName] = { previous: beforeValue, current: currentValue };
         }
       }
-      
+
       // Debug logging - remove after fixing the issue
       console.log(`[updateEventActivity] Activity ${activityId} update tracking:`, {
         fieldsBeingUpdated: Array.from(fieldsBeingUpdated),
@@ -1440,7 +1448,7 @@ export class EventsService {
         diffs,
         diffsKeys: Object.keys(diffs)
       });
-      
+
       // Don't record a notification if nothing actually changed
       if (Object.keys(diffs).length === 0) {
         console.log(`[updateEventActivity] No actual changes detected for activity ${activityId}`);
@@ -1470,7 +1478,7 @@ export class EventsService {
         diffs,
       };
       payload.activityChanges = [...deduped, entry];
-      
+
       // Debug logging - remove after fixing the issue
       console.log(`[updateEventActivity] Storing activity changes for activity ${updated.activity_id}:`, {
         entry,
@@ -1478,7 +1486,7 @@ export class EventsService {
         dedupedCount: deduped.length,
         totalActivityChanges: payload.activityChanges.length
       });
-      
+
       const shouldResubmit =
         activity.Event.status === Event_status.Disapproved ||
         activity.Event.disapproval_reason !== null;
@@ -1491,7 +1499,7 @@ export class EventsService {
             : {}),
         } as any,
       });
-      
+
       console.log(`[updateEventActivity] Successfully saved activity changes for activity ${updated.activity_id}`);
     }
 

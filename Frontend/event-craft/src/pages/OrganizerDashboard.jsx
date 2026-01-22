@@ -14,6 +14,7 @@ import apiService from '../services/api';
 import { CATEGORY_LABEL_BY_ID } from '../config/categories';
 import Swal from 'sweetalert2';
 import ChatContainer from '../features/chat/components/ChatContainer';
+import SponsorshipsPage from './eventOwner/SponsorshipsPage';
 
 const OrganizerDashboard = () => {
     const location = useLocation();
@@ -143,9 +144,9 @@ const OrganizerDashboard = () => {
                     try {
                         // Get existing activities from database
                         const existingActivities = await apiService.getEventActivities(eventId);
-                        
+
                         // Filter valid activities from form (must have title, startTime, endTime)
-                        const validFormActivities = (formData.activities || []).filter(activity => 
+                        const validFormActivities = (formData.activities || []).filter(activity =>
                             activity.title && activity.title.trim() !== '' &&
                             activity.startTime && activity.endTime
                         );
@@ -158,32 +159,32 @@ const OrganizerDashboard = () => {
                         // Process each activity from the form
                         for (const formActivity of validFormActivities) {
                             const activityId = formActivity.activityId;
-                            
+
                             if (activityId && existingActivitiesMap.has(activityId)) {
                                 // Activity exists in DB - UPDATE it (only send changed fields)
                                 const existingActivity = existingActivitiesMap.get(activityId);
-                                
+
                                 // Build update payload with only fields that changed
                                 const updatePayload = {};
-                                
+
                                 // Compare title
                                 if (formActivity.title !== (existingActivity.title || '')) {
                                     updatePayload.title = formActivity.title;
                                 }
-                                
+
                                 // Compare times (normalize to HH:mm for comparison)
                                 const existingStartTime = formatTimeForComparison(existingActivity.start_time);
                                 const existingEndTime = formatTimeForComparison(existingActivity.end_time);
                                 const formStartTime = formatTimeForComparison(formActivity.startTime);
                                 const formEndTime = formatTimeForComparison(formActivity.endTime);
-                                
+
                                 if (formStartTime !== existingStartTime) {
                                     updatePayload.startTime = formActivity.startTime;
                                 }
                                 if (formEndTime !== existingEndTime) {
                                     updatePayload.endTime = formActivity.endTime;
                                 }
-                                
+
                                 // Compare description (handle null/undefined/empty)
                                 // Always send description, even if empty, to track deletions
                                 const existingDescription = existingActivity.description || '';
@@ -192,7 +193,7 @@ const OrganizerDashboard = () => {
                                     // Send empty string if field was cleared, not undefined
                                     updatePayload.description = formActivity.description !== undefined ? (formActivity.description || '') : undefined;
                                 }
-                                
+
                                 // Compare speaker (handle null/undefined/empty)
                                 // Always send speaker, even if empty, to track deletions
                                 const existingSpeaker = existingActivity.speaker || '';
@@ -201,7 +202,7 @@ const OrganizerDashboard = () => {
                                     // Send empty string if field was cleared, not undefined
                                     updatePayload.speaker = formActivity.speaker !== undefined ? (formActivity.speaker || '') : undefined;
                                 }
-                                
+
                                 // Only update if something actually changed
                                 if (Object.keys(updatePayload).length > 0) {
                                     try {
@@ -213,7 +214,7 @@ const OrganizerDashboard = () => {
                                 } else {
                                     console.log(`[OrganizerDashboard] Activity ${activityId} has no changes, skipping update`);
                                 }
-                                
+
                                 // Mark as processed (remove from map so we know it's still in use)
                                 existingActivitiesMap.delete(activityId);
                             } else {
@@ -257,7 +258,7 @@ const OrganizerDashboard = () => {
                 if (formData.activities && formData.activities.length > 0 && eventId) {
                     try {
                         // Filter out activities with missing required fields
-                        const validActivities = formData.activities.filter(activity => 
+                        const validActivities = formData.activities.filter(activity =>
                             activity.title && activity.title.trim() !== '' &&
                             activity.startTime && activity.endTime
                         );
@@ -415,6 +416,9 @@ const OrganizerDashboard = () => {
 
             case 'chat':
                 return <ChatContainer user={user} targetEventId={location.state?.targetEventId} />;
+
+            case 'sponsorships':
+                return <SponsorshipsPage isDashboard={true} />;
 
             default:
                 return (
