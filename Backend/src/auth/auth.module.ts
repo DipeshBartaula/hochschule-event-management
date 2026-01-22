@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
@@ -8,11 +8,13 @@ import { JwtStrategy } from './jwt.strategy';
 import { RolesGuard } from './roles.guard';
 import { RouteRolesGuard } from './route-roles.guard';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { LoyaltyModule } from '../loyalty/loyalty.module';
 
 @Module({
   imports: [
     UsersModule,
     PassportModule,
+    forwardRef(() => LoyaltyModule),
     JwtModule.registerAsync({
       useFactory: () => {
         const expiresInConfig = process.env.JWT_EXPIRES_IN;

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../../components/Navbar';
 
-import Footer from '../../components/Footer';
 import RequestStatusCard from '../../components/sponsorship/RequestStatusCard';
 import SponsorshipRequestForm from '../../components/sponsorship/SponsorshipRequestForm';
 import { FaPlus, FaTimes } from 'react-icons/fa';
@@ -63,7 +62,6 @@ const SponsorshipsPage = () => {
                     </div>
                 </div>
             </div>
-            <Footer />
 
             {/* Modal */}
             <AnimatePresence>

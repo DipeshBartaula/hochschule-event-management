@@ -1,16 +1,19 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Inject, forwardRef } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService, SafeUser } from '../users/users.service';
 import { User } from '@prisma/client';
 import { User_role } from '@prisma/client';
 import { compare, hash } from 'bcryptjs';
 import { SigninDto } from './dto/signin.dto';
+import { LoyaltyService } from '../loyalty/loyalty.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    @Inject(forwardRef(() => LoyaltyService))
+    private readonly loyaltyService: LoyaltyService,
   ) { }
 
   async validateUser(email: string, password: string): Promise<User> {
@@ -85,6 +88,17 @@ export class AuthService {
     if (!safeUser) {
       throw new UnauthorizedException('Error creating user');
     }
+    
+    // Award welcome bonus for loyalty points (only for Participants)
+    if (role === 'Participant') {
+      try {
+        await this.loyaltyService.awardWelcomeBonus(newUser.user_id);
+      } catch (error) {
+        console.error('Failed to award welcome bonus:', error);
+        // Don't fail signup if loyalty fails
+      }
+    }
+    
     return safeUser;
   }
 }

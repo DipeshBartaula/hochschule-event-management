@@ -76,6 +76,7 @@ model Event {
   max_participants    Int?
   price               Decimal?        @db.Decimal(10, 2)
   reviews_disabled_at DateTime?       @db.Timestamp(0)
+  is_sponsored        Boolean         @default(false)
   ChatGroup           ChatGroup?
   Category            Category        @relation(fields: [category_id], references: [category_id])
   User                User            @relation(fields: [owner_id], references: [user_id])
@@ -176,6 +177,9 @@ model User {
   UserInterest    UserInterest[]
   UserTag         UserTag[]
   CoffeeBuddyProfile CoffeeBuddyProfile?
+  LoyaltyAccount  LoyaltyAccount?
+  ShopItems       ShopItem[]      @relation("ShopItemOwner")
+  Redemptions     Redemption[]
 }
 
 model UserInterest {
@@ -292,5 +296,97 @@ model CoffeeBuddyRequest {
   @@unique([sender_id, receiver_id])
   @@index([sender_id])
   @@index([receiver_id])
+  @@index([status])
+}
+
+
+enum LoyaltyTier {
+  Bronze
+  Silver
+  Gold
+  Platinum
+}
+
+enum LoyaltyTransactionType {
+  WelcomeBonus
+  Attendance
+  SponsoredAttendance
+  Review
+  Redemption
+  TierBonus
+}
+
+model LoyaltyAccount {
+  loyalty_id      Int       @id @default(autoincrement())
+  user_id         Int       @unique
+  total_points    Int       @default(0)
+  lifetime_points Int       @default(0)
+  tier            LoyaltyTier @default(Bronze)
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  updated_at      DateTime  @updatedAt @db.Timestamp(0)
+  
+  User            User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  Transactions    LoyaltyTransaction[]
+  
+  @@index([user_id])
+  @@index([tier])
+}
+
+model LoyaltyTransaction {
+  transaction_id  Int                     @id @default(autoincrement())
+  loyalty_id      Int
+  points          Int                     // positive for earn, negative for spend
+  type            LoyaltyTransactionType
+  description     String                  @db.VarChar(255)
+  reference_id    Int?                    // event_id, review_id, etc.
+  created_at      DateTime                @default(now()) @db.Timestamp(0)
+  
+  LoyaltyAccount  LoyaltyAccount          @relation(fields: [loyalty_id], references: [loyalty_id], onDelete: Cascade)
+  
+  @@index([loyalty_id])
+  @@index([type])
+  @@index([created_at])
+}
+
+enum RedemptionStatus {
+  PENDING
+  COMPLETED
+}
+
+model ShopItem {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(100)
+  description     String?   @db.Text
+  points_cost     Int
+  image_path      String?   @db.VarChar(255)
+  is_active       Boolean   @default(true)
+  
+  owner_id        Int
+  owner           User      @relation("ShopItemOwner", fields: [owner_id], references: [user_id], onDelete: Cascade)
+  
+  redemptions     Redemption[]
+  
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  updated_at      DateTime  @updatedAt @db.Timestamp(0)
+  
+  @@index([owner_id])
+  @@index([is_active])
+}
+
+model Redemption {
+  id              Int               @id @default(autoincrement())
+  points_spent    Int
+  status          RedemptionStatus  @default(PENDING)
+  
+  user_id         Int
+  user            User              @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  
+  item_id         Int
+  item            ShopItem          @relation(fields: [item_id], references: [id], onDelete: Cascade)
+  
+  created_at      DateTime          @default(now()) @db.Timestamp(0)
+  
+  @@index([user_id])
+  @@index([item_id])
   @@index([status])
 }
