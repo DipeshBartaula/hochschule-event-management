@@ -7,9 +7,9 @@ console.log("Notification socket config:", {
   path: WS_PATH,
 });
 
-export const notificationSocket = io(`${WS_URL}notifications`, {
+export const notificationSocket = io(WS_URL, {
   autoConnect: false,
-  path: WS_PATH,
+  path: WS_PATH + "/notifications",
 });
 
 export function connectNotificationSocket(token) {
