@@ -111,28 +111,36 @@ export class ShopService {
     // Get user's loyalty account
     const account = await this.loyaltyService.getOrCreateAccount(userId);
 
-    if (account.total_points < item.points_cost) {
-      throw new BadRequestException(
-        `Insufficient points. You have ${account.total_points} points but need ${item.points_cost} points.`,
-      );
-    }
+    // Perform points deduction and record creation atomically to avoid race conditions
+    const redemption = await this.prisma.$transaction(async (tx) => {
+      // Conditionally decrement points only if the user has enough
+      const updateResult = await tx.loyaltyAccount.updateMany({
+        where: {
+          user_id: userId,
+          total_points: { gte: item.points_cost },
+        },
+        data: {
+          total_points: { decrement: item.points_cost },
+        },
+      });
 
-    const [redemption] = await this.prisma.$transaction([
-      this.prisma.redemption.create({
+      if (updateResult.count === 0) {
+        // No rows updated means insufficient points at the time of redemption
+        throw new BadRequestException(
+          `Insufficient points. You have ${account.total_points} points but need ${item.points_cost} points.`,
+        );
+      }
+
+      const createdRedemption = await tx.redemption.create({
         data: {
           user_id: userId,
           item_id: itemId,
           points_spent: item.points_cost,
           status: 'COMPLETED',
         },
-      }),
-      this.prisma.loyaltyAccount.update({
-        where: { user_id: userId },
-        data: {
-          total_points: { decrement: item.points_cost },
-        },
-      }),
-      this.prisma.loyaltyTransaction.create({
+      });
+
+      await tx.loyaltyTransaction.create({
         data: {
           loyalty_id: account.loyalty_id,
           points: -item.points_cost,
@@ -140,8 +148,10 @@ export class ShopService {
           description: `Redeemed: ${item.name}`,
           reference_id: itemId,
         },
-      }),
-    ]);
+      });
+
+      return createdRedemption;
+    });
 
     return {
       success: true,

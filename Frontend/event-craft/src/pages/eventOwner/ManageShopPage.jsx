@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from '../../components/Navbar';
 import apiService from '../../services/api';
 import BonusItemCard from '../../components/shop/BonusItemCard';
@@ -17,11 +17,7 @@ const ManageShopPage = () => {
     const [showModal, setShowModal] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
 
-    useEffect(() => {
-        fetchItems();
-    }, []);
-
-    const fetchItems = async () => {
+    const fetchItems = useCallback(async () => {
         try {
             setLoading(true);
             const data = await apiService.getMyShopItems();
@@ -39,7 +35,11 @@ const ManageShopPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        fetchItems();
+    }, [fetchItems]);
 
     const handleAddItem = async (data, imageFile) => {
         try {

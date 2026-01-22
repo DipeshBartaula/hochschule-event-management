@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { FaUpload, FaSpinner, FaTimes } from 'react-icons/fa';
 
 const ShopItemForm = ({ onSubmit, initialData = null, onCancel, submitting = false }) => {

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, Inject, forwardRef } from '@nestjs/common';
+import { Injectable, BadRequestException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoyaltyTier, LoyaltyTransactionType } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -145,7 +145,7 @@ export class LoyaltyService {
         type: transaction.type,
         description: transaction.description,
       },
-      newBalance: updatedAccount.total_points + points,
+      newBalance: updatedAccount.total_points,
       tier: newTier !== oldTier ? newTier : oldTier,
       tierUpgrade: newTier !== oldTier,
     };
@@ -190,7 +190,7 @@ export class LoyaltyService {
         type: transaction.type,
         description: transaction.description,
       },
-      newBalance: updatedAccount.total_points - points,
+      newBalance: updatedAccount.total_points,
     };
   }
 

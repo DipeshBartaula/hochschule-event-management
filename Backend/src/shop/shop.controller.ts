@@ -11,9 +11,12 @@ import {
   UseInterceptors,
   UploadedFile,
   ParseIntPipe,
+  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../auth/roles.decorator';
+import { User_role } from '@prisma/client';
 import { ShopService } from './shop.service';
 import { ShopFileUploadService } from './shop-file-upload.service';
 
@@ -34,6 +37,7 @@ export class ShopController {
 
   //SHOP ITEMS (Event Owner)
   @Post('items')
+  @Roles(User_role.EventOwner)
   @UseInterceptors(FileInterceptor('image'))
   async createItem(
     @Req() req: Request & { user: SafeUser },
@@ -42,6 +46,11 @@ export class ShopController {
   ) {
     const ownerId = req.user.user_id;
     
+    const pointsCost = parseInt(body.points_cost, 10);
+    if (isNaN(pointsCost) || pointsCost <= 0) {
+      throw new BadRequestException('points_cost must be a positive integer');
+    }
+
     let imagePath: string | undefined;
     if (file) {
       imagePath = await this.fileUploadService.saveShopItemImage(file);
@@ -50,12 +59,13 @@ export class ShopController {
     return this.shopService.createItem(ownerId, {
       name: body.name,
       description: body.description,
-      points_cost: parseInt(body.points_cost, 10),
+      points_cost: pointsCost,
       image_path: imagePath,
     });
   }
 
   @Get('items/my')
+  @Roles(User_role.EventOwner)
   async getMyItems(@Req() req: Request & { user: SafeUser }) {
     const ownerId = req.user.user_id;
     return this.shopService.getOwnerItems(ownerId);
@@ -67,6 +77,7 @@ export class ShopController {
   }
 
   @Put('items/:id')
+  @Roles(User_role.EventOwner)
   @UseInterceptors(FileInterceptor('image'))
   async updateItem(
     @Param('id', ParseIntPipe) id: number,
@@ -86,16 +97,25 @@ export class ShopController {
       imagePath = await this.fileUploadService.saveShopItemImage(file);
     }
 
+    let pointsCost: number | undefined;
+    if (body.points_cost) {
+      pointsCost = parseInt(body.points_cost, 10);
+      if (isNaN(pointsCost) || pointsCost <= 0) {
+        throw new BadRequestException('points_cost must be a positive integer');
+      }
+    }
+
     return this.shopService.updateItem(id, ownerId, {
       name: body.name,
       description: body.description,
-      points_cost: body.points_cost ? parseInt(body.points_cost, 10) : undefined,
+      points_cost: pointsCost,
       image_path: imagePath,
       is_active: body.is_active ? body.is_active === 'true' : undefined,
     });
   }
 
   @Delete('items/:id')
+  @Roles(User_role.EventOwner)
   async deleteItem(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: Request & { user: SafeUser },

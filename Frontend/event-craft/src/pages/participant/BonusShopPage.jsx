@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from '../../components/Navbar';
 import apiService from '../../services/api';
 import BonusItemCard from '../../components/shop/BonusItemCard';
 import ItemDetailsModal from '../../components/shop/ItemDetailsModal';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaSpinner, FaDatabase, FaHistory, FaShoppingBag, FaCheckCircle, FaClock } from 'react-icons/fa';
+import {AnimatePresence } from 'framer-motion';
+import { FaSpinner, FaDatabase, FaHistory, FaShoppingBag, FaCheckCircle} from 'react-icons/fa';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
@@ -18,11 +18,7 @@ const BonusShopPage = () => {
     const [activeTab, setActiveTab] = useState('shop'); 
     const [selectedItem, setSelectedItem] = useState(null);
 
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
             setLoading(true);
             const [loyaltyData, itemsData, transactionsData] = await Promise.all([
@@ -49,7 +45,11 @@ const BonusShopPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
 
     const handleViewDetails = (item) => {
         setSelectedItem(item);

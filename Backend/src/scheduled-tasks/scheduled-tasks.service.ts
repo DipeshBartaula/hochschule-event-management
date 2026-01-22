@@ -82,8 +82,6 @@ export class ScheduledTasksService {
    * Runs every minute
    */
   async updateEventsToEnded() {
-    this.logger.log('Checking for events that should be marked as Ended...');
-
     const now = new Date();
     const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -101,8 +99,6 @@ export class ScheduledTasksService {
       });
 
       let updatedCount = 0;
-
-      this.logger.log(`Found ${eventsToCheck.length} events to check for ending`);
 
       for (const event of eventsToCheck) {
         const eventDate = new Date(event.event_date);
@@ -122,12 +118,6 @@ export class ScheduledTasksService {
           endHours,
           endMinutes,
           endSeconds,
-        );
-
-        this.logger.log(
-          `Event ${event.event_id}: endTime raw=${event.event_end_time}, ` +
-          `parsed=${endHours}:${endMinutes}, eventEndDateTime=${eventEndDateTime.toISOString()}, ` +
-          `now=${now.toISOString()}, shouldEnd=${now >= eventEndDateTime}`
         );
 
         // Check if event has ended

@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE `event` ADD COLUMN `is_sponsored` BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE `Event` ADD COLUMN `is_sponsored` BOOLEAN NOT NULL DEFAULT false;
 
 -- CreateTable
 CREATE TABLE `LoyaltyAccount` (

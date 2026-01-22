@@ -13,6 +13,18 @@ const LoyaltyPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const formatTransactionType = (type) => {
+        const typeMap = {
+            WelcomeBonus: 'Welcome Bonus',
+            Attendance: 'Event Attendance',
+            SponsoredAttendance: 'Sponsored Event',
+            Review: 'Review Bonus',
+            Redemption: 'Redemption',
+            TierBonus: 'Tier Bonus',
+        };
+        return typeMap[type] || type;
+    };
+
     useEffect(() => {
         const fetchLoyaltyData = async () => {
             try {
@@ -44,18 +56,6 @@ const LoyaltyPage = () => {
 
         fetchLoyaltyData();
     }, []);
-
-    const formatTransactionType = (type) => {
-        const typeMap = {
-            WelcomeBonus: 'Welcome Bonus',
-            Attendance: 'Event Attendance',
-            SponsoredAttendance: 'Sponsored Event',
-            Review: 'Review Bonus',
-            Redemption: 'Redemption',
-            TierBonus: 'Tier Bonus',
-        };
-        return typeMap[type] || type;
-    };
 
     if (loading) {
         return (

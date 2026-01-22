@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaCrown, FaStar, FaHistory } from 'react-icons/fa';
+import { FaCrown, FaStar} from 'react-icons/fa';
 
 const LoyaltyPointsDisplay = ({ points, tier = 'Bronze', lifetimePoints = 0, nextTier, pointsToNextTier = 0 }) => {
     const tierThresholds = {

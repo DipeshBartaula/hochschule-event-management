@@ -1,5 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { existsSync, mkdirSync, writeFileSync, unlinkSync } from 'fs';
+import { existsSync, mkdirSync } from 'fs';
+import { writeFile, unlink, access } from 'fs/promises';
 import { join } from 'path';
 import * as crypto from 'crypto';
 
@@ -11,6 +12,7 @@ export class ShopFileUploadService {
   private readonly maxFileSize = 5 * 1024 * 1024; // 5MB
 
   constructor() {
+    // Sync check on startup is fine (only runs once)
     if (!existsSync(this.uploadDir)) {
       mkdirSync(this.uploadDir, { recursive: true });
     }
@@ -37,7 +39,7 @@ export class ShopFileUploadService {
     const uniqueFilename = `${crypto.randomUUID()}.${fileExtension}`;
     const filePath = join(this.uploadDir, uniqueFilename);
 
-    writeFileSync(filePath, file.buffer);
+    await writeFile(filePath, file.buffer);
 
     return `shop-items/${uniqueFilename}`;
   }
@@ -48,8 +50,11 @@ export class ShopFileUploadService {
     const filename = filePath.replace('shop-items/', '');
     const fullPath = join(this.uploadDir, filename);
 
-    if (existsSync(fullPath)) {
-      unlinkSync(fullPath);
+    try {
+      await access(fullPath);
+      await unlink(fullPath);
+    } catch {
+      // File doesn't exist, nothing to delete
     }
   }
 
