@@ -20,6 +20,7 @@ import { CoffeeBuddiesModule } from './coffee-buddies/coffee-buddies.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { LoyaltyModule } from './loyalty/loyalty.module';
 import { ShopModule } from './shop/shop.module';
+import { SponsorshipModule } from './sponsorship/sponsorship.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { ShopModule } from './shop/shop.module';
     NotificationsModule,
     LoyaltyModule,
     ShopModule,
+    SponsorshipModule,
   ],
   controllers: [AppController],
   providers: [
@@ -53,4 +55,4 @@ import { ShopModule } from './shop/shop.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

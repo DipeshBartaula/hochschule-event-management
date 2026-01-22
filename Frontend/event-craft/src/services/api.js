@@ -102,6 +102,9 @@ const apiService = {
             owner_id: e.owner_id,
             disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
             reviewsDisabledAt: e.reviews_disabled_at || e.reviewsDisabledAt || null,
+            sponsorshipStatus: e.sponsorship_status || 'NONE',
+            sponsorshipReason: e.sponsorship_reason || null,
+            createdAt: e.created_at || new Date().toISOString(),
         }));
     },
 
@@ -292,7 +295,7 @@ const apiService = {
     },
 
     // owner events API calls
-    async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId } = {}) {
+    async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId, upcoming } = {}) {
         const params = new URLSearchParams();
         params.append('page', page);
         params.append('pageSize', pageSize);
@@ -307,6 +310,7 @@ const apiService = {
         }
         if (eventId) params.append('eventId', eventId);
         if (categoryId) params.append('categoryId', categoryId);
+        if (upcoming !== undefined) params.append('upcoming', upcoming);
 
         const response = await api.get(`/events/owner?${params.toString()}`);
         return response.data;
@@ -560,6 +564,69 @@ const apiService = {
             throw error;
         }
     },
+    // ==================== SPONSORSHIP ====================
+
+    async requestSponsorship(eventId, reason) {
+        try {
+            const response = await api.post('/sponsorship/request', { eventId: Number(eventId), reason });
+            return response.data;
+        } catch (error) {
+            console.error('Error requesting sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async getPendingSponsorships() {
+        try {
+            const response = await api.get('/sponsorship/requests/pending');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching pending sponsorships:', error);
+            throw error;
+        }
+    },
+
+    async approveSponsorship(eventId) {
+        try {
+            const response = await api.patch(`/sponsorship/${eventId}/approve`);
+            return response.data;
+        } catch (error) {
+            console.error('Error approving sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async rejectSponsorship(eventId) {
+        try {
+            const response = await api.patch(`/sponsorship/${eventId}/reject`);
+            return response.data;
+        } catch (error) {
+            console.error('Error rejecting sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async getMySponsorshipRequests() {
+        try {
+            const response = await api.get('/sponsorship/my-requests');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching my sponsorship requests:', error);
+            throw error;
+        }
+    },
+
+    // Get sponsored events (for notification)
+    async getSponsoredEvents() {
+        try {
+            const response = await api.get('/events/search', { params: { isSponsored: true, limit: 1 } });
+            return response.data?.events || [];
+        } catch (error) {
+            console.error('Error fetching sponsored events:', error);
+            return [];
+        }
+    },
+
 };
 
 export default apiService;

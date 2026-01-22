@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaBullhorn, FaTimes } from 'react-icons/fa';
+import apiService from '../../services/api';
 
 import { useAuth } from '../../context/AuthProvider';
 import { useNavigate } from 'react-router-dom';
@@ -11,20 +12,35 @@ const SponsoredNotification = () => {
     const [event, setEvent] = useState(null);
     const navigate = useNavigate();
 
-    // Simulate receiving a system notification
+    // Helper to resolve image URL
+    const resolveImageUrl = (path) => {
+        if (!path) return null;
+        if (path.startsWith('http')) return path;
+        const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
+        if (path.startsWith('uploads/')) return `${FILE_BASE}/${path}`;
+        return `${FILE_BASE}/uploads/${path}`;
+    };
+
+    // Check for sponsored events
     useEffect(() => {
         // Only show for Participants
         if (!user || user.role !== 'Participant') return;
 
-        const timer = setTimeout(() => {
-            setEvent({
-                id: 1, // Mock event ID
-                title: "Tech Conference 2026",
-                message: "Don't miss out on the biggest tech event of the year! Sponsored by TechCorp.",
-                image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=400"
-            });
-            setShow(true);
-        }, 5000); // Show after 5 seconds
+        const checkSponsoredEvents = async () => {
+            const events = await apiService.getSponsoredEvents();
+            if (events && events.length > 0) {
+                const randomEvent = events[Math.floor(Math.random() * events.length)];
+                setEvent({
+                    id: randomEvent.event_id,
+                    title: randomEvent.title,
+                    message: randomEvent.sponsorship_reason || "Don't miss out on this sponsored event!",
+                    image: resolveImageUrl(randomEvent.event_banner) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                });
+                setShow(true);
+            }
+        };
+
+        const timer = setTimeout(checkSponsoredEvents, 3000);
 
         return () => clearTimeout(timer);
     }, [user]); // Add user as dependency

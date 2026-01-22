@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import apiService from '../../services/api';
 import Sidebar from '../../components/dashboard/Sidebar';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import { useAuth } from '../../context/AuthProvider';
@@ -12,13 +13,36 @@ const AdminSponsorshipsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const menuItems = getSidebarItems(user);
 
-    // Mock requests (Pending first)
-    const [requests, setRequests] = useState([
-        { id: 1, eventName: 'Tech Conference 2026', date: '2026-01-14', status: 'Pending', reason: 'Expecting 500+ attendees, great visibility.' },
-        { id: 4, eventName: 'React Summit', date: '2026-02-01', status: 'Pending', reason: 'Community gathering.' },
-        { id: 2, eventName: 'Community Cleanup', date: '2025-12-20', status: 'Approved', reason: 'Charity event for local park.' },
-        { id: 3, eventName: 'Music Festival', date: '2025-11-10', status: 'Declined', reason: 'Budget constraints.' },
-    ]);
+    const [requests, setRequests] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchRequests = async () => {
+        try {
+            setLoading(true);
+            const data = await apiService.getPendingSponsorships();
+            const formattedData = data.map(item => ({
+                ...item,
+                id: item.event_id,
+                eventName: item.title,
+                date: item.created_at,
+                reason: item.sponsorship_reason,
+                status: item.sponsorship_status === 'APPROVED' ? 'Approved' :
+                    item.sponsorship_status === 'REJECTED' ? 'Declined' :
+                        item.sponsorship_status === 'PENDING' ? 'Pending' :
+                            'Pending'
+            }));
+            setRequests(formattedData);
+        } catch (error) {
+            console.error(error);
+            Swal.fire('Error', 'Failed to fetch sponsorship requests', 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useState(() => {
+        fetchRequests();
+    }, []);
 
     const handleApprove = (id) => {
         Swal.fire({
@@ -28,10 +52,15 @@ const AdminSponsorshipsPage = () => {
             showCancelButton: true,
             confirmButtonColor: '#10b981',
             confirmButtonText: 'Yes, Approve'
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                setRequests(requests.map(r => r.id === id ? { ...r, status: 'Approved' } : r));
-                Swal.fire('Approved!', 'Sponsorship has been granted.', 'success');
+                try {
+                    await apiService.approveSponsorship(id);
+                    Swal.fire('Approved!', 'Sponsorship has been granted.', 'success');
+                    fetchRequests();
+                } catch (error) {
+                    Swal.fire('Error', 'Failed to approve sponsorship', 'error');
+                }
             }
         });
     };
@@ -44,10 +73,15 @@ const AdminSponsorshipsPage = () => {
             showCancelButton: true,
             confirmButtonColor: '#ef4444',
             confirmButtonText: 'Yes, Decline'
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                setRequests(requests.map(r => r.id === id ? { ...r, status: 'Declined' } : r));
-                Swal.fire('Declined', 'Sponsorship request has been declined.', 'info');
+                try {
+                    await apiService.rejectSponsorship(id);
+                    Swal.fire('Declined', 'Sponsorship request has been declined.', 'info');
+                    fetchRequests();
+                } catch (error) {
+                    Swal.fire('Error', 'Failed to reject sponsorship', 'error');
+                }
             }
         });
     };
