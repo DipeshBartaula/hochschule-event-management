@@ -52,6 +52,44 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
+  @SubscribeMessage('leave_group')
+  async handleLeaveGroup(
+    client: Socket,
+    payload: {
+      user_id: number;
+      chat_group_id: number;
+    },
+  ) {
+    try {
+      client.leave(`chat_group_${payload.chat_group_id}`);
+      console.log(
+        `User ${payload.user_id} left group chat_group_${payload.chat_group_id}`,
+      );
+    } catch (error) {
+      console.error('Error leaving group:', error);
+      client.emit('error', { message: 'Failed to leave group' });
+    }
+  }
+
+  @SubscribeMessage('join_all_groups')
+  async handleJoinAllGroups(client: Socket, payload: { user_id: number }) {
+    try {
+      const groupIds = await this.chatService.getUserChatGroupIds(
+        payload.user_id,
+      );
+      for (const groupId of groupIds) {
+        client.join(`chat_group_${groupId}`);
+      }
+      console.log(
+        `User ${payload.user_id} joined ${groupIds.length} chat groups`,
+      );
+      client.emit('joined_all_groups', { count: groupIds.length });
+    } catch (error) {
+      console.error('Error joining all groups:', error);
+      client.emit('error', { message: 'Failed to join all groups' });
+    }
+  }
+
   @SubscribeMessage('send_message')
   async handleSendMessage(client: Socket, dto: SendMessageDto) {
     try {

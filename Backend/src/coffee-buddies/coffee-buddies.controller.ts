@@ -122,23 +122,4 @@ export class CoffeeBuddiesController {
     const userId = (req.user as SafeUser).user_id;
     return this.coffeeBuddiesService.getRequests(userId);
   }
-
-  @Post('cron/run-recommendations')
-  @ApiOperation({ summary: 'Trigger recommendations algorithm for all users' })
-  @ApiHeader({
-    name: 'x-cron-api-key',
-    required: true,
-    description: 'API key for cron authentication',
-  })
-  @ApiResponse({ status: 200, description: 'Recommendations processed' })
-  @ApiResponse({ status: 401, description: 'Invalid API key' })
-  async runRecommendations(@Headers('x-cron-api-key') apiKey: string) {
-    const expectedKey = process.env.CRON_API_KEY;
-
-    if (!expectedKey || apiKey !== expectedKey) {
-      throw new UnauthorizedException('Invalid or missing cron API key');
-    }
-
-    return this.matchingService.runBatchRecommendations();
-  }
 }

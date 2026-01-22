@@ -1,7 +1,13 @@
 import { io } from "socket.io-client";
 import { WS_URL, WS_PATH } from "./socket";
 
-export const notificationSocket = io(`${WS_URL}/notifications`, {
+// Debug: Log socket configuration
+console.log("Notification socket config:", {
+  url: `${WS_URL}notifications`,
+  path: WS_PATH,
+});
+
+export const notificationSocket = io(`${WS_URL}notifications`, {
   autoConnect: false,
   path: WS_PATH,
 });
@@ -13,20 +19,22 @@ export function connectNotificationSocket(token) {
   }
 
   console.log("Connecting notification socket...");
+  console.log("Token (first 20 chars):", token.substring(0, 20) + "...");
 
   notificationSocket.auth = { token };
   notificationSocket.connect();
 
   notificationSocket.on("connect", () => {
-    console.log("Notification socket connected");
+    console.log("Notification socket connected, id:", notificationSocket.id);
   });
 
-  notificationSocket.on("disconnect", () => {
-    console.log("Notification socket disconnected");
+  notificationSocket.on("disconnect", (reason) => {
+    console.log("Notification socket disconnected, reason:", reason);
   });
 
   notificationSocket.on("connect_error", (error) => {
     console.error("Notification socket connection error:", error.message);
+    console.error("Full error:", error);
   });
 }
 
