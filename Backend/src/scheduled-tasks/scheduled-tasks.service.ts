@@ -38,23 +38,24 @@ export class ScheduledTasksService {
         const startTime = new Date(event.event_start_time);
         const endTime = new Date(event.event_end_time);
 
-        // Create full datetime for start and end
+        // Use UTC hours/minutes from the time field to avoid timezone issues
+        // MySQL TIME fields are returned as Date objects with 1970-01-01 date
         const eventStartDateTime = new Date(
           eventDate.getFullYear(),
           eventDate.getMonth(),
           eventDate.getDate(),
-          startTime.getHours(),
-          startTime.getMinutes(),
-          startTime.getSeconds(),
+          startTime.getUTCHours(),
+          startTime.getUTCMinutes(),
+          startTime.getUTCSeconds(),
         );
 
         const eventEndDateTime = new Date(
           eventDate.getFullYear(),
           eventDate.getMonth(),
           eventDate.getDate(),
-          endTime.getHours(),
-          endTime.getMinutes(),
-          endTime.getSeconds(),
+          endTime.getUTCHours(),
+          endTime.getUTCMinutes(),
+          endTime.getUTCSeconds(),
         );
 
         // Check if event is currently happening
@@ -101,18 +102,32 @@ export class ScheduledTasksService {
 
       let updatedCount = 0;
 
+      this.logger.log(`Found ${eventsToCheck.length} events to check for ending`);
+
       for (const event of eventsToCheck) {
         const eventDate = new Date(event.event_date);
         const endTime = new Date(event.event_end_time);
+
+        // Use UTC hours/minutes from the time field to avoid timezone issues
+        // MySQL TIME fields are returned as Date objects with 1970-01-01 date
+        const endHours = endTime.getUTCHours();
+        const endMinutes = endTime.getUTCMinutes();
+        const endSeconds = endTime.getUTCSeconds();
 
         // Create full datetime for end
         const eventEndDateTime = new Date(
           eventDate.getFullYear(),
           eventDate.getMonth(),
           eventDate.getDate(),
-          endTime.getHours(),
-          endTime.getMinutes(),
-          endTime.getSeconds(),
+          endHours,
+          endMinutes,
+          endSeconds,
+        );
+
+        this.logger.log(
+          `Event ${event.event_id}: endTime raw=${event.event_end_time}, ` +
+          `parsed=${endHours}:${endMinutes}, eventEndDateTime=${eventEndDateTime.toISOString()}, ` +
+          `now=${now.toISOString()}, shouldEnd=${now >= eventEndDateTime}`
         );
 
         // Check if event has ended

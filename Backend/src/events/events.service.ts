@@ -3,6 +3,8 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -22,6 +24,7 @@ import { EventSearchEngine, SearchOptions } from './events.search';
 import { FileUploadService } from './file-upload.service';
 import { CreateEventActivityDto } from './dto/create-event-activity.dto';
 import { UpdateEventActivityDto } from './dto/update-event-activity.dto';
+import { LoyaltyService } from '../loyalty/loyalty.service';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -30,6 +33,8 @@ export class EventsService {
     private prisma: PrismaService,
     private searchEngine: EventSearchEngine,
     private fileUploadService: FileUploadService,
+    @Inject(forwardRef(() => LoyaltyService))
+    private loyaltyService: LoyaltyService,
   ) { }
 
   private static buildEventTime(time: string): Date {
@@ -908,15 +913,18 @@ export class EventsService {
           select: {
             full_name: true,
             email: true,
+            user_id: true,
           },
         },
         Event: {
           select: {
+            event_id: true,
             title: true,
             event_date: true,
             event_start_time: true,
             event_end_time: true,
             status: true,
+            is_sponsored: true,
           },
         },
       },
@@ -955,6 +963,19 @@ export class EventsService {
         status: Participation_status.Attended,
       },
     });
+
+    // Award loyalty points for attendance
+    try {
+      await this.loyaltyService.awardAttendancePoints(
+        participation.User.user_id,
+        participation.Event.event_id,
+        participation.Event.title,
+        participation.Event.is_sponsored,
+      );
+    } catch (error) {
+      console.error('Failed to award attendance points:', error);
+      // Don't fail check-in if loyalty fails
+    }
 
     return {
       user: participation.User,

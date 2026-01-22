@@ -1,33 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
-
-import Footer from '../../components/Footer';
+import apiService from '../../services/api';
 import BonusItemCard from '../../components/shop/BonusItemCard';
 import ShopItemForm from '../../components/shop/ShopItemForm';
-import { FaPlus, FaTimes } from 'react-icons/fa';
+import { FaPlus, FaTimes, FaSpinner } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'react-toastify';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 const ManageShopPage = () => {
-    const [items, setItems] = useState([
-        { id: 1, name: 'Event Hoodie', description: 'Comfortable hoodie', cost: 1000, image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=400' },
-    ]);
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
 
     const [showModal, setShowModal] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
 
-    const handleAddItem = (data) => {
-        const newItem = {
-            ...data,
-            id: items.length + 1
-        };
-        setItems([...items, newItem]);
-        setShowModal(false);
+    useEffect(() => {
+        fetchItems();
+    }, []);
+
+    const fetchItems = async () => {
+        try {
+            setLoading(true);
+            const data = await apiService.getMyShopItems();
+            const mappedItems = data.map(item => ({
+                id: item.id,
+                name: item.name,
+                description: item.description,
+                cost: item.points_cost,
+                image: item.image_path ? `${API_BASE_URL}/${item.image_path}` : null,
+                is_active: item.is_active,
+            }));
+            setItems(mappedItems);
+        } catch (error) {
+            toast.error('Failed to load shop items');
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleUpdateItem = (data) => {
-        setItems(items.map(item => item.id === editingItem.id ? { ...data, id: item.id } : item));
-        setShowModal(false);
-        setEditingItem(null);
+    const handleAddItem = async (data, imageFile) => {
+        try {
+            setSubmitting(true);
+            const formData = new FormData();
+            formData.append('name', data.name);
+            formData.append('description', data.description || '');
+            formData.append('points_cost', data.cost.toString());
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            await apiService.createShopItem(formData);
+            toast.success('Item added successfully!');
+            setShowModal(false);
+            fetchItems();
+        } catch (error) {
+            toast.error('Failed to add item');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleUpdateItem = async (data, imageFile) => {
+        try {
+            setSubmitting(true);
+            const formData = new FormData();
+            formData.append('name', data.name);
+            formData.append('description', data.description || '');
+            formData.append('points_cost', data.cost.toString());
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            await apiService.updateShopItem(editingItem.id, formData);
+            toast.success('Item updated successfully!');
+            setShowModal(false);
+            setEditingItem(null);
+            fetchItems();
+        } catch (error) {
+            toast.error('Failed to update item');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDeleteItem = async (item) => {
+        if (!window.confirm(`Are you sure you want to delete "${item.name}"?`)) {
+            return;
+        }
+        try {
+            await apiService.deleteShopItem(item.id);
+            toast.success('Item deleted successfully!');
+            fetchItems();
+        } catch (error) {
+            toast.error('Failed to delete item');
+        }
     };
 
     const openEditModal = (item) => {
@@ -57,7 +126,11 @@ const ManageShopPage = () => {
                         </button>
                     </div>
 
-                    {items.length === 0 ? (
+                    {loading ? (
+                        <div className="flex justify-center items-center py-20">
+                            <FaSpinner className="animate-spin text-4xl text-emerald-500" />
+                        </div>
+                    ) : items.length === 0 ? (
                         <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
                             <p className="text-gray-500 dark:text-gray-400 text-lg">No items in the shop yet. Add one to get started!</p>
                         </div>
@@ -70,6 +143,7 @@ const ManageShopPage = () => {
                                         item={item}
                                         userRole="EventOwner"
                                         onEdit={openEditModal}
+                                        onDelete={handleDeleteItem}
                                     />
                                 ))}
                             </AnimatePresence>
@@ -77,9 +151,7 @@ const ManageShopPage = () => {
                     )}
                 </div>
             </div>
-            <Footer />
 
-            {/* Modal Overlay */}
             <AnimatePresence>
                 {showModal && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
@@ -103,6 +175,7 @@ const ManageShopPage = () => {
                                     onSubmit={editingItem ? handleUpdateItem : handleAddItem}
                                     initialData={editingItem}
                                     onCancel={closeModal}
+                                    submitting={submitting}
                                 />
                             </div>
                         </motion.div>
