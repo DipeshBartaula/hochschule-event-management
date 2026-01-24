@@ -3,7 +3,7 @@ import { WS_URL, WS_PATH } from "./socket";
 
 // Debug: Log socket configuration
 console.log("Notification socket config:", {
-  url: `${WS_URL}notifications`,
+  url: `${WS_URL}/notifications`,
   path: WS_PATH,
 });
 
