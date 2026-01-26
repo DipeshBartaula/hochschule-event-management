@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { Bell } from "lucide-react";
 import { useNotifications } from "../context/NotificationContext";
+import { useNavigate } from "react-router-dom";
 // imported formatTime from utils/timeUtils.js
 import { formatTime } from "../utils/timeUtils";
 
 export default function NotificationBell() {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead } =
     useNotifications();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -21,28 +23,16 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleNotificationClick = async (notificationId, isRead) => {
-    if (!isRead) {
-      await markAsRead(notificationId);
+  const handleNotificationClick = async (notification) => {
+    const { notification_id, is_read, type } = notification;
+    if (!is_read) {
+      await markAsRead(notification_id);
+    }
+    setIsOpen(false);
+    if (type && type.startsWith("coffee_buddy")) {
+      navigate("/user-dashboard?view=coffee");
     }
   };
-
-  // removed this function as it is now imported from utils/timeUtils.js
-
-  // const formatTime = (dateString) => {
-  //   const date = new Date(dateString);
-  //   const now = new Date();
-  //   const diffMs = now - date;
-  //   const diffMins = Math.floor(diffMs / 60000);
-  //   const diffHours = Math.floor(diffMs / 3600000);
-  //   const diffDays = Math.floor(diffMs / 86400000);
-
-  //   if (diffMins < 1) return "Just now";
-  //   if (diffMins < 60) return `${diffMins}m ago`;
-  //   if (diffHours < 24) return `${diffHours}h ago`;
-  //   if (diffDays < 7) return `${diffDays}d ago`;
-  //   return date.toLocaleDateString();
-  // };
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -87,12 +77,7 @@ export default function NotificationBell() {
               notifications.slice(0, 10).map((notification) => (
                 <div
                   key={notification.notification_id}
-                  onClick={() =>
-                    handleNotificationClick(
-                      notification.notification_id,
-                      notification.is_read
-                    )
-                  }
+                  onClick={() => handleNotificationClick(notification)}
                   className={`px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
                     !notification.is_read ? "bg-emerald-50" : ""
                   }`}
