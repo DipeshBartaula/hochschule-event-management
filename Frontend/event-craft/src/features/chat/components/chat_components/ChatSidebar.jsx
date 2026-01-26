@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FaComments, FaUser, FaUsers, FaSearch } from "react-icons/fa";
 import Spinner from "../../../../components/dashboard/Spinner";
+import { formatTime } from "../../../../utils/timeUtils";
 
 const ChatSidebar = ({
   user,
@@ -27,30 +28,32 @@ const ChatSidebar = ({
     );
   });
 
-  const formatTime = (timestamp) => {
-    try {
-      if (!timestamp) return "";
-      const date = new Date(timestamp);
-      if (isNaN(date.getTime())) return "";
+  // removed this function as it is now imported from utils/timeUtils.js
+  
+  // const formatTime = (timestamp) => {
+  //   try {
+  //     if (!timestamp) return "";
+  //     const date = new Date(timestamp);
+  //     if (isNaN(date.getTime())) return "";
 
-      const now = new Date();
-      const diffMs = now - date;
-      const diffMins = Math.floor(diffMs / 60000);
-      const diffHours = Math.floor(diffMs / 3600000);
-      const diffDays = Math.floor(diffMs / 86400000);
+  //     const now = new Date();
+  //     const diffMs = now - date;
+  //     const diffMins = Math.floor(diffMs / 60000);
+  //     const diffHours = Math.floor(diffMs / 3600000);
+  //     const diffDays = Math.floor(diffMs / 86400000);
 
-      if (diffMins < 1) return "Just now";
-      if (diffMins < 60) return `${diffMins}m`;
-      if (diffHours < 24) return `${diffHours}h`;
-      if (diffDays < 7) return `${diffDays}d`;
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    } catch (error) {
-      return "";
-    }
-  };
+  //     if (diffMins < 1) return "Just now";
+  //     if (diffMins < 60) return `${diffMins}m`;
+  //     if (diffHours < 24) return `${diffHours}h`;
+  //     if (diffDays < 7) return `${diffDays}d`;
+  //     return date.toLocaleDateString("en-US", {
+  //       month: "short",
+  //       day: "numeric",
+  //     });
+  //   } catch (error) {
+  //     return "";
+  //   }
+  // };
 
   const truncateMessage = (message, maxLength = 40) => {
     if (!message || message === "No messages yet") return message;
@@ -170,7 +173,8 @@ const ChatSidebar = ({
                           {displayName}
                         </h3>
                         <span className="text-xs text-gray-500 ml-2 flex-shrink-0">
-                          {formatTime(lastMessageTime)}
+                          {/* Changes as per the reviewer suggestion to import from utils/timeUtils.js */}
+                           {formatTime(lastMessageTime)}  {/* directly Using the imported function imported from utils/timeUtils.js */}
                         </span>
                       </div>
 
