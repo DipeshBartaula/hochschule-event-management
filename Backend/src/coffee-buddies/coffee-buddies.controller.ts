@@ -20,7 +20,6 @@ import {
   ApiHeader,
 } from '@nestjs/swagger';
 import { CoffeeBuddiesService } from './coffee-buddies.service';
-import { MatchingService } from './matching.service';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { SendRequestDto } from './dto/send-request.dto';
 import { RespondRequestDto } from './dto/respond-request.dto';
@@ -35,7 +34,6 @@ import type { SafeUser } from '../users/users.service';
 export class CoffeeBuddiesController {
   constructor(
     private readonly coffeeBuddiesService: CoffeeBuddiesService,
-    private readonly matchingService: MatchingService,
   ) {}
 
   @Get('tags')
