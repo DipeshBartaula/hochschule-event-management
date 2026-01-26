@@ -3,13 +3,13 @@ import { WS_URL, WS_PATH } from "./socket";
 
 // Debug: Log socket configuration
 console.log("Notification socket config:", {
-  url: `${WS_URL}notifications`,
+  url: `${WS_URL}/notifications`,
   path: WS_PATH,
 });
 
-export const notificationSocket = io(`${WS_URL}notifications`, {
+export const notificationSocket = io(WS_URL, {
   autoConnect: false,
-  path: WS_PATH,
+  path: WS_PATH + "/notifications",
 });
 
 export function connectNotificationSocket(token) {

@@ -63,5 +63,17 @@ export class OwnerEventsQueryDto {
   })
   @IsOptional()
   hasDisapprovalReason?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Filter for upcoming events (event_date >= now)',
+  })
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  })
+  @IsOptional()
+  upcoming?: boolean;
 }
 

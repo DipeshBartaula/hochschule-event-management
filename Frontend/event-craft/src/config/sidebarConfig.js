@@ -15,6 +15,7 @@ export const sidebarConfig = {
         { id: 'verify-tickets', label: 'Verify Tickets', icon: FaSearch },
         { id: 'analytics', label: 'Analytics / Insights', icon: FaChartBar },
         { id: 'inbox', label: 'Chats / Messages', icon: FaComments },
+        { id: 'sponsorships', label: 'Requests Sponsorship', icon: FaRocket },
     ],
     admin: [
         { id: "dashboard", label: "Dashboard", icon: FaTachometerAlt, path: "/admin-dashboard" },

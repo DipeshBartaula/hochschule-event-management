@@ -1,47 +1,59 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
+import apiService from '../../services/api';
 
-import Footer from '../../components/Footer';
 import RequestStatusCard from '../../components/sponsorship/RequestStatusCard';
 import SponsorshipRequestForm from '../../components/sponsorship/SponsorshipRequestForm';
 import { FaPlus, FaTimes } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const SponsorshipsPage = () => {
-    // Mock requests
-    const [requests, setRequests] = useState([
-        { id: 1, eventName: 'Tech Conference 2026', date: '2026-01-14', status: 'Pending', reason: 'Expecting 500+ attendees, great visibility.' },
-        { id: 2, eventName: 'Community Cleanup', date: '2025-12-20', status: 'Approved', reason: 'Charity event for local park.' },
-        { id: 3, eventName: 'Music Festival', date: '2025-11-10', status: 'Declined', reason: 'Budget constraints.' },
-    ]);
-
-    // Mock events available for request
-    const myEvents = [
-        { id: 101, title: 'AI Workshop' },
-        { id: 102, title: 'Startup Pitch Night' }
-    ];
-
+const SponsorshipsPage = ({ isDashboard = false }) => {
+    const [requests, setRequests] = useState([]);
+    const [myEvents, setMyEvents] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
 
-    const handleCreateRequest = (data) => {
-        const newRequest = {
-            id: requests.length + 1,
-            eventName: data.eventName,
-            date: new Date().toISOString(),
-            status: 'Pending',
-            reason: data.reason
-        };
-        setRequests([newRequest, ...requests]);
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [requestsData, eventsData] = await Promise.all([
+                apiService.getMySponsorshipRequests(),
+                apiService.ownerEvents({ pageSize: 50, upcoming: true, status: 'Approved' }) // Fetch enough upcoming and approved events for the dropdown
+            ]);
+
+            setRequests(requestsData);
+
+            const eventsList = eventsData.data || [];
+
+            const formattedEvents = eventsList.map(e => ({
+                id: e.event_id,
+                title: e.title
+            }));
+            setMyEvents(formattedEvents);
+
+        } catch (error) {
+            console.error("Failed to fetch sponsorship data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const handleRequestSubmitted = () => {
+        fetchData(); // Refresh the list
         setShowModal(false);
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-            <Navbar />
-            <div className="pt-20 lg:pt-24 flex-grow">
+        <div className={`${!isDashboard ? "min-h-screen bg-gray-50 dark:bg-gray-900" : ""} flex flex-col`}>
+            {!isDashboard && <Navbar />}
+            <div className={!isDashboard ? "pt-20 lg:pt-24 flex-grow" : "flex-grow"}>
 
 
-                <div className="container mx-auto px-4 py-8 max-w-4xl">
+                <div className={`container mx-auto px-4 ${!isDashboard ? "py-8" : ""} max-w-4xl`}>
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-gray-800 dark:text-white">Your Requests</h2>
                         <button
@@ -53,17 +65,38 @@ const SponsorshipsPage = () => {
                     </div>
 
                     <div className="space-y-4">
-                        {requests.map(req => (
-                            <RequestStatusCard key={req.id} request={req} />
-                        ))}
+                        {loading ? (
+                            <div className="flex justify-center p-8">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                            </div>
+                        ) : (
+                            requests.map(req => {
+                                // Format status for RequestStatusCard (expects Title Case)
+                                const status = req.sponsorship_status;
+                                let displayStatus = 'Pending';
+                                if (status === 'APPROVED') displayStatus = 'Approved';
+                                if (status === 'REJECTED') displayStatus = 'Declined';
+                                if (status === 'PENDING') displayStatus = 'Pending';
 
-                        {requests.length === 0 && (
+                                return (
+                                    <RequestStatusCard key={req.event_id} request={{
+                                        ...req,
+                                        id: req.event_id,
+                                        eventName: req.title,
+                                        date: req.created_at, // Fix Invalid Date
+                                        status: displayStatus,
+                                        reason: req.sponsorship_reason
+                                    }} />
+                                );
+                            })
+                        )}
+
+                        {!loading && requests.length === 0 && (
                             <div className="text-center py-12 text-gray-500">No sponsorship requests found.</div>
                         )}
                     </div>
                 </div>
             </div>
-            <Footer />
 
             {/* Modal */}
             <AnimatePresence>
@@ -84,7 +117,7 @@ const SponsorshipsPage = () => {
 
                             <div className="p-6">
                                 <SponsorshipRequestForm
-                                    onSubmit={handleCreateRequest}
+                                    onSubmit={handleRequestSubmitted}
                                     events={myEvents}
                                     onCancel={() => setShowModal(false)}
                                 />

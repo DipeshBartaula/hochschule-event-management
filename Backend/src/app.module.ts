@@ -18,6 +18,9 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { ScheduledTasksModule } from './scheduled-tasks/scheduled-tasks.module';
 import { CoffeeBuddiesModule } from './coffee-buddies/coffee-buddies.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { LoyaltyModule } from './loyalty/loyalty.module';
+import { ShopModule } from './shop/shop.module';
+import { SponsorshipModule } from './sponsorship/sponsorship.module';
 
 @Module({
   imports: [
@@ -35,6 +38,9 @@ import { NotificationsModule } from './notifications/notifications.module';
     ScheduledTasksModule,
     CoffeeBuddiesModule,
     NotificationsModule,
+    LoyaltyModule,
+    ShopModule,
+    SponsorshipModule,
   ],
   controllers: [AppController],
   providers: [
@@ -49,4 +55,4 @@ import { NotificationsModule } from './notifications/notifications.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

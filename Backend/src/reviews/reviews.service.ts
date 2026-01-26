@@ -1,11 +1,16 @@
-import { Injectable, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, BadRequestException, NotFoundException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { Participation_status, Event_status } from '@prisma/client';
+import { LoyaltyService } from '../loyalty/loyalty.service';
 
 @Injectable()
 export class ReviewsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Inject(forwardRef(() => LoyaltyService))
+    private loyaltyService: LoyaltyService,
+  ) {}
 
   async addReview(dto: CreateReviewDto) {
     // Check if event exists
@@ -86,6 +91,18 @@ export class ReviewsService {
         },
       },
     });
+
+    // Award loyalty points for writing a review
+    try {
+      await this.loyaltyService.awardReviewPoints(
+        dto.userId,
+        dto.eventId,
+        event.title,
+      );
+    } catch (error) {
+      console.error('Failed to award review points:', error);
+      // Don't fail review if loyalty fails
+    }
 
     return {
       reviewId: review.review_id,

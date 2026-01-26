@@ -102,6 +102,9 @@ const apiService = {
             owner_id: e.owner_id,
             disapprovalReason: e.disapproval_reason || e.disapprovalReason || null,
             reviewsDisabledAt: e.reviews_disabled_at || e.reviewsDisabledAt || null,
+            sponsorshipStatus: e.sponsorship_status || 'NONE',
+            sponsorshipReason: e.sponsorship_reason || null,
+            createdAt: e.created_at || new Date().toISOString(),
         }));
     },
 
@@ -292,7 +295,7 @@ const apiService = {
     },
 
     // owner events API calls
-    async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId } = {}) {
+    async ownerEvents({ page = 1, pageSize = 10, search = '', status, eventId, categoryId, upcoming } = {}) {
         const params = new URLSearchParams();
         params.append('page', page);
         params.append('pageSize', pageSize);
@@ -307,6 +310,7 @@ const apiService = {
         }
         if (eventId) params.append('eventId', eventId);
         if (categoryId) params.append('categoryId', categoryId);
+        if (upcoming !== undefined) params.append('upcoming', upcoming);
 
         const response = await api.get(`/events/owner?${params.toString()}`);
         return response.data;
@@ -442,6 +446,187 @@ const apiService = {
             throw error;
         }
     },
+
+    // ==================== LOYALTY POINTS ====================
+
+    // Get current user's loyalty account summary
+    async getLoyaltyAccount() {
+        try {
+            const response = await api.get('/loyalty/me');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty account:', error);
+            throw error;
+        }
+    },
+
+    // Get current user's loyalty transaction history
+    async getLoyaltyTransactions(limit = 50) {
+        try {
+            const response = await api.get(`/loyalty/me/transactions?limit=${limit}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty transactions:', error);
+            throw error;
+        }
+    },
+
+    // Get points configuration
+    async getLoyaltyConfig() {
+        try {
+            const response = await api.get('/loyalty/config');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching loyalty config:', error);
+            throw error;
+        }
+    },
+
+    // ==================== SHOP ====================
+
+    // Get all active shop items (for participants)
+    async getShopItems() {
+        try {
+            const response = await api.get('/shop/items');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching shop items:', error);
+            throw error;
+        }
+    },
+
+    // Get owner's shop items (for event owners)
+    async getMyShopItems() {
+        try {
+            const response = await api.get('/shop/items/my');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching my shop items:', error);
+            throw error;
+        }
+    },
+
+    // Create a new shop item (with optional image)
+    async createShopItem(formData) {
+        try {
+            const response = await api.post('/shop/items', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error creating shop item:', error);
+            throw error;
+        }
+    },
+
+    // Update a shop item
+    async updateShopItem(itemId, formData) {
+        try {
+            const response = await api.put(`/shop/items/${itemId}`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error updating shop item:', error);
+            throw error;
+        }
+    },
+
+    // Delete a shop item
+    async deleteShopItem(itemId) {
+        try {
+            const response = await api.delete(`/shop/items/${itemId}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error deleting shop item:', error);
+            throw error;
+        }
+    },
+
+    // Redeem a shop item
+    async redeemShopItem(itemId) {
+        try {
+            const response = await api.post(`/shop/redeem/${itemId}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error redeeming shop item:', error);
+            throw error;
+        }
+    },
+
+    // Get user's redemptions
+    async getMyRedemptions() {
+        try {
+            const response = await api.get('/shop/my-redemptions');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching redemptions:', error);
+            throw error;
+        }
+    },
+    // ==================== SPONSORSHIP ====================
+
+    async requestSponsorship(eventId, reason) {
+        try {
+            const response = await api.post('/sponsorship/request', { eventId: Number(eventId), reason });
+            return response.data;
+        } catch (error) {
+            console.error('Error requesting sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async getPendingSponsorships() {
+        try {
+            const response = await api.get('/sponsorship/requests/pending');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching pending sponsorships:', error);
+            throw error;
+        }
+    },
+
+    async approveSponsorship(eventId) {
+        try {
+            const response = await api.patch(`/sponsorship/${eventId}/approve`);
+            return response.data;
+        } catch (error) {
+            console.error('Error approving sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async rejectSponsorship(eventId) {
+        try {
+            const response = await api.patch(`/sponsorship/${eventId}/reject`);
+            return response.data;
+        } catch (error) {
+            console.error('Error rejecting sponsorship:', error);
+            throw error;
+        }
+    },
+
+    async getMySponsorshipRequests() {
+        try {
+            const response = await api.get('/sponsorship/my-requests');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching my sponsorship requests:', error);
+            throw error;
+        }
+    },
+
+    // Get sponsored events (for notification)
+    async getSponsoredEvents() {
+        try {
+            const response = await api.get('/events/search', { params: { isSponsored: true, limit: 1 } });
+            return response.data?.events || [];
+        } catch (error) {
+            console.error('Error fetching sponsored events:', error);
+            return [];
+        }
+    },
+
 };
 
 export default apiService;

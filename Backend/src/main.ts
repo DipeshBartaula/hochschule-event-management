@@ -19,6 +19,13 @@ async function bootstrap() {
     prefix: '/event-banner/',
   });
 
+  // Serve static files from shop-items directory
+  const shopItemsDir =
+    process.env.SHOP_ITEM_DIR || join(process.cwd(), 'shop-items');
+  app.useStaticAssets(shopItemsDir, {
+    prefix: '/shop-items/',
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
