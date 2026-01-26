@@ -11,7 +11,7 @@ import { JwtService } from '@nestjs/jwt';
 const allowedOrigins = '*';
 
 @WebSocketGateway({
-  namespace: '/notifications',
+  path: '/socket.io/notifications',
   cors: {
     origin: allowedOrigins,
     credentials: true,
@@ -53,6 +53,9 @@ export class NotificationsGateway
         this.connectedUsers.set(userId, new Set());
       }
       this.connectedUsers.get(userId)!.add(client.id);
+      console.log(
+        `Notification socket: User ${userId} connected (socket: ${client.id})`,
+      );
     } catch (error) {
       console.log('Notification socket: Invalid token, disconnecting', error);
       client.disconnect();
