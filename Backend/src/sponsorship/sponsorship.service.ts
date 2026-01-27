@@ -108,4 +108,25 @@ export class SponsorshipService {
             },
         });
     }
+    async getSponsorshipHistory() {
+        return this.prisma.event.findMany({
+            where: {
+                sponsorship_status: {
+                    in: [SponsorshipStatus.APPROVED, SponsorshipStatus.REJECTED],
+                },
+            },
+            include: {
+                User: {
+                    select: {
+                        full_name: true,
+                        email: true,
+                    },
+                },
+                Category: true,
+            },
+            orderBy: {
+                created_at: 'desc',
+            },
+        });
+    }
 }

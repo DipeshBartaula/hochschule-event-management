@@ -54,4 +54,11 @@ export class SponsorshipController {
     async rejectSponsorship(@Param('eventId', ParseIntPipe) eventId: number) {
         return this.sponsorshipService.rejectSponsorship(eventId);
     }
+    @Get('history')
+    @Roles(User_role.Admin)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Admin: Get sponsorship request history' })
+    async getSponsorshipHistory() {
+        return this.sponsorshipService.getSponsorshipHistory();
+    }
 }
