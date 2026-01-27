@@ -86,9 +86,38 @@ export class ShopService {
 
   //  BONUS SHOP 
 
-  async getAllActiveItems() {
+  async getItemsForUser(userId: number) {
+
+    // Find all event organizers whose events this user has attended
+    const attendedEvents = await this.prisma.participation.findMany({
+      where: {
+        user_id: userId,
+        status: 'Attended',
+      },
+      select: {
+        Event: {
+          select: {
+            owner_id: true,
+          },
+        },
+      },
+    });
+
+    const attendedOwnerIds = [...new Set(
+      attendedEvents.map(p => p.Event.owner_id)
+    )];
+
+    // If user hasn't attended any events, return empty array
+    if (attendedOwnerIds.length === 0) {
+      return [];
+    }
+
+    // Return only items from organizers whose events the user has attended
     return this.prisma.shopItem.findMany({
-      where: { is_active: true },
+      where: {
+        is_active: true,
+        owner_id: { in: attendedOwnerIds },
+      },
       orderBy: { created_at: 'desc' },
       include: {
         owner: {
@@ -108,12 +137,25 @@ export class ShopService {
       throw new BadRequestException('This item is no longer available');
     }
 
+    // Check if user has attended any event from this item's owner
+    const hasAttendedOwnerEvent = await this.prisma.participation.findFirst({
+      where: {
+        user_id: userId,
+        status: 'Attended',
+        Event: {
+          owner_id: item.owner_id,
+        },
+      },
+    });
+
+    if (!hasAttendedOwnerEvent) {
+      throw new ForbiddenException('You can only redeem items from organizers whose events you have attended');
+    }
+
     // Get user's loyalty account
     const account = await this.loyaltyService.getOrCreateAccount(userId);
 
-    // Perform points deduction and record creation atomically to avoid race conditions
     const redemption = await this.prisma.$transaction(async (tx) => {
-      // Conditionally decrement points only if the user has enough
       const updateResult = await tx.loyaltyAccount.updateMany({
         where: {
           user_id: userId,
@@ -125,7 +167,6 @@ export class ShopService {
       });
 
       if (updateResult.count === 0) {
-        // No rows updated means insufficient points at the time of redemption
         throw new BadRequestException(
           `Insufficient points. You have ${account.total_points} points but need ${item.points_cost} points.`,
         );

@@ -218,7 +218,7 @@ const BonusShopPage = () => {
                             {items.length === 0 ? (
                                 <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
                                     <FaShoppingBag className="text-5xl text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                                    <p className="text-gray-500 dark:text-gray-400 text-lg">No items available in the shop yet.</p>
+                                    <p className="text-gray-500 dark:text-gray-400 text-lg">No items available in the shop yet. Please attend an event to unlock redemption options.</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
