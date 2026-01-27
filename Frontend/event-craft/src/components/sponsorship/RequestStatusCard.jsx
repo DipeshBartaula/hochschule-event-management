@@ -33,6 +33,11 @@ const RequestStatusCard = ({ request, onApprove, onDecline, isAdmin = false }) =
                     <div>
                         <h3 className="font-bold text-gray-800 dark:text-white text-lg">{request.eventName}</h3>
                         <p className="text-sm text-gray-500 dark:text-gray-400">Requested on {new Date(request.date).toLocaleDateString()}</p>
+                        {isAdmin && request.organizerName && (
+                            <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">
+                                By: {request.organizerName} {request.organizerEmail && `(${request.organizerEmail})`}
+                            </p>
+                        )}
                     </div>
                 </div>
 

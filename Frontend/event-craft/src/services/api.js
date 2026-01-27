@@ -606,6 +606,16 @@ const apiService = {
         }
     },
 
+    async getSponsorshipHistory() {
+        try {
+            const response = await api.get('/sponsorship/history');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching sponsorship history:', error);
+            throw error;
+        }
+    },
+
     async getMySponsorshipRequests() {
         try {
             const response = await api.get('/sponsorship/my-requests');
