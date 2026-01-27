@@ -103,9 +103,13 @@ export class ShopService {
       },
     });
 
-    const attendedOwnerIds = [...new Set(
-      attendedEvents.map(p => p.Event.owner_id)
-    )];
+    const attendedOwnerIds = [
+      ...new Set(
+        attendedEvents
+          .filter((p) => p.Event)
+          .map((p) => p.Event!.owner_id),
+      ),
+    ];
 
     // If user hasn't attended any events, return empty array
     if (attendedOwnerIds.length === 0) {
@@ -167,8 +171,14 @@ export class ShopService {
       });
 
       if (updateResult.count === 0) {
+        // Fetched the current balance inside transaction for accurate error message
+        const latestAccount = await tx.loyaltyAccount.findUnique({
+          where: { loyalty_id: account.loyalty_id },
+          select: { total_points: true },
+        });
+        const currentPoints = latestAccount?.total_points ?? account.total_points;
         throw new BadRequestException(
-          `Insufficient points. You have ${account.total_points} points but need ${item.points_cost} points.`,
+          `Insufficient points. You have ${currentPoints} points but need ${item.points_cost} points.`,
         );
       }
 
