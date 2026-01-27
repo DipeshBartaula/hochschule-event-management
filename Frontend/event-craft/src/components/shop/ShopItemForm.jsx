@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { FaUpload, FaSpinner, FaTimes } from 'react-icons/fa';
+import { FaUpload, FaSpinner, FaTimes, FaCoins, FaTag, FaAlignLeft } from 'react-icons/fa';
 
 const ShopItemForm = ({ onSubmit, initialData = null, onCancel, submitting = false }) => {
     const [formData, setFormData] = useState({
@@ -44,106 +44,121 @@ const ShopItemForm = ({ onSubmit, initialData = null, onCancel, submitting = fal
         onSubmit(formData, imageFile);
     };
 
+    // Reduced padding (p-2) and text size (text-xs/sm) for a tighter look
+    const inputClasses = "w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2 text-sm text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all disabled:opacity-50";
+
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Item Name *</label>
-                <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    disabled={submitting}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 p-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-                    placeholder="e.g., VIP T-Shirt"
-                />
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Item Name */}
+                <div className="md:col-span-2">
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1 ml-1">
+                        <FaTag className="text-emerald-500" /> Name
+                    </label>
+                    <input
+                        type="text"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        disabled={submitting}
+                        className={inputClasses}
+                        placeholder="e.g., VIP Hoodie"
+                    />
+                </div>
+
+                {/* Cost */}
+                <div className="md:col-span-2">
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1 ml-1">
+                        <FaCoins className="text-amber-500" /> Cost (Points)
+                    </label>
+                    <input
+                        type="number"
+                        name="cost"
+                        value={formData.cost}
+                        onChange={handleChange}
+                        min="1"
+                        required
+                        disabled={submitting}
+                        className={inputClasses}
+                    />
+                </div>
             </div>
 
+            {/* Description */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1 ml-1">
+                    <FaAlignLeft className="text-emerald-500" /> Description
+                </label>
                 <textarea
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
-                    rows="3"
+                    rows="2"
                     disabled={submitting}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 p-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-                    placeholder="Describe the item..."
+                    className={`${inputClasses} resize-none`}
+                    placeholder="Short description..."
                 />
             </div>
 
+            {/* Compact Image Upload */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cost (Points) *</label>
-                <input
-                    type="number"
-                    name="cost"
-                    value={formData.cost}
-                    onChange={handleChange}
-                    min="1"
-                    required
-                    disabled={submitting}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 p-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-                />
-            </div>
-
-            <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Item Image</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1 ml-1 block">
+                    Cover Image
+                </label>
                 {imagePreview ? (
-                    <div className="relative">
+                    <div className="relative group h-28">
                         <img
                             src={imagePreview}
                             alt="Preview"
-                            className="w-full h-40 object-cover rounded-xl border border-gray-200 dark:border-gray-600"
+                            className="w-full h-full object-cover rounded-xl border border-slate-200"
                         />
                         <button
                             type="button"
                             onClick={clearImage}
                             disabled={submitting}
-                            className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                            className="absolute top-1.5 right-1.5 p-1.5 bg-white/90 text-rose-500 rounded-lg hover:bg-rose-500 hover:text-white transition-all shadow-sm"
                         >
-                            <FaTimes size={12} />
+                            <FaTimes size={10} />
                         </button>
                     </div>
                 ) : (
                     <div
                         onClick={() => !submitting && fileInputRef.current?.click()}
-                        className="w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 transition-colors"
+                        className="w-full h-20 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center gap-3 cursor-pointer bg-slate-50/50 hover:bg-emerald-50/50 hover:border-emerald-300 transition-all group"
                     >
-                        <FaUpload className="text-2xl text-gray-400 mb-2" />
-                        <span className="text-sm text-gray-500 dark:text-gray-400">Click to upload image</span>
+                        <FaUpload className="text-slate-400 group-hover:text-emerald-500 transition-colors" size={16} />
+                        <span className="text-xs font-semibold text-slate-500">Upload Photo</span>
                     </div>
                 )}
                 <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    accept="image/*"
                     onChange={handleImageChange}
                     className="hidden"
                 />
             </div>
 
-            <div className="flex gap-3 pt-4">
+            {/* Tighter Action Buttons */}
+            <div className="flex gap-2 pt-2">
                 <button
                     type="button"
                     onClick={onCancel}
                     disabled={submitting}
-                    className="flex-1 py-2.5 px-4 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
+                    className="flex-1 py-2 px-3 bg-slate-100 text-slate-600 rounded-xl text-sm font-bold hover:bg-slate-200 transition-all"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="flex-[1.5] py-2 px-3 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 transition-all shadow-md shadow-emerald-100 flex items-center justify-center gap-2"
                 >
                     {submitting ? (
-                        <>
-                            <FaSpinner className="animate-spin" />
-                            Saving...
-                        </>
+                        <FaSpinner className="animate-spin" size={14} />
                     ) : (
-                        initialData ? 'Update Item' : 'Add Item'
+                        initialData ? 'Update' : 'Create'
                     )}
                 </button>
             </div>
