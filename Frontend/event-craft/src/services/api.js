@@ -629,8 +629,8 @@ const apiService = {
     // Get sponsored events (for notification)
     async getSponsoredEvents() {
         try {
-            const response = await api.get('/events/search', { params: { isSponsored: true, limit: 1 } });
-            return response.data?.events || [];
+            const response = await api.get('/sponsorship/active');
+            return response.data || [];
         } catch (error) {
             console.error('Error fetching sponsored events:', error);
             return [];

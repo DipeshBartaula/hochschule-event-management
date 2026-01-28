@@ -27,23 +27,49 @@ const SponsoredNotification = () => {
         if (!user || user.role !== 'Participant') return;
 
         const checkSponsoredEvents = async () => {
+            // Don't show if already showing
+            if (show) return;
+
             const events = await apiService.getSponsoredEvents();
+            console.log("Active Sponsored Events", events);
             if (events && events.length > 0) {
-                const randomEvent = events[Math.floor(Math.random() * events.length)];
-                setEvent({
-                    id: randomEvent.event_id,
-                    title: randomEvent.title,
-                    message: randomEvent.sponsorship_reason || "Don't miss out on this sponsored event!",
-                    image: resolveImageUrl(randomEvent.event_banner) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-                });
-                setShow(true);
+                // Get seen events from session storage
+                const seenEvents = JSON.parse(sessionStorage.getItem('seen_sponsored_events') || '[]');
+
+                // Filter out events that have already been seen
+                const availableEvents = events.filter(e => !seenEvents.includes(e.event_id));
+
+                // If no available events other than the seen ones, we show nothing.
+
+                if (availableEvents.length > 0) {
+                    const randomEvent = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+
+                    setEvent({
+                        id: randomEvent.event_id,
+                        title: randomEvent.title,
+                        message: randomEvent.sponsorship_reason || "Don't miss out on this sponsored event!",
+                        image: resolveImageUrl(randomEvent.event_banner) || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                    });
+                    setShow(true);
+
+                    // Mark as seen
+                    const newSeenEvents = [...seenEvents, randomEvent.event_id];
+                    sessionStorage.setItem('seen_sponsored_events', JSON.stringify(newSeenEvents));
+                }
             }
         };
 
-        const timer = setTimeout(checkSponsoredEvents, 3000);
+        // Initial check after 3 seconds
+        const initialTimer = setTimeout(checkSponsoredEvents, 3000);
 
-        return () => clearTimeout(timer);
-    }, [user]); // Add user as dependency
+        // Periodic check every 4 minutes 
+        const intervalTimer = setInterval(checkSponsoredEvents, 4 * 60 * 1000);
+
+        return () => {
+            clearTimeout(initialTimer);
+            clearInterval(intervalTimer);
+        };
+    }, [user, show]); // Add show to dependency to prevent check when showing 
 
     const handleViewDetails = () => {
         setShow(false);
