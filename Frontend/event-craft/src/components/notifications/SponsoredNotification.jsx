@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaBullhorn, FaTimes } from 'react-icons/fa';
 import apiService from '../../services/api';
+import { resolveImageUrl } from '../../utils/imageUtils';
 
 import { useAuth } from '../../context/AuthProvider';
 import { useNavigate } from 'react-router-dom';
@@ -12,14 +13,6 @@ const SponsoredNotification = () => {
     const [event, setEvent] = useState(null);
     const navigate = useNavigate();
 
-    // Helper to resolve image URL
-    const resolveImageUrl = (path) => {
-        if (!path) return null;
-        if (path.startsWith('http')) return path;
-        const FILE_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'https://gdsd-project-group-3.onrender.com';
-        if (path.startsWith('uploads/')) return `${FILE_BASE}/${path}`;
-        return `${FILE_BASE}/uploads/${path}`;
-    };
 
     // Check for sponsored events
     useEffect(() => {
