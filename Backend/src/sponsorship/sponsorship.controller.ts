@@ -64,4 +64,10 @@ export class SponsorshipController {
     ) {
         return this.sponsorshipService.getSponsorshipHistory(Number(page), Number(limit));
     }
+    @Get('active')
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Get all active sponsored events' })
+    async getActiveSponsoredEvents() {
+        return this.sponsorshipService.getActiveSponsoredEvents();
+    }
 }
