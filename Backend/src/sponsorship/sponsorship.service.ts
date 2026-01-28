@@ -108,4 +108,48 @@ export class SponsorshipService {
             },
         });
     }
+
+    async getSponsorshipHistory(page: number = 1, limit: number = 5) {
+        const skip = (page - 1) * limit;
+
+        const [data, total] = await Promise.all([
+            this.prisma.event.findMany({
+                where: {
+                    sponsorship_status: {
+                        in: [SponsorshipStatus.APPROVED, SponsorshipStatus.REJECTED],
+                    },
+                },
+                include: {
+                    User: {
+                        select: {
+                            full_name: true,
+                            email: true,
+                        },
+                    },
+                    Category: true,
+                },
+                orderBy: {
+                    created_at: 'desc',
+                },
+                skip,
+                take: limit,
+            }),
+            this.prisma.event.count({
+                where: {
+                    sponsorship_status: {
+                        in: [SponsorshipStatus.APPROVED, SponsorshipStatus.REJECTED],
+                    },
+                },
+            }),
+        ]);
+
+        return {
+            data,
+            meta: {
+                total,
+                page,
+                last_page: Math.ceil(total / limit),
+            },
+        };
+    }
 }
