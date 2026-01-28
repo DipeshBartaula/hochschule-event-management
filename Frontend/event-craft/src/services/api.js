@@ -606,7 +606,7 @@ const apiService = {
         }
     },
 
-    async getSponsorshipHistory(page = 1, limit = 10) {
+    async getSponsorshipHistory(page = 1, limit = 5) {
         try {
             const response = await api.get('/sponsorship/history', { params: { page, limit } });
             return response.data;

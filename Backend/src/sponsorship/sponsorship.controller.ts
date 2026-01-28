@@ -60,7 +60,7 @@ export class SponsorshipController {
     @ApiOperation({ summary: 'Admin: Get sponsorship request history with pagination' })
     async getSponsorshipHistory(
         @Query('page') page: string = '1',
-        @Query('limit') limit: string = '10'
+        @Query('limit') limit: string = '5'
     ) {
         return this.sponsorshipService.getSponsorshipHistory(Number(page), Number(limit));
     }

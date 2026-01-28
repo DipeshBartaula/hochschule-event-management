@@ -109,7 +109,7 @@ export class SponsorshipService {
         });
     }
 
-    async getSponsorshipHistory(page: number = 1, limit: number = 10) {
+    async getSponsorshipHistory(page: number = 1, limit: number = 5) {
         const skip = (page - 1) * limit;
 
         const [data, total] = await Promise.all([

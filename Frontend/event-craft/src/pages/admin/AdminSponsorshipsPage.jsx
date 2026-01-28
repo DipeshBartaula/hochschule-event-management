@@ -25,7 +25,7 @@ const AdminSponsorshipsPage = () => {
             setLoading(true);
             const [pendingData, historyResponse] = await Promise.all([
                 apiService.getPendingSponsorships(),
-                apiService.getSponsorshipHistory(1, 2) // Fetch first page with limit 2 for testing
+                apiService.getSponsorshipHistory(1, 5) // Fetch first page with limit 5 
             ]);
 
             const formatRequest = (item) => ({
