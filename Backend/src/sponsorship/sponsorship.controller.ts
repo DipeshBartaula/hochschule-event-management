@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
 import { SponsorshipService } from './sponsorship.service';
 import { Roles } from '../auth/roles.decorator';
@@ -57,8 +57,11 @@ export class SponsorshipController {
     @Get('history')
     @Roles(User_role.Admin)
     @ApiBearerAuth()
-    @ApiOperation({ summary: 'Admin: Get sponsorship request history' })
-    async getSponsorshipHistory() {
-        return this.sponsorshipService.getSponsorshipHistory();
+    @ApiOperation({ summary: 'Admin: Get sponsorship request history with pagination' })
+    async getSponsorshipHistory(
+        @Query('page') page: string = '1',
+        @Query('limit') limit: string = '10'
+    ) {
+        return this.sponsorshipService.getSponsorshipHistory(Number(page), Number(limit));
     }
 }

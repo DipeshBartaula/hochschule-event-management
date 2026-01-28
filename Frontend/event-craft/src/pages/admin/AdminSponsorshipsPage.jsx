@@ -15,14 +15,17 @@ const AdminSponsorshipsPage = () => {
 
     const [requests, setRequests] = useState([]);
     const [history, setHistory] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
+    const [historyPage, setHistoryPage] = useState(1);
+    const [historyTotal, setHistoryTotal] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     const fetchRequests = async () => {
         try {
             setLoading(true);
-            const [pendingData, historyData] = await Promise.all([
+            const [pendingData, historyResponse] = await Promise.all([
                 apiService.getPendingSponsorships(),
-                apiService.getSponsorshipHistory()
+                apiService.getSponsorshipHistory(1, 2) // Fetch first page with limit 2 for testing
             ]);
 
             const formatRequest = (item) => ({
@@ -40,12 +43,52 @@ const AdminSponsorshipsPage = () => {
             });
 
             setRequests(pendingData.map(formatRequest));
+
+            // Handle new paginated response structure
+            const historyData = historyResponse.data || [];
             setHistory(historyData.map(formatRequest));
+            setHistoryTotal(historyResponse.meta?.total || 0);
+            setHistoryPage(1);
+
         } catch (error) {
             console.error(error);
             Swal.fire('Error', 'Failed to fetch sponsorship requests', 'error');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadMoreHistory = async () => {
+        if (loadingMore) return;
+        try {
+            setLoadingMore(true);
+            const nextPage = historyPage + 1;
+            const historyResponse = await apiService.getSponsorshipHistory(nextPage, 5);
+
+            const formatRequest = (item) => ({
+                ...item,
+                id: item.event_id,
+                eventName: item.title,
+                date: item.created_at,
+                reason: item.sponsorship_reason,
+                status: item.sponsorship_status === 'APPROVED' ? 'Approved' :
+                    item.sponsorship_status === 'REJECTED' ? 'Declined' :
+                        item.sponsorship_status === 'PENDING' ? 'Pending' :
+                            'Pending',
+                organizerName: item.User?.full_name,
+                organizerEmail: item.User?.email
+            });
+
+            const newHistoryData = historyResponse.data || [];
+            if (newHistoryData.length > 0) {
+                setHistory(prev => [...prev, ...newHistoryData.map(formatRequest)]);
+                setHistoryPage(nextPage);
+            }
+        } catch (error) {
+            console.error(error);
+            Swal.fire('Error', 'Failed to load more history', 'error');
+        } finally {
+            setLoadingMore(false);
         }
     };
 
@@ -146,6 +189,18 @@ const AdminSponsorshipsPage = () => {
                                 {history.length === 0 && (
                                     <div className="p-4 bg-white dark:bg-gray-800 rounded-xl text-center text-gray-500 border border-dashed">
                                         No history found.
+                                    </div>
+                                )}
+
+                                {history.length < historyTotal && (
+                                    <div className="flex justify-center pt-4">
+                                        <button
+                                            onClick={loadMoreHistory}
+                                            disabled={loadingMore}
+                                            className="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-medium hover:bg-indigo-100 disabled:opacity-50"
+                                        >
+                                            {loadingMore ? 'Loading...' : 'Load More History'}
+                                        </button>
                                     </div>
                                 )}
                             </div>

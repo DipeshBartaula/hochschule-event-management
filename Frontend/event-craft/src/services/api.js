@@ -606,9 +606,9 @@ const apiService = {
         }
     },
 
-    async getSponsorshipHistory() {
+    async getSponsorshipHistory(page = 1, limit = 10) {
         try {
-            const response = await api.get('/sponsorship/history');
+            const response = await api.get('/sponsorship/history', { params: { page, limit } });
             return response.data;
         } catch (error) {
             console.error('Error fetching sponsorship history:', error);
