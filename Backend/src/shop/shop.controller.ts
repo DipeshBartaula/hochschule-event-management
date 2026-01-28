@@ -134,8 +134,9 @@ export class ShopController {
   // BONUS SHOP 
 
   @Get('items')
-  async getAllItems() {
-    return this.shopService.getAllActiveItems();
+  async getItemsForUser(@Req() req: Request & { user: SafeUser }) {
+    const userId = req.user.user_id;
+    return this.shopService.getItemsForUser(userId);
   }
 
   @Post('redeem/:itemId')
