@@ -152,4 +152,24 @@ export class SponsorshipService {
             },
         };
     }
+
+    async getActiveSponsoredEvents() {
+        return this.prisma.event.findMany({
+            where: {
+                sponsorship_status: SponsorshipStatus.APPROVED,
+            },
+            include: {
+                User: {
+                    select: {
+                        full_name: true,
+                        email: true,
+                    },
+                },
+                Category: true,
+            },
+            orderBy: {
+                created_at: 'desc',
+            },
+        });
+    }
 }
