@@ -160,7 +160,6 @@ export class ToolGenerator {
     private generateDescription(endpoint: OpenApiEndpoint): string {
         const parts: string[] = [];
 
-        // Add summary
         if (endpoint.summary) {
             parts.push(endpoint.summary);
         } else if (endpoint.description) {
@@ -169,12 +168,10 @@ export class ToolGenerator {
             parts.push(`${endpoint.method} ${endpoint.path}`);
         }
 
-        // Add authentication requirement
         if (openApiParser.requiresAuth(endpoint)) {
             parts.push('🔒 Requires authentication.');
         }
 
-        // Add parameter info
         const requiredParams = endpoint.parameters.filter(p => p.required);
         if (requiredParams.length > 0) {
             const paramNames = requiredParams.map(p => p.name).join(', ');

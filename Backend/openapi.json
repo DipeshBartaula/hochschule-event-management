@@ -1,1 +1,2758 @@
-{"openapi":"3.0.0","paths":{"/":{"get":{"operationId":"AppController_getHello","parameters":[],"responses":{"200":{"description":""}},"tags":["App"]}},"/health":{"get":{"operationId":"HealthController_healthCheck","parameters":[],"responses":{"200":{"description":""}},"tags":["Health"]}},"/users":{"get":{"operationId":"UsersController_findAll","parameters":[],"responses":{"200":{"description":""}},"tags":["Users"]}},"/users/my-events":{"get":{"operationId":"UsersController_getMyEvents","parameters":[{"name":"filter","required":true,"in":"query","schema":{"type":"string"}},{"name":"search","required":true,"in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Users"]}},"/users/chats":{"get":{"operationId":"UsersController_getUserChats","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Users"]}},"/users/chats/{eventId}/messages":{"get":{"operationId":"UsersController_getChatMessages","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Users"]}},"/users/profile":{"get":{"operationId":"UsersController_getProfile","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Users"]}},"/users/admin":{"get":{"operationId":"UsersController_findUsersForAdmin","parameters":[{"name":"page","required":false,"in":"query","schema":{"type":"number"}},{"name":"limit","required":false,"in":"query","schema":{"type":"number"}},{"name":"search","required":false,"in":"query","schema":{"type":"string"}},{"name":"status","required":false,"in":"query","schema":{"type":"string"}},{"name":"role","required":false,"in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: Get users with pagination and filters","tags":["Users"]}},"/users/admin/{userId}/status":{"patch":{"operationId":"UsersController_updateUserStatus","parameters":[{"name":"userId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: Toggle user active/inactive status","tags":["Users"]}},"/users/admin/{userId}/profile":{"get":{"operationId":"UsersController_getUserProfile","parameters":[{"name":"userId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: Get detailed user profile with stats and activity","tags":["Users"]}},"/chat/chatWithOwner":{"post":{"operationId":"ChatController_chatWithOwner","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PrivateChatDto"}}}},"responses":{"201":{"description":""}},"tags":["Chat"]}},"/chat/private":{"post":{"operationId":"ChatController_handlePivateChat","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PrivateChatDto"}}}},"responses":{"201":{"description":""}},"tags":["Chat"]}},"/chat/inbox/{user_id}":{"get":{"operationId":"ChatController_getChatInbox","parameters":[{"name":"user_id","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"tags":["Chat"]}},"/events":{"get":{"operationId":"EventsController_findAll","parameters":[],"responses":{"200":{"description":""}},"summary":"List all approved events (public endpoint)","tags":["Events"]}},"/events/search":{"get":{"operationId":"EventsController_searchByTitle","parameters":[{"name":"q","required":true,"in":"query","schema":{"type":"string"}},{"name":"limit","required":true,"in":"query","schema":{"type":"number"}},{"name":"offset","required":true,"in":"query","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"tags":["Events"]}},"/events/search-and-filter":{"get":{"description":"Supports text search (q), category, date range, location, event type, and pagination","operationId":"EventsController_searchAndFilter","parameters":[],"responses":{"200":{"description":""}},"summary":"Search and filter events with combined criteria","tags":["Events"]}},"/events/generate-banner":{"post":{"operationId":"EventsController_generateBanner","parameters":[],"responses":{"201":{"description":""}},"tags":["Events"]}},"/events/owner":{"get":{"operationId":"EventsController_listOwnerEvents","parameters":[{"name":"page","required":false,"in":"query","schema":{"default":1,"type":"number"}},{"name":"pageSize","required":false,"in":"query","schema":{"maximum":50,"default":10,"type":"number"}},{"name":"search","required":false,"in":"query","description":"Search term applied to event title or category name","schema":{"type":"string"}},{"name":"status","required":false,"in":"query","schema":{"type":"string","enum":["Pending","Approved","Disapproved","Ended","Cancelled"]}},{"name":"eventId","required":false,"in":"query","schema":{"type":"number"}},{"name":"categoryId","required":false,"in":"query","schema":{"type":"number"}},{"name":"hasDisapprovalReason","required":false,"in":"query","description":"Filter by disapproval reason presence. true = has disapproval_reason (changes requested), false = no disapproval_reason (pending review), undefined = all","schema":{"type":"boolean"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: list their events with pagination & filters","tags":["Events"]},"post":{"operationId":"EventsController_createEvent","parameters":[],"requestBody":{"required":true,"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"banner":{"type":"string","format":"binary","description":"Event banner image file (JPEG, PNG, WebP, max 5MB)"},"eventTitle":{"type":"string","example":"Tech Summit 2024"},"eventDescription":{"type":"string","example":"The biggest tech conference of the year."},"eventCategory":{"type":"number","example":1},"eventDate":{"type":"string","example":"2025-01-20"},"eventStartTime":{"type":"string","example":"09:00"},"eventEndTime":{"type":"string","example":"17:00"},"specialArrangements":{"type":"string","example":"Wheelchair accessible, Pets Allowed, ..."},"eventLocation":{"type":"string","example":"Berlin, Germany"},"maxParticipants":{"type":"number","example":100},"price":{"type":"number","example":25.5},"latitude":{"type":"number","example":52.52},"longitude":{"type":"number","example":13.405},"eventType":{"type":"string","example":"Conference"}},"required":["banner","eventTitle","eventDescription","eventCategory","eventDate","eventStartTime","eventEndTime","petsAllowed","eventLocation"]}}}},"responses":{"201":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: create new event (status pending)","tags":["Events"]}},"/events/owner/{eventId}":{"patch":{"operationId":"EventsController_updateEvent","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"banner":{"type":"string","format":"binary","description":"Event banner image file (optional, JPEG, PNG, WebP, max 5MB)"},"eventTitle":{"type":"string","example":"Updated Event Title"},"eventDescription":{"type":"string","example":"Updated description"},"eventCategory":{"type":"number","example":1},"eventDate":{"type":"string","example":"2025-02-01"},"eventStartTime":{"type":"string","example":"09:00"},"eventEndTime":{"type":"string","example":"17:00"},"petsAllowed":{"type":"boolean","example":false},"specialArrangements":{"type":"string","example":"Wheelchair accessible"},"eventLocation":{"type":"string","example":"Berlin, Germany"},"maxParticipants":{"type":"number","example":100},"price":{"type":"number","example":25.5}}}}}},"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: update existing event","tags":["Events"]},"delete":{"operationId":"EventsController_deleteEvent","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: delete one of their events","tags":["Events"]}},"/events/owner/{eventId}/resubmit":{"patch":{"operationId":"EventsController_resubmitEvent","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: resubmit a disapproved event for admin approval (without changes)","tags":["Events"]}},"/events/admin":{"get":{"description":"Defaults to pending events if no status is provided","operationId":"EventsController_listAdminEvents","parameters":[{"name":"page","required":false,"in":"query","schema":{"default":1,"type":"number"}},{"name":"pageSize","required":false,"in":"query","schema":{"maximum":100,"default":10,"type":"number"}},{"name":"status","required":false,"in":"query","description":"Filter events by status","schema":{"example":"Pending","type":"string","enum":["Pending","Approved","Disapproved","Ended","Cancelled"]}},{"name":"hasDisapprovalReason","required":false,"in":"query","description":"Filter by disapproval reason presence. true = has disapproval_reason (changes requested), false = no disapproval_reason (pending review), undefined = all","schema":{"example":false,"type":"boolean"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: list events by status (pending/approved/disapproved/ended/cancelled)","tags":["Events"]}},"/events/admin/{eventId}/approve":{"patch":{"operationId":"EventsController_approve","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: approve a pending event","tags":["Events"]}},"/events/admin/{eventId}/disapprove":{"patch":{"operationId":"EventsController_disapprove","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DisapproveEventDto"}}}},"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: disapprove a pending event with a reason","tags":["Events"]}},"/events/admin/{eventId}/request-changes":{"patch":{"description":"Marks the event as disapproved with feedback for the event owner to address","operationId":"EventsController_requestChanges","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RequestChangesDto"}}}},"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Admin: request changes to a pending event with feedback","tags":["Events"]}},"/events/details/{eventId}":{"get":{"operationId":"EventsController_getDetails","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"summary":"Get complete event details by ID","tags":["Events"]}},"/events/{eventId}/activities":{"get":{"operationId":"EventsController_getEventActivities","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"summary":"Get all activities for an event (public)","tags":["Events"]},"post":{"operationId":"EventsController_createEventActivity","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateEventActivityDto"}}}},"responses":{"201":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: create a new activity for their event","tags":["Events"]}},"/events/{eventId}/activities/{activityId}":{"patch":{"operationId":"EventsController_updateEventActivity","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}},{"name":"activityId","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UpdateEventActivityDto"}}}},"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: update an activity for their event","tags":["Events"]},"delete":{"operationId":"EventsController_deleteEventActivity","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}},{"name":"activityId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Event owner: delete an activity from their event","tags":["Events"]}},"/events/{eventId}":{"get":{"operationId":"EventsController_findOne","parameters":[{"name":"eventId","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"summary":"Get single event details by ID","tags":["Events"]}},"/events/join":{"post":{"operationId":"EventsController_joinevent","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/JoinEventDto"}}}},"responses":{"201":{"description":""}},"security":[{"bearer":[]}],"summary":"Event Participant: join new event (status registered)","tags":["Events"]}},"/events/validate-qr":{"post":{"operationId":"EventsController_validateQRCode","parameters":[],"responses":{"201":{"description":""}},"security":[{"bearer":[]}],"summary":"Validate QR code for event check-in","tags":["Events"]}},"/auth/login":{"post":{"operationId":"AuthController_login","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LoginDto"}}}},"responses":{"201":{"description":""}},"summary":"Authenticate user using email & password","tags":["Auth"]}},"/auth/signin":{"post":{"operationId":"AuthController_signin","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SigninDto"}}}},"responses":{"201":{"description":""}},"tags":["Auth"]}},"/auth/me":{"get":{"operationId":"AuthController_me","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get current profile for authenticated user","tags":["Auth"]}},"/auth/admin":{"get":{"operationId":"AuthController_adminArea","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Auth"]}},"/auth/event-owner":{"get":{"operationId":"AuthController_eventOwnerArea","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Auth"]}},"/auth/participant":{"get":{"operationId":"AuthController_participantArea","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"tags":["Auth"]}},"/home/banner-events":{"get":{"operationId":"HomeController_getBannerEvents","parameters":[],"responses":{"200":{"description":""}},"tags":["Home"]}},"/home/categories":{"get":{"operationId":"HomeController_getCategories","parameters":[],"responses":{"200":{"description":""}},"tags":["Home"]}},"/home/upcoming-events":{"get":{"operationId":"HomeController_getUpcomingEvents","parameters":[],"responses":{"200":{"description":""}},"tags":["Home"]}},"/filter/options":{"get":{"operationId":"FilterController_getFilterOptions","parameters":[],"responses":{"200":{"description":""}},"tags":["Filter"]}},"/filter/events":{"get":{"operationId":"FilterController_getFilteredEvents","parameters":[{"name":"categories","required":true,"in":"query","schema":{"type":"string"}},{"name":"startDate","required":true,"in":"query","schema":{"type":"string"}},{"name":"endDate","required":true,"in":"query","schema":{"type":"string"}},{"name":"location","required":true,"in":"query","schema":{"type":"string"}},{"name":"eventType","required":true,"in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":""}},"tags":["Filter"]}},"/organizer/overview":{"get":{"operationId":"OrganizerController_getOverview","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get organizer dashboard statistics","tags":["Organizer"]}},"/organizer/dashboard/stats":{"get":{"operationId":"OrganizerController_getDashboardStats","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get organizer dashboard overview statistics with trends","tags":["Organizer"]}},"/organizer/dashboard/top-events":{"get":{"operationId":"OrganizerController_getTopEvents","parameters":[{"name":"limit","required":false,"in":"query","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get top performing events by attendance","tags":["Organizer"]}},"/organizer/analytics/insights":{"get":{"operationId":"OrganizerController_getAnalyticsInsights","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get organizer analytics insights (occupancy, show-up rates, trends)","tags":["Organizer"]}},"/organizer/dashboard/recent-reviews":{"get":{"operationId":"OrganizerController_getRecentReviews","parameters":[],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"Get recent reviews for organizer events","tags":["Organizer"]}},"/organizer/events":{"get":{"operationId":"OrganizerController_getMyEvents","parameters":[{"name":"search","required":true,"in":"query","schema":{"type":"string"}},{"name":"status","required":true,"in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":""}},"security":[{"bearer":[]}],"summary":"List events created by the organizer","tags":["Organizer"]}},"/categories":{"post":{"operationId":"CategoriesController_create","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateCategoryDto"}}}},"responses":{"201":{"description":""}},"tags":["Categories"]},"get":{"operationId":"CategoriesController_findAll","parameters":[{"name":"page","required":false,"in":"query","schema":{"default":1,"type":"number"}},{"name":"pageSize","required":false,"in":"query","schema":{"maximum":100,"default":10,"type":"number"}}],"responses":{"200":{"description":""}},"tags":["Categories"]}},"/categories/{id}":{"get":{"operationId":"CategoriesController_findOne","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"tags":["Categories"]},"patch":{"operationId":"CategoriesController_update","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"number"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UpdateCategoryDto"}}}},"responses":{"200":{"description":""}},"tags":["Categories"]},"delete":{"operationId":"CategoriesController_remove","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"number"}}],"responses":{"200":{"description":""}},"tags":["Categories"]}}},"info":{"title":"EventCraft API","description":"REST + WebSocket endpoints for EventCraft","version":"1.0.0","contact":{}},"tags":[],"servers":[],"components":{"securitySchemes":{"bearer":{"scheme":"bearer","bearerFormat":"JWT","type":"http"}},"schemas":{"PrivateChatDto":{"type":"object","properties":{}},"DisapproveEventDto":{"type":"object","properties":{"reason":{"type":"string","example":"Venue conflicts with another booking. Please pick a new date."}},"required":["reason"]},"RequestChangesDto":{"type":"object","properties":{"reason":{"type":"string","description":"Reason for requesting changes to the event","example":"Please provide more details about the event location and add contact information."}},"required":["reason"]},"CreateEventActivityDto":{"type":"object","properties":{"title":{"type":"string","example":"Keynote Speech"},"startTime":{"type":"string","example":"09:00","description":"Start time in HH:mm format"},"endTime":{"type":"string","example":"10:00","description":"End time in HH:mm format"},"description":{"type":"string","example":"Opening remarks by the CEO.","description":"Activity description"},"speaker":{"type":"string","example":"John Doe","description":"Speaker or presenter name"}},"required":["title","startTime","endTime"]},"UpdateEventActivityDto":{"type":"object","properties":{"title":{"type":"string","example":"Updated Keynote Speech"},"startTime":{"type":"string","example":"09:30","description":"Start time in HH:mm format"},"endTime":{"type":"string","example":"10:30","description":"End time in HH:mm format"},"description":{"type":"string","example":"Updated opening remarks by the CEO.","description":"Activity description"},"speaker":{"type":"string","example":"Jane Doe","description":"Speaker or presenter name"}}},"JoinEventDto":{"type":"object","properties":{}},"LoginDto":{"type":"object","properties":{"email":{"type":"string","example":"admin@hs-fulda.de"},"password":{"type":"string","example":"Password123!"}},"required":["email","password"]},"SigninDto":{"type":"object","properties":{}},"CreateCategoryDto":{"type":"object","properties":{}},"UpdateCategoryDto":{"type":"object","properties":{}}}}}
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_healthCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/users": {
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/my-events": {
+      "get": {
+        "operationId": "UsersController_getMyEvents",
+        "parameters": [
+          {
+            "name": "filter",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/chats": {
+      "get": {
+        "operationId": "UsersController_getUserChats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/chats/{eventId}/messages": {
+      "get": {
+        "operationId": "UsersController_getChatMessages",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/profile": {
+      "get": {
+        "operationId": "UsersController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/admin": {
+      "get": {
+        "operationId": "UsersController_findUsersForAdmin",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Get users with pagination and filters",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/admin/{userId}/status": {
+      "patch": {
+        "operationId": "UsersController_updateUserStatus",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Toggle user active/inactive status",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/admin/{userId}/profile": {
+      "get": {
+        "operationId": "UsersController_getUserProfile",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Get detailed user profile with stats and activity",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/chat/chatWithOwner": {
+      "post": {
+        "operationId": "ChatController_chatWithOwner",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateChatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/chat/private": {
+      "post": {
+        "operationId": "ChatController_handlePivateChat",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateChatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/chat/inbox/{user_id}": {
+      "get": {
+        "operationId": "ChatController_getChatInbox",
+        "parameters": [
+          {
+            "name": "user_id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "EventsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List all approved events (public endpoint)",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/search": {
+      "get": {
+        "operationId": "EventsController_searchByTitle",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/search-and-filter": {
+      "get": {
+        "description": "Supports text search (q), category, date range, location, event type, and pagination",
+        "operationId": "EventsController_searchAndFilter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Search and filter events with combined criteria",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/generate-banner": {
+      "post": {
+        "operationId": "EventsController_generateBanner",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/owner": {
+      "get": {
+        "operationId": "EventsController_listOwnerEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term applied to event title or category name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Pending",
+                "Approved",
+                "Disapproved",
+                "Ongoing",
+                "Ended",
+                "Cancelled"
+              ]
+            }
+          },
+          {
+            "name": "eventId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "hasDisapprovalReason",
+            "required": false,
+            "in": "query",
+            "description": "Filter by disapproval reason presence. true = has disapproval_reason (changes requested), false = no disapproval_reason (pending review), undefined = all",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "upcoming",
+            "required": false,
+            "in": "query",
+            "description": "Filter for upcoming events (event_date >= now)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: list their events with pagination & filters",
+        "tags": [
+          "Events"
+        ]
+      },
+      "post": {
+        "operationId": "EventsController_createEvent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "banner": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Event banner image file (JPEG, PNG, WebP, max 5MB)"
+                  },
+                  "eventTitle": {
+                    "type": "string",
+                    "example": "Tech Summit 2024"
+                  },
+                  "eventDescription": {
+                    "type": "string",
+                    "example": "The biggest tech conference of the year."
+                  },
+                  "eventCategory": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "eventDate": {
+                    "type": "string",
+                    "example": "2025-01-20"
+                  },
+                  "eventStartTime": {
+                    "type": "string",
+                    "example": "09:00"
+                  },
+                  "eventEndTime": {
+                    "type": "string",
+                    "example": "17:00"
+                  },
+                  "specialArrangements": {
+                    "type": "string",
+                    "example": "Wheelchair accessible, Pets Allowed, ..."
+                  },
+                  "eventLocation": {
+                    "type": "string",
+                    "example": "Berlin, Germany"
+                  },
+                  "maxParticipants": {
+                    "type": "number",
+                    "example": 100
+                  },
+                  "price": {
+                    "type": "number",
+                    "example": 25.5
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "example": 52.52
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "example": 13.405
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "example": "Conference"
+                  }
+                },
+                "required": [
+                  "banner",
+                  "eventTitle",
+                  "eventDescription",
+                  "eventCategory",
+                  "eventDate",
+                  "eventStartTime",
+                  "eventEndTime",
+                  "petsAllowed",
+                  "eventLocation"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: create new event (status pending)",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/owner/{eventId}": {
+      "patch": {
+        "operationId": "EventsController_updateEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "banner": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Event banner image file (optional, JPEG, PNG, WebP, max 5MB)"
+                  },
+                  "eventTitle": {
+                    "type": "string",
+                    "example": "Updated Event Title"
+                  },
+                  "eventDescription": {
+                    "type": "string",
+                    "example": "Updated description"
+                  },
+                  "eventCategory": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "eventDate": {
+                    "type": "string",
+                    "example": "2025-02-01"
+                  },
+                  "eventStartTime": {
+                    "type": "string",
+                    "example": "09:00"
+                  },
+                  "eventEndTime": {
+                    "type": "string",
+                    "example": "17:00"
+                  },
+                  "petsAllowed": {
+                    "type": "boolean",
+                    "example": false
+                  },
+                  "specialArrangements": {
+                    "type": "string",
+                    "example": "Wheelchair accessible"
+                  },
+                  "eventLocation": {
+                    "type": "string",
+                    "example": "Berlin, Germany"
+                  },
+                  "maxParticipants": {
+                    "type": "number",
+                    "example": 100
+                  },
+                  "price": {
+                    "type": "number",
+                    "example": 25.5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: update existing event",
+        "tags": [
+          "Events"
+        ]
+      },
+      "delete": {
+        "operationId": "EventsController_deleteEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: delete one of their events",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/owner/{eventId}/resubmit": {
+      "patch": {
+        "operationId": "EventsController_resubmitEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: resubmit a disapproved event for admin approval (without changes)",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/admin": {
+      "get": {
+        "description": "Defaults to pending events if no status is provided",
+        "operationId": "EventsController_listAdminEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter events by status",
+            "schema": {
+              "example": "Pending",
+              "type": "string",
+              "enum": [
+                "Pending",
+                "Approved",
+                "Disapproved",
+                "Ongoing",
+                "Ended",
+                "Cancelled"
+              ]
+            }
+          },
+          {
+            "name": "hasDisapprovalReason",
+            "required": false,
+            "in": "query",
+            "description": "Filter by disapproval reason presence. true = has disapproval_reason (changes requested), false = no disapproval_reason (pending review), undefined = all",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: list events by status (pending/approved/disapproved/ended/cancelled)",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/admin/{eventId}/approve": {
+      "patch": {
+        "operationId": "EventsController_approve",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: approve a pending event",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/admin/{eventId}/disapprove": {
+      "patch": {
+        "operationId": "EventsController_disapprove",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisapproveEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: disapprove a pending event with a reason",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/admin/{eventId}/request-changes": {
+      "patch": {
+        "description": "Marks the event as disapproved with feedback for the event owner to address",
+        "operationId": "EventsController_requestChanges",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestChangesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: request changes to a pending event with feedback",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/details/{eventId}": {
+      "get": {
+        "operationId": "EventsController_getDetails",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get complete event details by ID",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/{eventId}/activities": {
+      "get": {
+        "operationId": "EventsController_getEventActivities",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get all activities for an event (public)",
+        "tags": [
+          "Events"
+        ]
+      },
+      "post": {
+        "operationId": "EventsController_createEventActivity",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: create a new activity for their event",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/{eventId}/activities/{activityId}": {
+      "patch": {
+        "operationId": "EventsController_updateEventActivity",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "activityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: update an activity for their event",
+        "tags": [
+          "Events"
+        ]
+      },
+      "delete": {
+        "operationId": "EventsController_deleteEventActivity",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "activityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event owner: delete an activity from their event",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/{eventId}": {
+      "get": {
+        "operationId": "EventsController_findOne",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get single event details by ID",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/join": {
+      "post": {
+        "operationId": "EventsController_joinevent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event Participant: join new event (status registered)",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/events/validate-qr": {
+      "post": {
+        "operationId": "EventsController_validateQRCode",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate QR code for event check-in",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/loyalty/me": {
+      "get": {
+        "operationId": "LoyaltyController_getMyAccount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/loyalty/me/transactions": {
+      "get": {
+        "operationId": "LoyaltyController_getMyTransactions",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/loyalty/config": {
+      "get": {
+        "operationId": "LoyaltyController_getPointsConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "NotificationsController_getNotifications",
+        "parameters": [
+          {
+            "name": "unread",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns notifications"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get user notifications",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/count": {
+      "get": {
+        "operationId": "NotificationsController_getUnreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns unread count"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get unread notification count",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "put": {
+        "operationId": "NotificationsController_markAsRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification marked as read"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark notification as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "put": {
+        "operationId": "NotificationsController_markAllAsRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All notifications marked as read"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark all notifications as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Authenticate user using email & password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/signin": {
+      "post": {
+        "operationId": "AuthController_signin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigninDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get current profile for authenticated user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/admin": {
+      "get": {
+        "operationId": "AuthController_adminArea",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/event-owner": {
+      "get": {
+        "operationId": "AuthController_eventOwnerArea",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/participant": {
+      "get": {
+        "operationId": "AuthController_participantArea",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/home/banner-events": {
+      "get": {
+        "operationId": "HomeController_getBannerEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Home"
+        ]
+      }
+    },
+    "/home/categories": {
+      "get": {
+        "operationId": "HomeController_getCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Home"
+        ]
+      }
+    },
+    "/home/upcoming-events": {
+      "get": {
+        "operationId": "HomeController_getUpcomingEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Home"
+        ]
+      }
+    },
+    "/filter/options": {
+      "get": {
+        "operationId": "FilterController_getFilterOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Filter"
+        ]
+      }
+    },
+    "/filter/events": {
+      "get": {
+        "operationId": "FilterController_getFilteredEvents",
+        "parameters": [
+          {
+            "name": "categories",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Filter"
+        ]
+      }
+    },
+    "/organizer/overview": {
+      "get": {
+        "operationId": "OrganizerController_getOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get organizer dashboard statistics",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/organizer/dashboard/stats": {
+      "get": {
+        "operationId": "OrganizerController_getDashboardStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get organizer dashboard overview statistics with trends",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/organizer/dashboard/top-events": {
+      "get": {
+        "operationId": "OrganizerController_getTopEvents",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get top performing events by attendance",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/organizer/analytics/insights": {
+      "get": {
+        "operationId": "OrganizerController_getAnalyticsInsights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get organizer analytics insights (occupancy, show-up rates, trends)",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/organizer/dashboard/recent-reviews": {
+      "get": {
+        "operationId": "OrganizerController_getRecentReviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get recent reviews for organizer events",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/organizer/events": {
+      "get": {
+        "operationId": "OrganizerController_getMyEvents",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List events created by the organizer",
+        "tags": [
+          "Organizer"
+        ]
+      }
+    },
+    "/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/{id}": {
+      "get": {
+        "operationId": "CategoriesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/reviews": {
+      "post": {
+        "operationId": "ReviewsController_addReview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "reviewId": 91,
+                    "eventId": 12,
+                    "userId": 5,
+                    "userName": "Prit Dholariya",
+                    "rating": 4,
+                    "comment": "Amazing event!",
+                    "createdAt": "2026-01-13T12:30:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid data"
+          },
+          "409": {
+            "description": "User already reviewed this event"
+          }
+        },
+        "summary": "Add a review for an event",
+        "tags": [
+          "Reviews"
+        ]
+      }
+    },
+    "/reviews/event/{eventId}": {
+      "get": {
+        "operationId": "ReviewsController_getEventReviews",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "description": "Event ID",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviews retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "averageRating": 4.2,
+                    "totalReviews": 5,
+                    "reviews": [
+                      {
+                        "reviewId": 91,
+                        "userId": 5,
+                        "userName": "Prit Dholariya",
+                        "rating": 4,
+                        "comment": "Amazing event!",
+                        "createdAt": "2026-01-13T12:30:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event not found"
+          }
+        },
+        "summary": "Get all reviews for an event",
+        "tags": [
+          "Reviews"
+        ]
+      }
+    },
+    "/coffee-buddies/tags": {
+      "get": {
+        "operationId": "CoffeeBuddiesController_getTags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns all tags"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all available tags",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/profile": {
+      "post": {
+        "operationId": "CoffeeBuddiesController_createOrUpdateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create Coffee Buddy profile",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      },
+      "get": {
+        "operationId": "CoffeeBuddiesController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns user profile"
+          },
+          "404": {
+            "description": "Profile not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get user's Coffee Buddy profile",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/matches": {
+      "get": {
+        "operationId": "CoffeeBuddiesController_getMatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns matched users"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get matched users based on similarity",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/request/{userId}": {
+      "post": {
+        "operationId": "CoffeeBuddiesController_sendRequest",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Request sent successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send connection request to another user",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/request/{requestId}": {
+      "put": {
+        "operationId": "CoffeeBuddiesController_respondToRequest",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespondRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request responded to successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Request not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept or reject a connection request",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/connections": {
+      "get": {
+        "operationId": "CoffeeBuddiesController_getConnections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns all connections"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all accepted connections",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/coffee-buddies/requests": {
+      "get": {
+        "operationId": "CoffeeBuddiesController_getRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns sent and received requests"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get pending connection requests",
+        "tags": [
+          "Coffee Buddies"
+        ]
+      }
+    },
+    "/shop/items": {
+      "post": {
+        "operationId": "ShopController_createItem",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      },
+      "get": {
+        "operationId": "ShopController_getItemsForUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      }
+    },
+    "/shop/items/my": {
+      "get": {
+        "operationId": "ShopController_getMyItems",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      }
+    },
+    "/shop/items/{id}": {
+      "get": {
+        "operationId": "ShopController_getItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      },
+      "put": {
+        "operationId": "ShopController_updateItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      },
+      "delete": {
+        "operationId": "ShopController_deleteItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      }
+    },
+    "/shop/redeem/{itemId}": {
+      "post": {
+        "operationId": "ShopController_redeemItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      }
+    },
+    "/shop/my-redemptions": {
+      "get": {
+        "operationId": "ShopController_getMyRedemptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shop"
+        ]
+      }
+    },
+    "/sponsorship/request": {
+      "post": {
+        "operationId": "SponsorshipController_requestSponsorship",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Organizer: Request sponsorship for an event",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/requests/pending": {
+      "get": {
+        "operationId": "SponsorshipController_getPendingRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Get all pending sponsorship requests",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/my-requests": {
+      "get": {
+        "operationId": "SponsorshipController_getMySponsorshipRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Organizer: Get my sponsorship requests",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/{eventId}/approve": {
+      "patch": {
+        "operationId": "SponsorshipController_approveSponsorship",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Approve a sponsorship request",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/{eventId}/reject": {
+      "patch": {
+        "operationId": "SponsorshipController_rejectSponsorship",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Reject a sponsorship request",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/history": {
+      "get": {
+        "operationId": "SponsorshipController_getSponsorshipHistory",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin: Get sponsorship request history with pagination",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    },
+    "/sponsorship/active": {
+      "get": {
+        "operationId": "SponsorshipController_getActiveSponsoredEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all active sponsored events",
+        "tags": [
+          "Sponsorships"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "EventCraft API",
+    "description": "REST + WebSocket endpoints for EventCraft",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "PrivateChatDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DisapproveEventDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Venue conflicts with another booking. Please pick a new date."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RequestChangesDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Reason for requesting changes to the event",
+            "example": "Please provide more details about the event location and add contact information."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateEventActivityDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Keynote Speech"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "09:00",
+            "description": "Start time in HH:mm format"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "10:00",
+            "description": "End time in HH:mm format"
+          },
+          "description": {
+            "type": "string",
+            "example": "Opening remarks by the CEO.",
+            "description": "Activity description"
+          },
+          "speaker": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Speaker or presenter name"
+          }
+        },
+        "required": [
+          "title",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "UpdateEventActivityDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Updated Keynote Speech"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "09:30",
+            "description": "Start time in HH:mm format"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "10:30",
+            "description": "End time in HH:mm format"
+          },
+          "description": {
+            "type": "string",
+            "example": "Updated opening remarks by the CEO.",
+            "description": "Activity description"
+          },
+          "speaker": {
+            "type": "string",
+            "example": "Jane Doe",
+            "description": "Speaker or presenter name"
+          }
+        }
+      },
+      "JoinEventDto": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "number",
+            "example": 1,
+            "description": "The ID of the event to join"
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@hs-fulda.de"
+          },
+          "password": {
+            "type": "string",
+            "example": "Password123!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SigninDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateReviewDto": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "number",
+            "example": 12,
+            "description": "Event ID"
+          },
+          "userId": {
+            "type": "number",
+            "example": 5,
+            "description": "User ID"
+          },
+          "rating": {
+            "type": "number",
+            "example": 4,
+            "description": "Rating from 1 to 5",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "example": "Amazing event!",
+            "description": "Review comment"
+          }
+        },
+        "required": [
+          "eventId",
+          "userId",
+          "rating"
+        ]
+      },
+      "CreateProfileDto": {
+        "type": "object",
+        "properties": {
+          "bio": {
+            "type": "string",
+            "description": "User bio/description",
+            "example": "Tech enthusiast passionate about AI and startups"
+          },
+          "location_preference": {
+            "type": "string",
+            "description": "Location preference",
+            "example": "Berlin, Frankfurt"
+          },
+          "tag_ids": {
+            "description": "Array of tag IDs",
+            "example": [
+              1,
+              2,
+              3
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "category_ids": {
+            "description": "Array of category IDs for interests",
+            "example": [
+              1,
+              2
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether the profile is active",
+            "example": true
+          }
+        },
+        "required": [
+          "tag_ids",
+          "category_ids",
+          "is_active"
+        ]
+      },
+      "SendRequestDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Optional message to send with the connection request",
+            "example": "Hi! Would love to connect!"
+          }
+        }
+      },
+      "RespondRequestDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Action to take on the request",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "example": "accept"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  }
+}

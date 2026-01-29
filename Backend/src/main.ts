@@ -4,6 +4,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
+import { writeFileSync } from 'fs';
 
 (BigInt.prototype as any).toJSON = function () {
   return this.toString();
@@ -12,7 +13,7 @@ import { join } from 'path';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-// Serve static files from event-banner directory (configurable for Docker volume mounts)
+  // Serve static files from event-banner directory (configurable for Docker volume mounts)
   const bannerDir =
     process.env.EVENT_BANNER_DIR || join(process.cwd(), 'event-banner');
   app.useStaticAssets(bannerDir, {
@@ -35,10 +36,10 @@ async function bootstrap() {
   );
 
   // Enable CORS
-  const allowedOrigins = process.env.CORS_ORIGINS 
+  const allowedOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim())
     : ['*'];
-  
+
   app.enableCors({
     origin: allowedOrigins.includes('*') ? '*' : (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {
@@ -69,6 +70,9 @@ async function bootstrap() {
       persistAuthorization: true,
     },
   });
+
+  writeFileSync('openapi.json', JSON.stringify(document, null, 2));
+
 
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
   console.log(
