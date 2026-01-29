@@ -4,6 +4,8 @@
  */
 
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import FormData from 'form-data';
+import { createReadStream, existsSync } from 'fs';
 import { authManager } from './auth-manager.js';
 import { config } from './config.js';
 
@@ -34,12 +36,26 @@ export class ApiClient {
      * Perform POST request
      */
     async post(path: string, data?: any, isFormData: boolean = false): Promise<any> {
-        const headers = {
-            ...authManager.getAuthHeader(),
-            ...(isFormData ? { 'Content-Type': 'multipart/form-data' } : {}),
-        };
+        let requestData = data;
+        let headers: Record<string, any> = { ...authManager.getAuthHeader() };
 
-        const response = await this.client.post(path, data, { headers });
+        if (isFormData && data) {
+            const formData = new FormData();
+            const parsed = typeof data === 'string' ? JSON.parse(data) : data;
+
+            for (const [key, value] of Object.entries(parsed)) {
+                // Check if this field is a file path (for banner or similar file fields)
+                if (key === 'banner' && typeof value === 'string' && existsSync(value)) {
+                    formData.append(key, createReadStream(value));
+                } else if (value !== undefined && value !== null) {
+                    formData.append(key, String(value));
+                }
+            }
+            requestData = formData;
+            headers = { ...headers, ...formData.getHeaders() };
+        }
+
+        const response = await this.client.post(path, requestData, { headers });
         return response.data;
     }
 
@@ -47,12 +63,26 @@ export class ApiClient {
      * Perform PATCH request
      */
     async patch(path: string, data?: any, isFormData: boolean = false): Promise<any> {
-        const headers = {
-            ...authManager.getAuthHeader(),
-            ...(isFormData ? { 'Content-Type': 'multipart/form-data' } : {}),
-        };
+        let requestData = data;
+        let headers: Record<string, any> = { ...authManager.getAuthHeader() };
 
-        const response = await this.client.patch(path, data, { headers });
+        if (isFormData && data) {
+            const formData = new FormData();
+            const parsed = typeof data === 'string' ? JSON.parse(data) : data;
+
+            for (const [key, value] of Object.entries(parsed)) {
+                // Check if this field is a file path (for banner or similar file fields)
+                if (key === 'banner' && typeof value === 'string' && existsSync(value)) {
+                    formData.append(key, createReadStream(value));
+                } else if (value !== undefined && value !== null) {
+                    formData.append(key, String(value));
+                }
+            }
+            requestData = formData;
+            headers = { ...headers, ...formData.getHeaders() };
+        }
+
+        const response = await this.client.patch(path, requestData, { headers });
         return response.data;
     }
 
