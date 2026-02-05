@@ -163,15 +163,15 @@ export default function EventCard({
     return (
         <div className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
             <div className={`absolute left-0 top-0 h-full w-1 ${borderColor}`} />
-            <div className="ml-1 p-4 flex items-center gap-4">
+            <div className="ml-1 p-3 md:p-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
                 <img
                     src={resolveImageUrl(event.eventThumbnail) || resolveImageUrl(event.event_banner) || "/placeholder-event.jpg"}
                     alt={event.title}
-                    className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+                    className="w-full md:w-32 h-40 md:h-24 object-cover rounded-lg flex-shrink-0"
                 />
-                <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className={`text-lg font-semibold text-slate-900 ${getHighlightClasses('title')}`}>
+                <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <div className={`text-base md:text-lg font-semibold text-slate-900 ${getHighlightClasses('title')}`}>
                             {event.title}
                             {getFieldChangeIcon('title')}
                         </div>
@@ -254,10 +254,10 @@ export default function EventCard({
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-row md:flex-col gap-2 mt-2 md:mt-0">
                     <button
                         onClick={() => onPrimaryAction(event.event_id)}
-                        className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${statusBadge?.label === 'PENDING REVIEW'
+                        className={`flex-1 md:flex-none inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${statusBadge?.label === 'PENDING REVIEW'
                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             : statusBadge?.label === 'CHANGES REQUESTED'
                                 ? 'bg-orange-500 text-white hover:bg-orange-600'
@@ -271,7 +271,7 @@ export default function EventCard({
                     {secondaryActionLabel && onSecondaryAction && (
                         <button
                             onClick={() => onSecondaryAction(event.event_id)}
-                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
+                            className="flex-1 md:flex-none inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
                         >
                             {secondaryActionLabel}
                         </button>
@@ -279,7 +279,7 @@ export default function EventCard({
                     {onChatAction && (
                         <button
                             onClick={() => onChatAction(event.event_id)}
-                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                            className="flex-1 md:flex-none inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
                             title="Chat with Event Owner"
                         >
                             <FaComments className="mr-2" /> Chat

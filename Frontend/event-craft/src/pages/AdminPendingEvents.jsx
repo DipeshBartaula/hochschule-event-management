@@ -94,10 +94,10 @@ export default function AdminPendingEvents() {
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <DashboardHeader user={user} searchTerm={searchTerm} onSearchChange={setSearchTerm} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-semibold">Pending Events for Approval</h1>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 md:mb-6">
+              <h1 className="text-xl md:text-2xl font-semibold">Pending Events for Approval</h1>
               <div className="text-sm text-slate-500">
                 {totalEvents} total event{totalEvents !== 1 ? 's' : ''}
               </div>
