@@ -55,6 +55,7 @@ const EventDetails = () => {
   const [chatLoading, setChatLoading] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // const avgRating =
   // reviews.length > 0
@@ -292,12 +293,14 @@ const EventDetails = () => {
           activeView={activeView}
           setActiveView={handleSidebarNavigation}
           menuItems={sidebarItems}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
         />
       )}
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden bg-gray-50/50">
         {user ? (
-          <DashboardHeader user={user} />
+          <DashboardHeader user={user} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
         ) : (
           <Navbar showBrand={true} />
         )}
@@ -320,10 +323,10 @@ const EventDetails = () => {
                 </div>
 
                 {/* Details Section */}
-                <div className="md:w-1/2 p-8 md:p-12 relative">
+                <div className="md:w-1/2 p-6 md:p-12 relative">
                   {/* Action Buttons */}
                   {user && (
-                    <div className="absolute top-8 right-8 z-30 flex gap-2">
+                    <div className="flex justify-end gap-2 mb-4 md:absolute md:top-8 md:right-8 md:mb-0 z-30">
                       {/* Edit/Delete for Owner - Hide only if event is ended */}
                       {isOwner && event.status?.toLowerCase() !== 'ended' && (
                         <>

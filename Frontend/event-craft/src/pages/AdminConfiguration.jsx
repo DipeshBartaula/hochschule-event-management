@@ -237,23 +237,23 @@ const AdminConfiguration = () => {
           onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         />
 
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-semibold">Event Categories Management</h1>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 md:mb-6">
+              <h1 className="text-xl md:text-2xl font-semibold">Event Categories Management</h1>
               <div className="text-sm text-slate-500">
                 {totalCategories} total categor{totalCategories !== 1 ? 'ies' : 'y'}
               </div>
             </div>
 
             {/* Add Category Form */}
-            <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-              <h2 className="text-lg font-semibold mb-4 flex items-center">
+            <div className="bg-white rounded-lg shadow-sm p-4 md:p-6 mb-4 md:mb-6">
+              <h2 className="text-base md:text-lg font-semibold mb-3 md:mb-4 flex items-center">
                 <FaPlus className="mr-2 text-emerald-600" />
                 Add New Category
               </h2>
-              <form onSubmit={handleAdd} className="flex gap-3">
+              <form onSubmit={handleAdd} className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="text"
                   value={newCategory}
@@ -264,7 +264,7 @@ const AdminConfiguration = () => {
                 />
                 <button
                   type="submit"
-                  className="inline-flex cursor-pointer items-center px-6 py-2.5 rounded-lg bg-emerald-600 text-white font-medium text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto inline-flex cursor-pointer items-center justify-center px-6 py-2.5 rounded-lg bg-emerald-600 text-white font-medium text-sm hover:bg-emerald-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                   disabled={saving || !newCategory.trim()}
                 >
                   <FaPlus className="mr-2" />

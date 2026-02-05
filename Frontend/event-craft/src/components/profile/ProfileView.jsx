@@ -35,10 +35,10 @@ export default function ProfileView({
     };
 
     return (
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8">
             <div className="max-w-6xl mx-auto">
 
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 md:mb-8">
                     {/* Left Side */}
                     <div className="flex items-center gap-4">
                         {/* Admin Style Back Button (Left) */}
@@ -53,7 +53,7 @@ export default function ProfileView({
                         )}
                         {/* User Profile Title */}
                         {!backLabel.includes("List") && (
-                            <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+                            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{title}</h1>
                         )}
                     </div>
 
@@ -63,7 +63,7 @@ export default function ProfileView({
                         {onBack && !backLabel.includes("List") && (
                             <button
                                 onClick={onBack}
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm md:text-base"
                             >
                                 {backLabel}
                             </button>
@@ -73,39 +73,41 @@ export default function ProfileView({
 
 
                 {/* User Profile Header Card */}
-                <div className="bg-white rounded-xl shadow-sm p-8 mb-8">
-                    <div className="flex items-start gap-6">
+                <div className="bg-white rounded-xl shadow-sm p-4 md:p-8 mb-6 md:mb-8">
+                    <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
                         {/* Avatar */}
-                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-3xl flex-shrink-0">
+                        <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-xl md:text-3xl flex-shrink-0 mx-auto md:mx-0">
                             {userProfile.full_name?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
 
                         {/* User Info */}
-                        <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-4">
-                                <h1 className="text-3xl font-bold text-gray-900">
+                        <div className="flex-1 text-center md:text-left">
+                            <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-4">
+                                <h1 className="text-xl md:text-3xl font-bold text-gray-900">
                                     {userProfile.full_name || 'Unknown User'}
                                 </h1>
-                                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getRoleColor(userProfile.role)}`}>
-                                    <FaUserTag className="mr-1" />
-                                    {userProfile.role}
-                                </span>
-                                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getStatusColor(userProfile.verified_status)}`}>
-                                    {userProfile.verified_status ? 'ACTIVE' : 'INACTIVE'}
-                                </span>
+                                <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                                    <span className={`inline-flex items-center rounded-full px-2 md:px-3 py-1 text-xs md:text-sm font-medium border ${getRoleColor(userProfile.role)}`}>
+                                        <FaUserTag className="mr-1" />
+                                        {userProfile.role}
+                                    </span>
+                                    <span className={`inline-flex items-center rounded-full px-2 md:px-3 py-1 text-xs md:text-sm font-medium border ${getStatusColor(userProfile.verified_status)}`}>
+                                        {userProfile.verified_status ? 'ACTIVE' : 'INACTIVE'}
+                                    </span>
+                                </div>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
-                                <div className="flex items-center gap-2">
-                                    <FaEnvelope className="text-gray-400" />
-                                    <span>{userProfile.email}</span>
+                            <div className="grid grid-cols-1 gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
+                                <div className="flex items-center justify-center md:justify-start gap-2">
+                                    <FaEnvelope className="text-gray-400 flex-shrink-0" />
+                                    <span className="truncate">{userProfile.email}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FaPhone className="text-gray-400" />
+                                <div className="flex items-center justify-center md:justify-start gap-2">
+                                    <FaPhone className="text-gray-400 flex-shrink-0" />
                                     <span>{userProfile.phone_number || 'Not provided'}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FaCalendarAlt className="text-gray-400" />
+                                <div className="flex items-center justify-center md:justify-start gap-2">
+                                    <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
                                     <span>
                                         Joined {new Date(userProfile.joined_date).toLocaleDateString("en-US", {
                                             year: "numeric",
@@ -119,7 +121,7 @@ export default function ProfileView({
 
                         {/* Actions (for Admin view) */}
                         {headerActions && (
-                            <div className="flex flex-col gap-3">
+                            <div className="flex flex-row md:flex-col justify-center gap-3 mt-4 md:mt-0">
                                 {headerActions}
                             </div>
                         )}
@@ -128,7 +130,7 @@ export default function ProfileView({
 
                 {/* Stats Grid */}
                 {userProfile.role !== 'Admin' && (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
                         {userProfile.role === 'EventOwner' && (
                             <div className="bg-white rounded-xl shadow-sm p-6">
                                 <div className="flex items-center gap-4">
@@ -181,7 +183,7 @@ export default function ProfileView({
 
                 {/* Recent Activity */}
                 {(userProfile.role === 'EventOwner' || userProfile.role === 'Participant') && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
                         {/* Recent Events Created */}
                         {userProfile.role === 'EventOwner' && (
                             <div className="bg-white rounded-xl shadow-sm p-6">
