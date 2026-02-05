@@ -84,7 +84,7 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
 
       // Create a stable key from the event IDs
       const currentEventIdsKey = attendedEventIds.join(',');
-      
+
       // Only load if the event IDs have changed
       if (lastAttendedEventIds.current === currentEventIdsKey && hasLoadedReviews.current) {
         return;
@@ -93,7 +93,7 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
       lastAttendedEventIds.current = currentEventIdsKey;
       setLoadingReviews(true);
       const reviewedSet = new Set();
-      
+
       try {
         // Check reviews for each attended event
         await Promise.all(
@@ -112,7 +112,7 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
             }
           })
         );
-        
+
         setReviewedEvents(reviewedSet);
         hasLoadedReviews.current = true;
       } catch (error) {
@@ -164,7 +164,7 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
         <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
           <h2 className="text-3xl font-bold text-gray-900">My Events</h2>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto justify-center sm:justify-end">
             {/* Search Input */}
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
@@ -304,31 +304,31 @@ const MyEventsList = ({ userId, onOpenEventChat }) => {
             ))
           )}
           {reviewEvent && (
-        <ReviewModal
-          eventId={reviewEvent.eventId}
-          user={{ user_id: userId }}
-          onClose={() => {
-            const eventId = reviewEvent.eventId;
-            setReviewEvent(null);
-            // After closing, check if review was successfully submitted
-            // We'll refresh the review status by checking the API
-            if (eventId && userId) {
-              getEventReviews(eventId)
-                .then((reviewData) => {
-                  const hasReviewed = reviewData.reviews?.some(
-                    (review) => review.userId === userId
-                  );
-                  if (hasReviewed) {
-                    setReviewedEvents(prev => new Set([...prev, eventId]));
-                  }
-                })
-                .catch((error) => {
-                  console.error("Failed to refresh review status:", error);
-                });
-            }
-          }}
-        />
-      )}
+            <ReviewModal
+              eventId={reviewEvent.eventId}
+              user={{ user_id: userId }}
+              onClose={() => {
+                const eventId = reviewEvent.eventId;
+                setReviewEvent(null);
+                // After closing, check if review was successfully submitted
+                // We'll refresh the review status by checking the API
+                if (eventId && userId) {
+                  getEventReviews(eventId)
+                    .then((reviewData) => {
+                      const hasReviewed = reviewData.reviews?.some(
+                        (review) => review.userId === userId
+                      );
+                      if (hasReviewed) {
+                        setReviewedEvents(prev => new Set([...prev, eventId]));
+                      }
+                    })
+                    .catch((error) => {
+                      console.error("Failed to refresh review status:", error);
+                    });
+                }
+              }}
+            />
+          )}
         </div>
       </div>
       {
