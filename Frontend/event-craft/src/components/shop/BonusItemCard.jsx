@@ -15,7 +15,7 @@ const BonusItemCard = ({ item, userRole, onRedeem, onEdit, onDelete, onViewDetai
         >
             <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-700">
                 <img
-                    src={item.image || 'https://via.placeholder.com/400x300?text=Bonus+Item'}
+                    src={item.image || "image"||'https://via.placeholder.com/400x300?text=Bonus+Item'}
                     alt={item.name}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                     onError={(e) => {
@@ -71,3 +71,6 @@ const BonusItemCard = ({ item, userRole, onRedeem, onEdit, onDelete, onViewDetai
 };
 
 export default BonusItemCard;
+
+
+

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaSearch } from "react-icons/fa";
+import { FaSearch, FaSignOutAlt, FaUserCircle } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../assets/logo-new.png";
 import { useAuth } from "../context/AuthProvider";
@@ -63,8 +63,12 @@ export default function Navbar({
 
         {/* Right: notifications + user menu */}
         <div className="hidden md:flex items-center gap-4">
-          <NotificationBell />
-          <div className="h-8 w-px bg-gray-200 mx-2"></div>
+          {user && (
+            <>
+              <NotificationBell />
+              <div className="h-8 w-px bg-gray-200 mx-2"></div>
+            </>
+          )}
           <HeaderUserMenu user={user} />
         </div>
 
@@ -114,16 +118,46 @@ export default function Navbar({
             </div>
           )}
 
-          <div className="flex justify-between items-center px-2">
-            <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">
-              Menu
-            </span>
-            <NotificationBell />
-          </div>
+          {user && (
+            <div className="flex justify-between items-center px-2">
+              <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                Menu
+              </span>
+              <NotificationBell />
+            </div>
+          )}
 
-          <div className="flex justify-center">
-            <HeaderUserMenu user={user} />
-          </div>
+          {/* Mobile: Show login/signup links directly for guests */}
+          {!user ? (
+            <div className="flex flex-col gap-2">
+              <Link
+                to="/login"
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                  location.pathname === "/login"
+                    ? "bg-emerald-500 text-white"
+                    : "bg-gray-50 hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                <FaSignOutAlt className={location.pathname === "/login" ? "text-white" : "text-emerald-500"} /> Login
+              </Link>
+              <Link
+                to="/register"
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                  location.pathname === "/register"
+                    ? "bg-emerald-500 text-white"
+                    : "bg-gray-50 hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                <FaUserCircle className={location.pathname === "/register" ? "text-white" : "text-emerald-500"} /> Sign Up
+              </Link>
+            </div>
+          ) : (
+            <div className="flex justify-center">
+              <HeaderUserMenu user={user} />
+            </div>
+          )}
         </div>
       </div>
     </nav>
