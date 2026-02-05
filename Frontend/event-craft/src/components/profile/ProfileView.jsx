@@ -73,39 +73,41 @@ export default function ProfileView({
 
 
                 {/* User Profile Header Card */}
-                <div className="bg-white rounded-xl shadow-sm p-8 mb-8">
-                    <div className="flex items-start gap-6">
+                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-8 mb-8">
+                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
                         {/* Avatar */}
-                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-3xl flex-shrink-0">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-2xl sm:text-3xl flex-shrink-0">
                             {userProfile.full_name?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
 
                         {/* User Info */}
-                        <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-4">
-                                <h1 className="text-3xl font-bold text-gray-900">
+                        <div className="flex-1 text-center sm:text-left w-full">
+                            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mb-4">
+                                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
                                     {userProfile.full_name || 'Unknown User'}
                                 </h1>
-                                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getRoleColor(userProfile.role)}`}>
-                                    <FaUserTag className="mr-1" />
-                                    {userProfile.role}
-                                </span>
-                                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getStatusColor(userProfile.verified_status)}`}>
-                                    {userProfile.verified_status ? 'ACTIVE' : 'INACTIVE'}
-                                </span>
+                                <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                                    <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getRoleColor(userProfile.role)}`}>
+                                        <FaUserTag className="mr-1" />
+                                        {userProfile.role}
+                                    </span>
+                                    <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium border ${getStatusColor(userProfile.verified_status)}`}>
+                                        {userProfile.verified_status ? 'ACTIVE' : 'INACTIVE'}
+                                    </span>
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
-                                <div className="flex items-center gap-2">
-                                    <FaEnvelope className="text-gray-400" />
-                                    <span>{userProfile.email}</span>
+                                <div className="flex items-center justify-center sm:justify-start gap-2">
+                                    <FaEnvelope className="text-gray-400 flex-shrink-0" />
+                                    <span className="truncate">{userProfile.email}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FaPhone className="text-gray-400" />
+                                <div className="flex items-center justify-center sm:justify-start gap-2">
+                                    <FaPhone className="text-gray-400 flex-shrink-0" />
                                     <span>{userProfile.phone_number || 'Not provided'}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FaCalendarAlt className="text-gray-400" />
+                                <div className="flex items-center justify-center sm:justify-start gap-2">
+                                    <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
                                     <span>
                                         Joined {new Date(userProfile.joined_date).toLocaleDateString("en-US", {
                                             year: "numeric",
@@ -119,7 +121,7 @@ export default function ProfileView({
 
                         {/* Actions (for Admin view) */}
                         {headerActions && (
-                            <div className="flex flex-col gap-3">
+                            <div className="flex flex-col gap-3 w-full sm:w-auto mt-4 sm:mt-0">
                                 {headerActions}
                             </div>
                         )}
