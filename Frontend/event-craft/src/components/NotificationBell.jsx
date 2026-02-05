@@ -56,7 +56,7 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-96 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-96 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
             <h3 className="font-semibold text-gray-900">Notifications</h3>
             {unreadCount > 0 && (
@@ -89,25 +89,22 @@ export default function NotificationBell() {
                       notification.is_read
                     )
                   }
-                  className={`px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                    !notification.is_read ? "bg-emerald-50" : ""
-                  }`}
+                  className={`px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${!notification.is_read ? "bg-emerald-50" : ""
+                    }`}
                 >
                   <div className="flex items-start gap-3">
                     <div
-                      className={`w-2 h-2 mt-2 rounded-full flex-shrink-0 ${
-                        notification.is_read
-                          ? "bg-transparent"
-                          : "bg-emerald-500"
-                      }`}
+                      className={`w-2 h-2 mt-2 rounded-full flex-shrink-0 ${notification.is_read
+                        ? "bg-transparent"
+                        : "bg-emerald-500"
+                        }`}
                     />
                     <div className="flex-1 min-w-0">
                       <p
-                        className={`text-sm ${
-                          notification.is_read
-                            ? "text-gray-600"
-                            : "text-gray-900 font-medium"
-                        }`}
+                        className={`text-sm break-words ${notification.is_read
+                          ? "text-gray-600"
+                          : "text-gray-900 font-medium"
+                          }`}
                       >
                         {notification.message}
                       </p>

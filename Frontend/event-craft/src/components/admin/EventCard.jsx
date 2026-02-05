@@ -42,25 +42,25 @@ export default function EventCard({
 
     // Helper function to check if a value is null/undefined/empty
     const isEmpty = (value) => {
-        return value === null || value === undefined || value === '' || 
-               (typeof value === 'string' && value.trim() === '');
+        return value === null || value === undefined || value === '' ||
+            (typeof value === 'string' && value.trim() === '');
     };
 
     // Helper function to get field change type: 'deleted', 'added', 'edited', or null
     const getFieldChangeType = (fieldName) => {
         const diffs = event.owner_change_fields?.diffs;
         if (!diffs || typeof diffs !== 'object') return null;
-        
+
         // Map the frontend field name to backend field name
         const backendFieldName = fieldNameMap[fieldName] || fieldName;
         const diff = diffs[backendFieldName];
-        
+
         if (!diff) return null;
-        
+
         const { previous, current } = diff;
         const prevEmpty = isEmpty(previous);
         const currEmpty = isEmpty(current);
-        
+
         if (!prevEmpty && currEmpty) {
             return 'deleted';
         } else if (prevEmpty && !currEmpty) {
@@ -68,7 +68,7 @@ export default function EventCard({
         } else if (!prevEmpty && !currEmpty && previous !== current) {
             return 'edited';
         }
-        
+
         return null;
     };
 
@@ -81,7 +81,7 @@ export default function EventCard({
     const getHighlightClasses = (fieldName) => {
         const changeType = getFieldChangeType(fieldName);
         if (!changeType) return "";
-        
+
         switch (changeType) {
             case 'deleted':
                 return "bg-red-50 border border-red-300 rounded px-2 py-1";
@@ -98,7 +98,7 @@ export default function EventCard({
     const getFieldChangeIcon = (fieldName) => {
         const changeType = getFieldChangeType(fieldName);
         if (!changeType) return null;
-        
+
         switch (changeType) {
             case 'deleted':
                 return <FaTrash className="inline ml-2 text-red-600 text-sm" title="This field was deleted" />;
@@ -115,7 +115,7 @@ export default function EventCard({
     const getFieldChangeIconXS = (fieldName) => {
         const changeType = getFieldChangeType(fieldName);
         if (!changeType) return null;
-        
+
         switch (changeType) {
             case 'deleted':
                 return <FaTrash className="ml-1 text-red-600 text-xs" title="This field was deleted" />;
@@ -134,17 +134,17 @@ export default function EventCard({
         if (!diffs || typeof diffs !== 'object') {
             return { deleted: 0, added: 0, edited: 0, total: 0 };
         }
-        
+
         let deleted = 0, added = 0, edited = 0;
-        
+
         Object.keys(diffs).forEach((backendFieldName) => {
             const diff = diffs[backendFieldName];
             if (!diff) return;
-            
+
             const { previous, current } = diff;
             const prevEmpty = isEmpty(previous);
             const currEmpty = isEmpty(current);
-            
+
             if (!prevEmpty && currEmpty) {
                 deleted++;
             } else if (prevEmpty && !currEmpty) {
@@ -153,7 +153,7 @@ export default function EventCard({
                 edited++;
             }
         });
-        
+
         return { deleted, added, edited, total: deleted + added + edited };
     };
 
@@ -163,14 +163,14 @@ export default function EventCard({
     return (
         <div className="relative overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
             <div className={`absolute left-0 top-0 h-full w-1 ${borderColor}`} />
-            <div className="ml-1 p-4 flex items-center gap-4">
+            <div className="ml-1 p-4 flex flex-col md:flex-row items-start md:items-center gap-4">
                 <img
                     src={resolveImageUrl(event.eventThumbnail) || resolveImageUrl(event.event_banner) || "/placeholder-event.jpg"}
                     alt={event.title}
-                    className="w-32 h-24 object-cover rounded-lg flex-shrink-0"
+                    className="w-full md:w-32 h-40 md:h-24 object-cover rounded-lg flex-shrink-0"
                 />
-                <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
+                <div className="flex-1 w-full">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
                         <div className={`text-lg font-semibold text-slate-900 ${getHighlightClasses('title')}`}>
                             {event.title}
                             {getFieldChangeIcon('title')}
@@ -196,7 +196,7 @@ export default function EventCard({
                         </div>
                         <div className={`flex items-center gap-1 ${getHighlightClasses('location')}`}>
                             <FaMapMarkerAlt className="text-slate-400" />
-                            <span>{event.location}</span>
+                            <span className="truncate max-w-[150px] md:max-w-none">{event.location}</span>
                             {getFieldChangeIconXS('location')}
                         </div>
                     </div>
@@ -253,11 +253,11 @@ export default function EventCard({
                     )}
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-col gap-2">
+                {/* Actions - stack vertically and wrap on mobile */}
+                <div className="flex flex-row md:flex-col flex-wrap gap-2 w-full md:w-auto justify-start md:justify-center">
                     <button
                         onClick={() => onPrimaryAction(event.event_id)}
-                        className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${statusBadge?.label === 'PENDING REVIEW'
+                        className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors flex-1 md:flex-none ${statusBadge?.label === 'PENDING REVIEW'
                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             : statusBadge?.label === 'CHANGES REQUESTED'
                                 ? 'bg-orange-500 text-white hover:bg-orange-600'
@@ -271,7 +271,7 @@ export default function EventCard({
                     {secondaryActionLabel && onSecondaryAction && (
                         <button
                             onClick={() => onSecondaryAction(event.event_id)}
-                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
+                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors flex-1 md:flex-none"
                         >
                             {secondaryActionLabel}
                         </button>
@@ -279,7 +279,7 @@ export default function EventCard({
                     {onChatAction && (
                         <button
                             onClick={() => onChatAction(event.event_id)}
-                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors flex-1 md:flex-none"
                             title="Chat with Event Owner"
                         >
                             <FaComments className="mr-2" /> Chat
