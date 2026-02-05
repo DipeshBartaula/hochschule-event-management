@@ -5,7 +5,7 @@ import NotificationBell from "../NotificationBell";
 
 const DashboardHeader = ({ user, onToggleSidebar }) => {
   return (
-    <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+    <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-3 flex items-center justify-between sticky top-0 z-40 shadow-sm">
       {/* Left: mobile menu */}
       <div className="flex items-center gap-3">
         <button
