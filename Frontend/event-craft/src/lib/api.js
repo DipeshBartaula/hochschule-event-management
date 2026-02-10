@@ -6,7 +6,7 @@ const API_BASE =
 const api = axios.create({
   baseURL: API_BASE,
   headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  timeout: 60000,
 });
 
 const token = localStorage.getItem("accessToken");
@@ -170,8 +170,8 @@ export async function fetchEventsForReview() {
   const events = Array.isArray(res.data.data)
     ? res.data.data
     : Array.isArray(res.data)
-    ? res.data
-    : [];
+      ? res.data
+      : [];
   const e = events.filter((event) => event.disapproval_reason === null);
   return mapEvent(e);
 }
@@ -194,8 +194,8 @@ export async function fetchEventsWithRequestedChanges(params = {}) {
   const raw = Array.isArray(res.data.data)
     ? res.data.data
     : Array.isArray(res.data)
-    ? res.data
-    : [];
+      ? res.data
+      : [];
   const events = raw.map(mapEvent);
 
   // Return both events and total count for pagination
@@ -311,7 +311,7 @@ export async function fetchMyProfile() {
   try {
     const res = await api.get("/users/profile");
     console.log("My profile response:", res);
-    return res.data;
+    return res.data.data || res.data;
   } catch (error) {
     console.error(
       "My profile error:",
@@ -347,7 +347,7 @@ export async function testAdminAPI() {
     return {
       success: true,
       publicEvents: publicEvents.data.data || publicEvents.data,
-      adminEvents: adminEvents.data.data || adminEvents.data,
+      adminEvents: adminEvents.data?.data || adminEvents.data,
     };
   } catch (error) {
     console.error(

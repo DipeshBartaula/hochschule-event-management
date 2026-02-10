@@ -27,8 +27,9 @@ export function AuthProvider({ children }) {
       try {
         const res = await api.get("/auth/me");
         if (!mounted) return;
-        setUser(res.data);
-        localStorage.setItem("user", JSON.stringify(res.data));
+        const data = res.data.data || res.data;
+        setUser(data);
+        localStorage.setItem("user", JSON.stringify(data));
       } catch (err) {
         setAuthToken(null);
         setUser(null);
@@ -47,13 +48,14 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const res = await api.post("/auth/login", { email, password });
-      const { accessToken, user: u } = res.data;
+      const data = res.data.data || res.data;
+      const { accessToken, user: u } = data;
       if (accessToken) setAuthToken(accessToken);
       if (u) {
         localStorage.setItem("user", JSON.stringify(u));
         setUser(u);
       }
-      console.log("oakkkkkk",u)
+      console.log("oakkkkkk", u)
       return { success: true, user: u };
     } catch (err) {
       throw err;

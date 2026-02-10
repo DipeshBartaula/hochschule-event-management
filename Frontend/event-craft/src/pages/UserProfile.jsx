@@ -17,6 +17,7 @@ import { fetchMyProfile } from "../lib/api";
 import Spinner from "../components/dashboard/Spinner";
 import ProfileView from "../components/profile/ProfileView";
 import { getSidebarItems } from "../config/sidebarConfig";
+import apiService from "../services/api";
 
 export default function UserProfile() {
     const { user } = useAuth();
@@ -37,6 +38,20 @@ export default function UserProfile() {
             setLoading(true);
             const profile = await fetchMyProfile();
             console.log("User profile loaded:", profile);
+
+            if (profile.role === 'EventOwner') {
+                try {
+                    const stats = await apiService.getOrganizerStats();
+                    profile.stats = {
+                        ...profile.stats,
+                        eventsCreated: stats.totalEvents || 0,
+                        averageRating: stats.averageRating || 'N/A'
+                    };
+                } catch (err) {
+                    console.error("Failed to load organizer stats", err);
+                }
+            }
+
             setUserProfile(profile);
         } catch (error) {
             console.error("Error loading user profile:", error);
