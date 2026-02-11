@@ -144,7 +144,7 @@ export default function DashboardAdmin() {
                           onClick={() => handleEventClick(event.event_id, 'pending')}
                         >
                           <div className="absolute left-0 top-0 h-full w-1 bg-blue-500" />
-                          <div className="ml-1 px-4 py-3 flex items-center justify-between gap-4">
+                          <div className="ml-1 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex-1">
                               <div className="flex items-center justify-between gap-2 mb-1">
                                 <div className="font-semibold text-slate-900">{event.title}</div>
@@ -159,7 +159,7 @@ export default function DashboardAdmin() {
                                 e.stopPropagation();
                                 handleEventClick(event.event_id, 'pending');
                               }}
-                              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-500 px-3 py-1 text-xs font-medium text-white hover:bg-blue-600 transition-colors"
+                              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-500 px-3 py-1 text-xs font-medium text-white hover:bg-blue-600 transition-colors w-full sm:w-auto"
                             >
                               Review
                             </button>

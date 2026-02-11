@@ -98,7 +98,7 @@ export default function ProfileView({
                             </div>
 
                             <div className="grid grid-cols-1 gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
-                                <div className="flex items-center justify-center md:justify-start gap-2">
+                                <div className="flex items-center justify-center md:justify-start gap-2 min-w-0">
                                     <FaEnvelope className="text-gray-400 flex-shrink-0" />
                                     <span className="truncate">{userProfile.email}</span>
                                 </div>
