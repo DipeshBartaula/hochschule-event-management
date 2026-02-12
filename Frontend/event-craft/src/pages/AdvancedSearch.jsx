@@ -30,6 +30,7 @@ const AdvancedSearch = () => {
     const [categories, setCategories] = useState([]);
     const [isLoadingCategories, setIsLoadingCategories] = useState(true);
     const [activeView, setActiveView] = useState('search');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     const [advancedFilters, setAdvancedFilters] = useState({
         dateRange: { start: '', end: '' },
@@ -193,12 +194,14 @@ const AdvancedSearch = () => {
                     activeView={activeView}
                     setActiveView={handleSidebarNavigation}
                     menuItems={sidebarItems}
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
                 />
             )}
 
             <div className="flex flex-col flex-1 h-screen overflow-hidden">
                 {isParticipant ? (
-                    <DashboardHeader user={user} />
+                    <DashboardHeader user={user} onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
                 ) : (
                     <Navbar setSearchQuery={(q) => { setSearchQuery(q); setPage(1); }} showBrand={true} />
                 )}

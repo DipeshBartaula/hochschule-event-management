@@ -52,21 +52,21 @@ export default function Pagination({
     };
 
     return (
-        <div className="flex items-center justify-between mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-            <div className="text-sm text-gray-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="text-sm text-gray-500 text-center sm:text-left">
                 Showing <span className="font-medium text-emerald-600">{startItem}</span> to{" "}
                 <span className="font-medium text-emerald-600">{endItem}</span> of{" "}
                 <span className="font-medium text-emerald-600">{totalItems}</span> results
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-2 sm:px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
                 >
-                    <FaChevronLeft className="mr-1" />
-                    Previous
+                    <FaChevronLeft className="sm:mr-1" />
+                    <span className="hidden sm:inline">Previous</span>
                 </button>
 
                 {/* Page Numbers */}
@@ -75,7 +75,7 @@ export default function Pagination({
                         <button
                             key={pageNum}
                             onClick={() => onPageChange(pageNum)}
-                            className={`w-10 h-10 cursor-pointer rounded-lg text-sm font-medium transition-all shadow-sm ${currentPage === pageNum
+                            className={`w-8 h-8 sm:w-10 sm:h-10 cursor-pointer rounded-lg text-sm font-medium transition-all shadow-sm ${currentPage === pageNum
                                 ? 'bg-emerald-500 text-white shadow-emerald-200'
                                 : 'bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border border-gray-200 hover:border-emerald-200'
                                 }`}
@@ -88,10 +88,10 @@ export default function Pagination({
                 <button
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white border border-gray-200 px-2 sm:px-3 py-2 text-sm font-medium text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:border-gray-200 shadow-sm"
                 >
-                    Next
-                    <FaChevronRight className="ml-1" />
+                    <span className="hidden sm:inline">Next</span>
+                    <FaChevronRight className="sm:ml-1" />
                 </button>
             </div>
         </div>
