@@ -231,7 +231,6 @@ export class CoffeeBuddiesService {
       throw new NotFoundException('Connection request not found');
     }
 
-    // Verify user is the receiver
     if (request.Receiver.user_id !== userId) {
       throw new ForbiddenException(
         'You can only respond to requests sent to you',
@@ -296,7 +295,7 @@ export class CoffeeBuddiesService {
           },
         }));
 
-      // Send notifications to both users
+      // notifying connted users if any of them is online
       const senderNotification =
         await this.notificationsService.createNotification(
           updatedRequest.Sender.user_id,
@@ -383,7 +382,7 @@ export class CoffeeBuddiesService {
     }
 
     const whereClause = status
-      ? { status: status as any }
+      ? { status: status as any } // TODO: fix any cast
       : { status: CoffeeBuddyRequestStatus.Pending };
 
     const sentRequests = await this.prisma.coffeeBuddyRequest.findMany({
