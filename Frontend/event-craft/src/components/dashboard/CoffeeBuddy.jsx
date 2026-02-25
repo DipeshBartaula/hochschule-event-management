@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   Coffee,
-  Heart,
   Users,
   MapPin,
   Calendar,
@@ -45,20 +44,18 @@ export default function CoffeeBuddy() {
   async function loadData() {
     setLoading(true);
     try {
-      const profileData = await getMyProfile().catch(() => null);
+      const profileData = await getMyProfile();
 
       if (!profileData) {
-        // No profile exists, show onboarding prompt
         setShowOnboardingPrompt(true);
         setLoading(false);
         return;
       }
 
-      // Profile exists, load data
       const [matchesData, connectionsData, requestsData] = await Promise.all([
-        getMatches().catch(() => []),
-        getConnections().catch(() => []),
-        getRequests().catch(() => ({ sent: [], received: [] })),
+        getMatches(),
+        getConnections(),
+        getRequests(),
       ]);
 
       setProfile(profileData);
@@ -443,7 +440,7 @@ function MatchCard({ match, onSendRequest, isSending }) {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Hi! I noticed we share some interests. Would love to connect and chat about upcoming events!"
+              placeholder="Hey! Would love to connect"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 resize-none"
               rows={3}
               maxLength={250}

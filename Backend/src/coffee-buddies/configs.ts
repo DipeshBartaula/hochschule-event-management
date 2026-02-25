@@ -1,0 +1,7 @@
+export const FEATURE_WEIGHTS = {
+  CATEGORY: 0.25,
+  TAG: 0.25,
+  PAST_EVENT: 0.2,
+  UPCOMING_EVENT: 0.2,
+  PREFERENCE: 0.1,
+};
