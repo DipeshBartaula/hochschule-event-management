@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaBullhorn, FaTimes } from 'react-icons/fa';
 import apiService from '../../services/api';
@@ -10,8 +10,13 @@ import { useNavigate } from 'react-router-dom';
 const SponsoredNotification = () => {
     const { user } = useAuth();
     const [show, setShow] = useState(false);
+    const showRef = useRef(false); // Ref to track show state without triggering effect re-runs
     const [event, setEvent] = useState(null);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        showRef.current = show;
+    }, [show]);
 
 
     // Check for sponsored events
@@ -21,7 +26,7 @@ const SponsoredNotification = () => {
 
         const checkSponsoredEvents = async () => {
             // Don't show if already showing
-            if (show) return;
+            if (showRef.current) return;
 
             const events = await apiService.getSponsoredEvents();
             console.log("Active Sponsored Events", events);
@@ -52,17 +57,17 @@ const SponsoredNotification = () => {
             }
         };
 
-        // Initial check after 3 seconds
-        const initialTimer = setTimeout(checkSponsoredEvents, 3000);
+        // Initial check after 4 seconds
+        const initialTimer = setTimeout(checkSponsoredEvents, 4000);
 
-        // Periodic check every 4 minutes 
-        const intervalTimer = setInterval(checkSponsoredEvents, 4 * 60 * 1000);
+        // Periodic check every 5 minutes 
+        const intervalTimer = setInterval(checkSponsoredEvents, 5 * 60 * 1000);
 
         return () => {
             clearTimeout(initialTimer);
             clearInterval(intervalTimer);
         };
-    }, [user, show]); // Add show to dependency to prevent check when showing 
+    }, [user]); // Removed 'show' from dependencies so dismissals don't reset the 6 minute timer 
 
     const handleViewDetails = () => {
         setShow(false);
@@ -77,33 +82,33 @@ const SponsoredNotification = () => {
                 initial={{ opacity: 0, x: 100 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 100 }}
-                className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 sm:max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-indigo-100 dark:border-indigo-900 overflow-hidden"
+                className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 z-50 sm:w-96 lg:w-[420px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-indigo-100 dark:border-indigo-900 overflow-hidden"
             >
-                <div className="relative h-32">
+                <div className="relative h-48 md:h-56">
                     <img src={event.image} alt="Event" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-4">
-                        <h4 className="text-white font-bold text-lg">{event.title}</h4>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-end p-5">
+                        <h4 className="text-white font-bold text-xl md:text-2xl drop-shadow-md">{event.title}</h4>
                     </div>
                     <button
                         onClick={() => setShow(false)}
-                        className="absolute top-2 right-2 bg-black/40 hover:bg-black/60 text-white p-1.5 rounded-full backdrop-blur-sm transition-colors"
+                        className="absolute top-3 right-3 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full backdrop-blur-sm transition-colors"
                     >
-                        <FaTimes size={12} />
+                        <FaTimes size={14} />
                     </button>
                 </div>
 
-                <div className="p-4">
-                    <div className="flex gap-2 items-start mb-2">
-                        <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <FaBullhorn size={10} /> SPONSORED
+                <div className="p-5 md:p-6">
+                    <div className="flex gap-2 items-start mb-3">
+                        <span className="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                            <FaBullhorn size={12} /> SPONSORED
                         </span>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                    <p className="text-base text-gray-700 dark:text-gray-300 mb-5 leading-relaxed">
                         {event.message}
                     </p>
                     <button
                         onClick={handleViewDetails}
-                        className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors"
+                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-semibold shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
                     >
                         View Details
                     </button>
