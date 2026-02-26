@@ -54,7 +54,7 @@ const AdvancedSearch = () => {
 
     const totalPages = Math.ceil(totalEvents / ITEMS_PER_PAGE);
 
-    // Load categories
+    // Dynamically load categories
     useEffect(() => {
         const loadCategories = async () => {
             setIsLoadingCategories(true);
@@ -70,7 +70,7 @@ const AdvancedSearch = () => {
         loadCategories();
     }, []);
 
-    // Debounced search effect
+    // Search is debounced for better performance
     useEffect(() => {
         const timer = setTimeout(() => {
             handleSearch();
@@ -82,7 +82,7 @@ const AdvancedSearch = () => {
         selectedLocation,
         selectedCategory,
         advancedFilters,
-        page // Add page to dependency array
+        page
     ]);
 
     const handleSearch = async () => {
@@ -132,7 +132,6 @@ const AdvancedSearch = () => {
         setPage(1); // Reset page
     };
 
-    // Helper handlers to reset page on filter change
     const handleFilterChange = (setter, value) => {
         setter(value);
         setPage(1);
@@ -144,7 +143,6 @@ const AdvancedSearch = () => {
     };
 
 
-    // Filter Tag Component
     const FilterTag = ({ label, active, onClick }) => (
         <button
             onClick={onClick}
@@ -209,7 +207,7 @@ const AdvancedSearch = () => {
                 <main className="flex-1 overflow-y-auto py-12 px-4 w-full">
                     <div className="max-w-7xl mx-auto h-full">
 
-                        {/* Header */}
+                        {/* Heading is here */}
                         <div className="text-center mb-12">
                             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-800">
                                 Find Your Next Experience
@@ -221,7 +219,7 @@ const AdvancedSearch = () => {
 
                         <div className="flex flex-col lg:flex-row gap-8 items-start">
 
-                            {/* Filters Sidebar/Panel */}
+                            {/* Sidebar---- */}
                             <div className="w-full lg:w-1/3 xl:w-1/4">
                                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sticky top-24">
                                     <div className="flex items-center justify-between mb-6">
@@ -238,7 +236,7 @@ const AdvancedSearch = () => {
                                     </div>
 
                                     <div className="space-y-6">
-                                        {/* Keywords */}
+                                        {/* Search Keywords */}
                                         <div className="relative group">
                                             <Input
                                                 value={searchQuery}
@@ -272,7 +270,7 @@ const AdvancedSearch = () => {
                                             </Select>
                                         </div>
 
-                                        {/* Date range */}
+                                        {/* Date Selection */}
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest ml-1">Date</label>
                                             <div className="flex gap-2">
@@ -319,7 +317,7 @@ const AdvancedSearch = () => {
                                             </div>
                                         </div>
 
-                                        {/* Tags */}
+                                        {/* Search Tags */}
                                         <div className="flex flex-wrap gap-2 pt-2 pb-6">
                                             <FilterTag
                                                 label="Free"
@@ -338,7 +336,7 @@ const AdvancedSearch = () => {
                                             />
                                         </div>
 
-                                        {/* Spinner for searching state feedback where button used to be */}
+                                        {/* Loading Spinner */}
                                         {isSearching && (
                                             <div className="flex items-center justify-center gap-2 text-emerald-600 text-sm font-medium animate-pulse">
                                                 <Spinner size="sm" />
@@ -349,7 +347,7 @@ const AdvancedSearch = () => {
                                 </div>
                             </div>
 
-                            {/* Search Results Area */}
+                            {/* Search Results Section */}
                             <div className="flex-1">
                                 {!hasSearched && events.length === 0 ? (
                                     <div className="h-full flex flex-col items-center justify-center text-center p-12 bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border-dashed border-2 border-gray-100 min-h-[400px]">
@@ -367,7 +365,6 @@ const AdvancedSearch = () => {
                                             <h2 className="text-2xl font-bold text-gray-800">
                                                 Results <span className="text-gray-400 text-lg font-normal ml-2">({totalEvents} found)</span>
                                             </h2>
-                                            {/* Sort dropdown could go here */}
                                         </div>
 
                                         {isSearching && events.length === 0 ? (
@@ -382,7 +379,7 @@ const AdvancedSearch = () => {
                                                     ))}
                                                 </div>
 
-                                                {/* Pagination Controls */}
+                                                {/* Pagination Section */}
                                                 <Pagination
                                                     currentPage={page}
                                                     totalPages={totalPages}
