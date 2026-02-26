@@ -154,13 +154,17 @@ export class OrganizerService {
         }
 
         if (status) {
-            let mappedStatus: Event_status | undefined;
-            if (status === 'Pending') mappedStatus = Event_status.Pending;
-            if (status === 'Approved') mappedStatus = Event_status.Approved;
-            if (status === 'Rejected' || status === 'Disapproved') mappedStatus = Event_status.Disapproved;
-
-            if (mappedStatus) {
-                where.status = mappedStatus;
+            switch (status) {
+                case 'Pending':
+                    where.status = Event_status.Pending;
+                    break;
+                case 'Approved':
+                    where.status = Event_status.Approved;
+                    break;
+                case 'Rejected':
+                case 'Disapproved':
+                    where.status = Event_status.Disapproved;
+                    break;
             }
         }
 
@@ -333,7 +337,7 @@ export class OrganizerService {
     }
 
     private async getRecentActivity(userId: number) {
-        // For now, let's return latest 5 events as "Recent Activity" context
+        // return latest 5 events as "Recent Activity" context
         const recentEvents = await this.prisma.event.findMany({
             where: { owner_id: userId },
             orderBy: { created_at: 'desc' },
@@ -345,7 +349,6 @@ export class OrganizerService {
                 created_at: true,
             },
         });
-        // Mapping to a structure required by frontend.
         return recentEvents.map(e => ({
             id: e.event_id,
             action: `Event "${e.title}" is ${e.status}`,
