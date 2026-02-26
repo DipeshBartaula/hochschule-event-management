@@ -1,10 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
+import { FEATURE_WEIGHTS } from './configs';
 
 @Injectable()
 export class MatchingService {
+  private readonly logger = new Logger(MatchingService.name);
+
   constructor(
     private prisma: PrismaService,
     private notificationsGateway: NotificationsGateway,
@@ -17,10 +23,10 @@ export class MatchingService {
     });
 
     if (!userProfile) {
+      this.logger.warn(`Missing coffee buddy profile for user ${userId}`);
       return [];
     }
 
-    // Get pre-computed matches from CoffeeBuddyMatch table
     const storedMatches = await this.prisma.coffeeBuddyMatch.findMany({
       where: {
         profile_id: userProfile.profile_id,
@@ -35,7 +41,6 @@ export class MatchingService {
       take: limit,
     });
 
-    // Get all connection requests for this user
     const allRequests = await this.prisma.coffeeBuddyRequest.findMany({
       where: {
         OR: [
@@ -51,7 +56,6 @@ export class MatchingService {
       },
     });
 
-    // Build match results with additional data
     const matches = await Promise.all(
       storedMatches.map(async (match) => {
         const candidate = match.MatchedProfile;
@@ -108,7 +112,6 @@ export class MatchingService {
       }),
     );
 
-    // Sort by upcoming event overlap first, then by score
     return matches.sort((a, b) => {
       if (a.hasUpcomingEventOverlap && !b.hasUpcomingEventOverlap) return -1;
       if (!a.hasUpcomingEventOverlap && b.hasUpcomingEventOverlap) return 1;
@@ -116,9 +119,10 @@ export class MatchingService {
     });
   }
 
-  // building vectors for matching using one-hot encoding
-  // features : categories, tags, past events, upcoming events, preferences
-  // weights : 0.3, 0.25, 0.2, 0.15, 0.1
+  /* Normalizes user interests and behaviour into a weighted vector.
+  features used: categories, tags, past events, upcoming events, preferences
+  weights : 0.25, 0.25, 0.2, 0.2, 0.1*/
+
   private async buildCompleteVector(userId: number): Promise<number[]> {
     const [categories, tags, pastEvents, upcomingEvents, preferences] =
       await Promise.all([
@@ -130,11 +134,11 @@ export class MatchingService {
       ]);
 
     return [
-      ...categories.map((v) => v * 0.25),
-      ...tags.map((v) => v * 0.25),
-      ...pastEvents.map((v) => v * 0.2),
-      ...upcomingEvents.map((v) => v * 0.2),
-      ...preferences.map((v) => v * 0.1),
+      ...categories.map((v) => v * FEATURE_WEIGHTS.CATEGORY),
+      ...tags.map((v) => v * FEATURE_WEIGHTS.TAG),
+      ...pastEvents.map((v) => v * FEATURE_WEIGHTS.PAST_EVENT),
+      ...upcomingEvents.map((v) => v * FEATURE_WEIGHTS.UPCOMING_EVENT),
+      ...preferences.map((v) => v * FEATURE_WEIGHTS.PREFERENCE),
     ];
   }
 
@@ -162,8 +166,6 @@ export class MatchingService {
     return allTags.map((tag) => (tagIds.has(tag.tag_id) ? 1 : 0));
   }
 
-  // past event vector, built this using frequency of events in the past
-  // and normalized it to be between 0 and 1
   private async buildPastParticipationVector(
     userId: number,
   ): Promise<number[]> {
@@ -193,7 +195,6 @@ export class MatchingService {
     );
   }
 
-  // upcoming event vector, one-hot encoding the events
   private async buildUpcomingEventVector(userId: number): Promise<number[]> {
     const upcomingEvents = await this.prisma.participation.findMany({
       where: {
@@ -244,11 +245,13 @@ export class MatchingService {
     return eventTypes.map((et) => (typeCounts.get(et.event_type) || 0) / total);
   }
 
-  private cosineSimilarity(vecA: number[], vecB: number[]): number {
-    /* cosine similarity works for different length vectors
+
+   /* cosine similarity works for different length vectors
        but comparing length of vectors here is to make sure 
      no new categories, tags, or event are added during vector generation */
+  private cosineSimilarity(vecA: number[], vecB: number[]): number {
     if (vecA.length !== vecB.length) {
+      this.logger.error('Different length vectors in cosine similarity');
       throw new Error('Vectors must have the same length');
     }
 
@@ -309,14 +312,14 @@ export class MatchingService {
       .map((i) => i.Category.name);
   }
 
-  private async getSharedTags(userId1: number, userId2: number) {
+  private async getSharedTags(u1: number, u2: number) {
     const user1Tags = await this.prisma.userTag.findMany({
-      where: { user_id: userId1 },
+      where: { user_id: u1 },
       include: { Tag: true },
     });
 
     const user2Tags = await this.prisma.userTag.findMany({
-      where: { user_id: userId2 },
+      where: { user_id: u2 },
     });
 
     const user2TagIds = new Set(user2Tags.map((t) => t.tag_id));
@@ -397,6 +400,7 @@ export class MatchingService {
     });
 
     if (!userProfile) {
+      this.logger.warn(`Missing coffee buddy profile for user ${userId}`);
       return [];
     }
 
