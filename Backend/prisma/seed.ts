@@ -199,6 +199,9 @@ async function main() {
       pets_allowed: false,
       max_participants: 100,
       price: 25.0,
+      is_sponsored: false,
+      sponsorship_reason: "Business tycoons grand speech",
+      sponsorship_status: 'REJECTED',
       status: 'Approved',
       EventActivity: {
         create: [
@@ -238,6 +241,9 @@ async function main() {
       event_banner: 'event-banner/art-exhibition.jpg',
       pets_allowed: false,
       max_participants: 50,
+      is_sponsored: true,
+      sponsorship_reason: 'Sponsored by local art gallery',
+      sponsorship_status: 'APPROVED',
       price: 15.0,
       status: 'Approved',
       EventActivity: {
@@ -278,6 +284,9 @@ async function main() {
       event_banner: 'event-banner/sports-day.jpg',
       pets_allowed: true,
       max_participants: 300,
+      is_sponsored: true,
+      sponsorship_reason: 'Sponsored by local sports club',
+      sponsorship_status: 'APPROVED',
       price: 0.0,
       status: 'Approved',
       EventActivity: {
@@ -1174,7 +1183,7 @@ async function main() {
 
   // Add more "Attended" participations WITHOUT reviews for API testing
   // These users can review but haven't submitted reviews yet
-  
+
   // Tech Event - users who attended but haven't reviewed
   await prisma.participation.create({
     data: {
@@ -1889,6 +1898,9 @@ async function main() {
       location: 'Community Center',
       type: 'Workshop',
       price: 15,
+      is_sponsored: false,
+      sponsorship_reason: "DIY potassium soap workshop for students",
+      sponsorship_status: 'PENDING',
       banner: 'soap-workshop.jpg',
     },
     {
@@ -1898,6 +1910,9 @@ async function main() {
       location: 'Castle Gardens',
       type: 'Meetup',
       price: 0,
+      is_sponsored: false,
+      sponsorship_reason: "Photography walk for students",
+      sponsorship_status: 'PENDING',
       banner: 'photography-walk.jpg',
     },
     {
@@ -1907,6 +1922,9 @@ async function main() {
       location: 'Student Cafe',
       type: 'Social',
       price: 5,
+      is_sponsored: false,
+      sponsorship_reason: "Board game night for students",
+      sponsorship_status: 'REJECTED',
       banner: 'board-game-night.jpg',
     },
     // Community
@@ -1926,6 +1944,9 @@ async function main() {
       location: 'North District',
       type: 'Volunteering',
       price: 0,
+      is_sponsored: true,
+      sponsorship_reason: "Keep our streets clean and green",
+      sponsorship_status: 'APPROVED',
       banner: 'neighborhood-cleanup.jpg',
     },
     // Nature
@@ -1936,6 +1957,9 @@ async function main() {
       location: 'Wasserkuppe',
       type: 'Trip',
       price: 20,
+      is_sponsored: true,
+      sponsorship_reason: "Hiking trip for students",
+      sponsorship_status: 'APPROVED',
       banner: 'hiking-trip.jpg',
     },
     {
@@ -2003,6 +2027,9 @@ async function main() {
         event_banner: `event-banner/${evt.banner}`,
         pets_allowed: Math.random() > 0.5,
         max_participants: 50,
+        is_sponsored: evt.is_sponsored || false,
+        sponsorship_reason: evt.sponsorship_reason || '',
+        sponsorship_status: (evt as any).sponsorship_status || 'NONE',
         price: evt.price,
         status: 'Approved',
         EventActivity: {
